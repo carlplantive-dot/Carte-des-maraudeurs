@@ -1,63 +1,224 @@
 @import "tailwindcss";
 
-/* ── Design system — chaleureux & humain ─────────────────────────────────── */
+/* ══════════════════════════════════════════════════════════════════════════
+   Cœur de Paris — identité visuelle
+   Couleurs relevées sur le logo « Noël des sans-abris » :
+   le doré du toit et des mains, le rouge du cœur, le brun du titre.
+   ══════════════════════════════════════════════════════════════════════════ */
+@theme {
+  /* Doré — toit et mains */
+  --color-or: #eeba4a;
+  --color-or-vif: #f3c862;
+  --color-or-clair: #fbe9c2;
+  --color-or-pale: #fff6e3;
+  --color-or-fonce: #94650c; /* doré lisible pour du texte sur fond clair */
+  --color-jaune: #fee74b; /* reflet des mains */
+
+  /* Rouge — le cœur */
+  --color-coeur: #c9242c;
+  --color-coeur-fonce: #a51b22;
+  --color-coeur-pale: #fcebea;
+
+  /* Brun — le titre du logo */
+  --color-encre: #39302e;
+  --color-encre-douce: #6d5f58;
+  --color-encre-pale: #9a8b82;
+
+  /* Fonds et bordures */
+  --color-creme: #fffaf2;
+  --color-creme-fonce: #fbf1e1;
+  --color-papier: #ffffff;
+  --color-sable: #f0e3cf;
+  --color-sable-fonce: #e1cfb4;
+
+  /* Nuit d'hiver — Noël des sans-abris */
+  --color-nuit: #15203b;
+  --color-nuit-claire: #22305a;
+  --color-nuit-pale: #c9d1e8;
+
+  /* Vert — pris en charge / résolu */
+  --color-sauge: #3f7a52;
+  --color-sauge-pale: #e6f2ea;
+
+  --shadow-douce: 0 1px 2px rgb(57 48 46 / 0.05), 0 8px 24px -12px rgb(57 48 46 / 0.18);
+  --shadow-chaude: 0 12px 32px -14px rgb(201 36 44 / 0.35);
+
+  --animate-battement: battement 2.6s ease-in-out infinite;
+  --animate-flamme: flamme 3.2s ease-in-out infinite;
+  --animate-apparition: apparition 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-tiroir: tiroir 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 @theme inline {
-  /* Legacy (Map, InstallPrompt) */
-  --color-hogwarts:       #1a1a2e;
-  --color-hogwarts-dark:  #12122a;
-  --color-hogwarts-light: #5a5a82;
-  --color-parchment:      #f5f0e8;
-  --color-parchment-dark: #e8dfc8;
-  --color-gold:           #c8a84b;
-
-  /* Palette chaude */
-  --color-cream:          #FDF6EE;
-  --color-cream-dark:     #F5E8D8;
-  --color-brick:          #C0622F;
-  --color-brick-dark:     #A05025;
-  --color-peach:          #E8956D;
-  --color-warm-dark:      #2C1A0E;
-  --color-warm-mid:       #7A5C44;
-  --color-warm-border:    #EDD9C3;
-  --color-olive:          #5C8A4A;
-  --color-olive-light:    #EAF2E7;
-
-  --font-sans: 'Inter', 'Nunito', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, monospace;
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-source), "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 
-/* ── Base ── */
-html, body {
-  height: 100%;
-  background-color: #FDF6EE;
-  color: #2C1A0E;
+/* ── Base ─────────────────────────────────────────────────────────────── */
+html {
+  background-color: var(--color-creme);
+  color: var(--color-encre);
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: 5rem;
 }
 
-/* ── Slide-up for MaraudeCard (desktop floating) ── */
-@keyframes slide-up {
-  from { opacity: 0; transform: translateY(20px) translateX(-50%); }
-  to   { opacity: 1; transform: translateY(0)   translateX(-50%); }
-}
-.animate-slide-up {
-  animation: slide-up 0.25s ease-out both;
+body {
+  background-color: var(--color-creme);
+  color: var(--color-encre);
 }
 
-/* ── Slide-up for bottom drawers ── */
-@keyframes slide-up-drawer {
+::selection {
+  background: var(--color-or-clair);
+  color: var(--color-encre);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-or);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Espace réservé à la barre d'onglets mobile */
+.pb-barre {
+  padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  .pb-barre {
+    padding-bottom: 0;
+  }
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ── Animations ───────────────────────────────────────────────────────── */
+@keyframes battement {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.07); }
+  24% { transform: scale(0.99); }
+  36% { transform: scale(1.045); }
+  52% { transform: scale(1); }
+}
+
+@keyframes flamme {
+  0%, 100% { transform: scaleY(1) scaleX(1) rotate(-1deg); opacity: 1; }
+  25% { transform: scaleY(1.08) scaleX(0.95) rotate(1.5deg); opacity: 0.94; }
+  50% { transform: scaleY(0.96) scaleX(1.03) rotate(-0.5deg); opacity: 1; }
+  75% { transform: scaleY(1.05) scaleX(0.97) rotate(1deg); opacity: 0.96; }
+}
+
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tiroir {
   from { transform: translateY(100%); }
-  to   { transform: translateY(0); }
-}
-.animate-slide-up-drawer {
-  animation: slide-up-drawer 0.28s ease-out both;
+  to { transform: translateY(0); }
 }
 
-/* ── Hide scrollbar (horizontal day filter) ── */
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+@keyframes neige {
+  from { transform: translate3d(0, -10vh, 0); }
+  to { transform: translate3d(2vw, 110vh, 0); }
+}
 
-/* ── Leaflet overrides ── */
+.coeur-battant {
+  transform-box: fill-box;
+  transform-origin: 50% 55%;
+  animation: var(--animate-battement);
+}
+
+.flamme {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: var(--animate-flamme);
+}
+
+.flocon {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: white;
+  animation: neige linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coeur-battant,
+  .flamme,
+  .flocon,
+  .animate-apparition,
+  .animate-tiroir,
+  .animate-pulse,
+  .animate-ping {
+    animation: none !important;
+  }
+  .flocon {
+    display: none;
+  }
+}
+
+/* ── Défilement horizontal sans barre ─────────────────────────────────── */
+.sans-barre::-webkit-scrollbar {
+  display: none;
+}
+.sans-barre {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ── Trait de pinceau doré sous un mot ────────────────────────────────── */
+.souligne-or {
+  background-image: linear-gradient(transparent 62%, var(--color-or-clair) 62%, var(--color-or-clair) 92%, transparent 92%);
+  padding: 0 0.08em;
+  margin: 0 -0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ── Leaflet ──────────────────────────────────────────────────────────── */
 .leaflet-container {
   font-family: inherit;
-  background: #ede8e0;
+  background: #efe7da;
 }
-.leaflet-container:focus { outline: none; }
+.leaflet-container:focus {
+  outline: none;
+}
+/* Tuiles OpenStreetMap adoucies pour s'accorder à la palette */
+.tuiles-douces {
+  filter: saturate(0.55) sepia(0.12) brightness(1.04) contrast(0.96);
+}
+.leaflet-control-zoom a {
+  color: var(--color-encre) !important;
+}
+.leaflet-control-attribution {
+  font-size: 10px;
+  background: rgb(255 250 242 / 0.85) !important;
+}
+.marqueur-cdp {
+  background: transparent;
+  border: none;
+}
+
+/* Grappes de marqueurs */
+.grappe-cdp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: var(--color-encre);
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 0 0 4px rgb(238 186 74 / 0.6), 0 6px 14px -4px rgb(57 48 46 / 0.45);
+}
+.position-cdp {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #2f6e9e;
+  border: 3px solid white;
+  box-shadow: 0 0 0 6px rgb(47 110 158 / 0.25), 0 2px 6px rgb(0 0 0 / 0.3);
+}

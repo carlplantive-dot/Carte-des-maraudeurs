@@ -1,328 +1,160 @@
-"use client";
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
-import dynamic from "next/dynamic";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { maraudes as staticMaraudes } from "@/data/maraudes";
-import { Maraude } from "@/types/maraude";
-import type L from "leaflet";
-import MaraudeCard from "@/components/MaraudeCard";
-import { isEnCours } from "@/lib/time";
-import { CATEGORIES, ALL_CATEGORIES, Categorie, getCategorie } from "@/lib/categories";
+import { ArrowRight, ExternalLink, LifeBuoy, Megaphone, Phone, Store } from "lucide-react";
+import Icone from "@/components/Icone";
+import CarteAction from "@/components/ui/CarteAction";
+import { ALL_CATEGORIES, CATEGORIES, getCategorie } from "@/lib/categories";
+import { getActionsCoeur } from "@/lib/initiatives";
+import { BOUTON_COEUR } from "@/lib/styles";
+import { aLieuLe, commenceBientot, compareHoraire, instantParis, isEnCours } from "@/lib/time";
 
-const Map = dynamic(() => import("@/components/Map"), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-full flex items-center justify-center bg-cream">
-      <p className="text-warm-mid text-sm animate-pulse">Chargement de la carte…</p>
-    </div>
-  ),
-});
+export const revalidate = 300;
 
-const CATEGORIE_ARIA_LABELS: Record<Categorie, string> = {
-  Maraude: "Maraude de rue",
-  Repas: "Manger",
-  Vêtements: "Vêtements et hygiène",
-  Accueil: "Accueil et écoute",
-  Accompagnement: "Accompagnement social",
-  Soins: "Soins médicaux",
-  Hébergement: "Hébergement",
+export const metadata: Metadata = {
+  title: "J’ai besoin d’aide",
+  description: "Manger, dormir à l’abri, se laver, se soigner, parler : ce qui est ouvert aujourd’hui au cœur de Paris.",
 };
 
-export default function AidePage() {
-  const [maraudes, setMaraudes] = useState<Maraude[]>(staticMaraudes);
-  const [filterCategorie, setFilterCategorie] = useState<Categorie | null>(null);
-  const [filterQuand, setFilterQuand] = useState<"maintenant" | "aujourd'hui" | null>(null);
-  const [selectedMaraude, setSelectedMaraude] = useState<Maraude | null>(null);
-  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
-  const [mobileMapExpanded, setMobileMapExpanded] = useState(false);
-  const mapInstanceRef = useRef<L.Map | null>(null);
-
-  useEffect(() => {
-    fetch("/api/maraudes")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.source === "sheets" && data.maraudes?.length) setMaraudes(data.maraudes);
-      })
-      .catch(() => {});
-  }, []);
-
-  const filtered = useMemo(() => {
-    let list = maraudes;
-    if (filterCategorie) list = list.filter((m) => getCategorie(m) === filterCategorie);
-    if (filterQuand === "maintenant") list = list.filter((m) => isEnCours(m));
-    if (filterQuand === "aujourd'hui") {
-      const today = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"][new Date().getDay()];
-      list = list.filter((m) => m.jours.length === 0 || m.jours.includes(today as never));
-    }
-    return list;
-  }, [maraudes, filterCategorie, filterQuand]);
-
-  const handleMaraudeClick = useCallback((maraude: Maraude) => {
-    setSelectedMaraude((prev) => (prev?.id === maraude.id ? null : maraude));
-  }, []);
-
-  const toggleCategorie = (cat: Categorie) => {
-    setFilterCategorie((prev) => (prev === cat ? null : cat));
-    setSelectedMaraude(null);
-  };
-
-  const toggleQuand = (val: "maintenant" | "aujourd'hui") => {
-    setFilterQuand((prev) => (prev === val ? null : val));
-    setSelectedMaraude(null);
-  };
-
-  const categoryButtons = (
-    <div
-      className="grid grid-cols-2 gap-3"
-      role="group"
-      aria-label="Filtrer par type de besoin"
-    >
-      {ALL_CATEGORIES.map((cat) => {
-        const { icon, label, color } = CATEGORIES[cat];
-        const active = filterCategorie === cat;
-        return (
-          <button
-            key={cat}
-            onClick={() => toggleCategorie(cat)}
-            aria-label={CATEGORIE_ARIA_LABELS[cat]}
-            aria-pressed={active}
-            className={[
-              "rounded-2xl border-2 p-4 flex flex-col items-center gap-2 text-sm font-bold transition-all",
-              "focus:outline-none focus:ring-2 focus:ring-brick",
-              active
-                ? "text-white border-transparent"
-                : "bg-white text-warm-dark border-warm-border hover:border-brick",
-            ].join(" ")}
-            style={active ? { backgroundColor: color, borderColor: color } : undefined}
-          >
-            <span className="text-2xl leading-none" aria-hidden="true">{icon}</span>
-            <span>{label}</span>
-          </button>
-        );
-      })}
-    </div>
+export default async function PageAide() {
+  const { actions } = await getActionsCoeur();
+  const instant = instantParis();
+  const duJour = actions.filter((a) => aLieuLe(a, instant.jour, instant.mois)).sort(compareHoraire);
+  const parCategorie = ALL_CATEGORIES.map((c) => ({ c, liste: duJour.filter((a) => getCategorie(a) === c) })).filter(
+    (g) => g.liste.length > 0
   );
-
-  const quandPills = (
-    <div role="group" aria-label="Filtrer par disponibilité">
-      <p className="text-sm font-semibold text-warm-mid mb-2">Quand ?</p>
-      <div className="flex flex-wrap gap-2">
-        {(
-          [
-            { val: "maintenant" as const, label: "Maintenant" },
-            { val: "aujourd'hui" as const, label: "Aujourd'hui" },
-          ] as const
-        ).map(({ val, label }) => {
-          const active = filterQuand === val;
-          return (
-            <button
-              key={val}
-              onClick={() => toggleQuand(val)}
-              aria-pressed={active}
-              className={[
-                "rounded-full px-4 py-1.5 text-sm font-semibold transition-all",
-                "focus:outline-none focus:ring-2 focus:ring-brick",
-                active
-                  ? "bg-brick text-white"
-                  : "bg-cream text-warm-mid border border-warm-border hover:border-brick",
-              ].join(" ")}
-            >
-              {label}
-            </button>
-          );
-        })}
-        <button
-          onClick={() => setFilterQuand(null)}
-          aria-pressed={filterQuand === null}
-          className={[
-            "rounded-full px-4 py-1.5 text-sm font-semibold transition-all",
-            "focus:outline-none focus:ring-2 focus:ring-brick",
-            filterQuand === null
-              ? "bg-brick text-white"
-              : "bg-cream text-warm-mid border border-warm-border hover:border-brick",
-          ].join(" ")}
-        >
-          Peu importe
-        </button>
-      </div>
-    </div>
-  );
-
-  const countLabel = `${filtered.length} action${filtered.length !== 1 ? "s" : ""} disponible${filtered.length !== 1 ? "s" : ""}`;
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-cream text-warm-dark">
-      {/* ── Permanent 115 banner ──────────────────────────────────────── */}
-      <div
-        className="flex-shrink-0 bg-warm-dark text-white text-sm font-bold px-4 py-3 flex items-center justify-center gap-3"
-        role="banner"
-      >
-        <span>Urgence ? Appelez le</span>
-        <a
-          href="tel:115"
-          className="underline font-black text-lg focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-1 focus:ring-offset-warm-dark rounded"
-          aria-label="Appeler le 115, le Samu Social"
-        >
-          115
-        </a>
-        <span>— Samu Social, gratuit, 24h/24</span>
-      </div>
-
-      {/* ── DESKTOP (lg+) ─────────────────────────────────────────────── */}
-      <div className="hidden lg:flex flex-1 overflow-hidden">
-        {/* Left panel */}
-        <div className="w-[440px] flex-shrink-0 bg-cream border-r border-warm-border overflow-y-auto px-8 py-8 flex flex-col gap-6">
-          <Link
-            href="/"
-            className="text-warm-mid hover:text-brick text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brick rounded w-fit"
-            aria-label="Retour à l'accueil"
-          >
-            ← Accueil
-          </Link>
-
-          <h1 className="text-2xl font-bold text-warm-dark leading-snug">
-            De quoi avez-vous besoin ?
-          </h1>
-
-          {categoryButtons}
-
-          {quandPills}
-
-          <p className="text-warm-mid text-sm" aria-live="polite" aria-atomic="true">
-            {countLabel}
+    <>
+      <header className="border-b border-sable bg-gradient-to-b from-or-pale to-creme">
+        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+          <p className="inline-flex items-center gap-2 rounded-full border border-or/40 bg-papier/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-coeur">
+            <LifeBuoy className="h-3.5 w-3.5" aria-hidden />
+            J’ai besoin d’aide
           </p>
-        </div>
-
-        {/* Right panel — map */}
-        <div className="flex-1 relative">
-          <Map
-            maraudes={filtered}
-            allMaraudes={maraudes}
-            onMaraudeClick={handleMaraudeClick}
-            selectedId={selectedMaraude?.id ?? null}
-            userLocation={userLocation}
-            onMapReady={(map) => { mapInstanceRef.current = map; }}
-          />
-
-          {/* Info overlay */}
-          <div
-            className="absolute bottom-4 left-4 z-[900] bg-white/90 backdrop-blur-sm text-warm-dark text-xs font-semibold px-3 py-2 rounded-full shadow-md border border-warm-border"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            {filtered.length} action{filtered.length !== 1 ? "s" : ""} disponible{filtered.length !== 1 ? "s" : ""}&nbsp;·&nbsp;
-            {filterCategorie ? CATEGORIES[filterCategorie].label : "toutes catégories"}
-          </div>
-
-          {selectedMaraude && (
-            <MaraudeCard
-              maraude={selectedMaraude}
-              onClose={() => setSelectedMaraude(null)}
-            />
-          )}
-        </div>
-      </div>
-
-      {/* ── MOBILE (< lg) ─────────────────────────────────────────────── */}
-      <div className="lg:hidden flex flex-col flex-1 overflow-y-auto">
-        <div className="px-4 pt-4 pb-6 flex flex-col gap-5">
-          <Link
-            href="/"
-            className="text-warm-mid hover:text-brick text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brick rounded w-fit"
-            aria-label="Retour à l'accueil"
-          >
-            ← Accueil
-          </Link>
-
-          <h1 className="text-xl font-bold text-warm-dark leading-snug">
-            De quoi avez-vous besoin ?
+          <h1 className="mt-4 font-display text-[2.4rem] font-semibold leading-[1.05] tracking-tight sm:text-5xl">
+            Vous n’êtes pas seul.
           </h1>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-encre-douce">
+            Voici ce qui est ouvert aujourd’hui, {instant.jour.toLowerCase()}, au cœur de Paris : des repas, des
+            vêtements, des douches, des soins, des personnes pour parler. C’est gratuit et sans condition.
+          </p>
 
-          {/* Category grid — taller on mobile */}
-          <div
-            className="grid grid-cols-2 gap-3"
-            role="group"
-            aria-label="Filtrer par type de besoin"
-          >
-            {ALL_CATEGORIES.map((cat) => {
-              const { icon, label, color } = CATEGORIES[cat];
-              const active = filterCategorie === cat;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => toggleCategorie(cat)}
-                  aria-label={CATEGORIE_ARIA_LABELS[cat]}
-                  aria-pressed={active}
-                  className={[
-                    "rounded-2xl border-2 py-5 px-4 flex flex-col items-center gap-2 text-sm font-bold transition-all w-full",
-                    "focus:outline-none focus:ring-2 focus:ring-brick",
-                    active
-                      ? "text-white border-transparent"
-                      : "bg-white text-warm-dark border-warm-border hover:border-brick",
-                  ].join(" ")}
-                  style={active ? { backgroundColor: color, borderColor: color } : undefined}
+          <div className="mt-8 rounded-3xl bg-coeur p-5 text-white shadow-chaude sm:p-6">
+            <p className="font-display text-xl font-semibold">En danger, malade, ou dehors par grand froid ?</p>
+            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {[
+                { n: "115", t: "Pour être mis à l’abri" },
+                { n: "15", t: "Pour être soigné en urgence" },
+                { n: "112", t: "Depuis n’importe quel téléphone" },
+              ].map((u) => (
+                <a key={u.n} href={`tel:${u.n}`} className="flex items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 hover:bg-white/25">
+                  <Phone className="h-5 w-5 flex-shrink-0" aria-hidden />
+                  <span>
+                    <span className="block text-2xl font-bold leading-none">{u.n}</span>
+                    <span className="text-sm text-white/85">{u.t}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+            <p className="mt-3 text-sm text-white/85">Appels gratuits, même sans crédit.</p>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-14 px-4 py-12 sm:px-6">
+        <section aria-labelledby="titre-besoins">
+          <h2 id="titre-besoins" className="font-display text-3xl font-semibold">
+            De quoi avez-vous besoin ?
+          </h2>
+          <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {ALL_CATEGORIES.map((c) => (
+              <li key={c}>
+                <Link
+                  href={`/carte?categorie=${encodeURIComponent(c)}&quand=aujourdhui`}
+                  className="flex h-full flex-col items-start gap-3 rounded-3xl border border-sable bg-papier p-4 shadow-douce transition hover:-translate-y-0.5 hover:border-or/70"
                 >
-                  <span className="text-3xl leading-none" aria-hidden="true">{icon}</span>
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-          </div>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: CATEGORIES[c].bg, color: CATEGORIES[c].color }}>
+                    <Icone nom={CATEGORIES[c].icone} className="h-6 w-6" />
+                  </span>
+                  <span className="text-lg font-semibold leading-tight">{CATEGORIES[c].besoin}</span>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                href="/commerces"
+                className="flex h-full flex-col items-start gap-3 rounded-3xl border border-sable bg-papier p-4 shadow-douce transition hover:-translate-y-0.5 hover:border-or/70"
+              >
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-or-pale text-or-fonce">
+                  <Store className="h-6 w-6" aria-hidden />
+                </span>
+                <span className="text-lg font-semibold leading-tight">De l’eau, des toilettes, recharger mon téléphone</span>
+              </Link>
+            </li>
+          </ul>
+        </section>
 
-          {quandPills}
-
-          {/* CTA */}
-          <Link
-            href="#carte-mobile"
-            onClick={() => setMobileMapExpanded(true)}
-            className="w-full py-4 bg-brick hover:bg-brick-dark text-white text-sm font-bold rounded-2xl text-center transition-colors focus:outline-none focus:ring-2 focus:ring-brick focus:ring-offset-2"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            Voir les {filtered.length} action{filtered.length !== 1 ? "s" : ""} →
-          </Link>
-        </div>
-
-        {/* Mobile map */}
-        <div
-          id="carte-mobile"
-          className="flex-shrink-0 relative transition-all duration-300"
-          style={{ height: mobileMapExpanded ? "calc(100vh - 140px)" : "14rem" }}
-        >
-          <Map
-            maraudes={filtered}
-            allMaraudes={maraudes}
-            onMaraudeClick={handleMaraudeClick}
-            selectedId={selectedMaraude?.id ?? null}
-            userLocation={userLocation}
-          />
-
-          {/* Expand / collapse button */}
-          <button
-            onClick={() => setMobileMapExpanded((v) => !v)}
-            className="absolute top-2 right-2 z-[900] bg-white text-warm-dark text-xs font-semibold px-3 py-1.5 rounded-full shadow border border-warm-border focus:outline-none focus:ring-2 focus:ring-brick"
-            aria-label={mobileMapExpanded ? "Réduire la carte" : "Agrandir la carte"}
-          >
-            {mobileMapExpanded ? "Réduire ↑" : "Agrandir ↓"}
-          </button>
-
-          {/* Count badge */}
-          <div
-            className="absolute top-2 left-2 z-[900] bg-brick text-white text-xs font-bold px-3 py-1.5 rounded-full shadow"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            {filtered.length} action{filtered.length !== 1 ? "s" : ""}
-          </div>
-
-          {selectedMaraude && (
-            <MaraudeCard
-              maraude={selectedMaraude}
-              onClose={() => setSelectedMaraude(null)}
-            />
+        <section aria-labelledby="titre-aujourdhui">
+          <h2 id="titre-aujourdhui" className="font-display text-3xl font-semibold">
+            Ouvert aujourd’hui
+          </h2>
+          {parCategorie.length === 0 && (
+            <p className="mt-4 text-encre-douce">
+              Aucune action inscrite aujourd’hui. Appelez le 115 ou consultez{" "}
+              <a href="https://soliguide.fr" target="_blank" rel="noopener noreferrer" className="font-semibold text-coeur hover:underline">
+                Soliguide
+              </a>
+              .
+            </p>
           )}
-        </div>
+          <div className="mt-6 flex flex-col gap-10">
+            {parCategorie.map(({ c, liste }) => (
+              <section key={c} aria-labelledby={`aide-${c}`}>
+                <h3 id={`aide-${c}`} className="flex items-center gap-2 text-lg font-bold" style={{ color: CATEGORIES[c].color }}>
+                  <Icone nom={CATEGORIES[c].icone} className="h-5 w-5" />
+                  {CATEGORIES[c].besoin}
+                </h3>
+                <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {liste.map((a) => (
+                    <li key={a.id}>
+                      <CarteAction
+                        action={a}
+                        avecJours={false}
+                        statut={isEnCours(a, instant) ? "en-cours" : commenceBientot(a, instant) ? "bientot" : null}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </section>
+
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="rounded-3xl border border-sable bg-papier p-6 shadow-douce">
+            <Megaphone className="h-8 w-8 text-coeur" aria-hidden />
+            <h2 className="mt-3 font-display text-2xl font-semibold">Dites-nous ce qu’il vous faut</h2>
+            <p className="mt-2 leading-relaxed text-encre-douce">
+              Vous pouvez signaler votre besoin : les maraudes du quartier le voient et peuvent venir vers vous.
+            </p>
+            <Link href="/signaler" className={`${BOUTON_COEUR} mt-5`}>
+              Signaler mon besoin
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
+          <div className="rounded-3xl border border-sable bg-papier p-6 shadow-douce">
+            <LifeBuoy className="h-8 w-8 text-or-fonce" aria-hidden />
+            <h2 className="mt-3 font-display text-2xl font-semibold">Ailleurs en France</h2>
+            <p className="mt-2 leading-relaxed text-encre-douce">
+              Soliguide recense les lieux où manger, se laver, se soigner ou se domicilier, partout en France.
+            </p>
+            <a href="https://soliguide.fr" target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1.5 font-bold text-coeur hover:underline">
+              Ouvrir Soliguide
+              <ExternalLink className="h-4 w-4" aria-hidden />
+            </a>
+          </div>
+        </section>
       </div>
-    </div>
+    </>
   );
 }

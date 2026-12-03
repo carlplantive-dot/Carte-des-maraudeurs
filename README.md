@@ -1,36 +1,130 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cœur de Paris
 
-## Getting Started
+> « Que le cœur de Paris soit une maison pour chacun. »
 
-First, run the development server:
+**Cœur de Paris** réunit en un seul lieu tous ceux qui veillent sur les personnes
+de la rue au Châtelet et alentours — Les Halles, Beaubourg, le Marais, l'Hôtel de
+Ville, l'île de la Cité et l'île Saint-Louis : associations, maraudeurs,
+commerçants, paroisses et voisins.
+
+Chaque hiver, Cœur de Paris organise **le Noël des sans-abris**.
+
+## Ce que propose le site
+
+| Page | Rôle |
+| --- | --- |
+| `/` | Accueil : la formule du site, ce qui se passe aujourd'hui, le Noël des sans-abris, les portes d'entrée. |
+| `/carte` | La carte des initiatives, avec recherche, filtres (catégorie, « ouvert aujourd'hui », « en ce moment »), « autour de moi », besoins signalés, paroisses et commerces solidaires. |
+| `/horaires` | Le programme de la semaine des maraudes, repas et accueils, jour par jour. |
+| `/contacts` | Les numéros d'urgence et l'annuaire des organismes à contacter. |
+| `/echanges` | Les canaux de discussion des acteurs de la solidarité (quartier, coordination des maraudes, préparation du Noël). |
+| `/commerces` | Le carnet d'adresses des commerces qui donnent, et le formulaire pour en inscrire un. |
+| `/signaler` | Le canal de signalement de besoin (pour une personne rencontrée ou pour une structure), avec suivi « Je m'en occupe » / « Résolu ». |
+| `/paroisses` | Les paroisses du cœur de Paris, leurs actions, et le canal de dialogue avec elles. |
+| `/prieres` | Le lieu de dépôt des intentions de prière : mur des intentions, bougies, « Je prie pour cette intention ». |
+| `/noel` | Le Noël des sans-abris : compte à rebours, programme, dons utiles, inscription des bénévoles. |
+| `/aide`, `/aider` | Les deux parcours : « J'ai besoin d'aide » et « Je veux aider ». |
+| `/action/[id]` | La fiche détaillée d'une action solidaire. |
+| `/charte` | Les règles des espaces d'échange et la politique de données. |
+| `/admin` | La modération (accès par code). |
+
+Le site s'installe comme une application sur téléphone (PWA) et garde les pages
+essentielles (horaires, contacts, aide, urgences) consultables hors connexion.
+
+## Démarrer en local
 
 ```bash
+npm install
+cp .env.local.example .env.local   # puis renseigner ADMIN_TOKEN
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Le site est alors sur <http://localhost:3000>. Sans base Redis, les contributions
+(messages, besoins, intentions…) sont enregistrées dans le dossier `.data/`
+(ignoré par git).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Vérifications avant de publier :
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-## Learn More
+## Variables d'environnement
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Rôle |
+| --- | --- |
+| `ADMIN_TOKEN` | Code d'accès à `/admin`. Sans lui, la modération est désactivée. Choisir une longue phrase secrète. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Base Upstash Redis qui conserve les contributions (`UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` sont aussi acceptés). **Indispensable en production.** |
+| `CDP_DATA_DIR` | Facultatif : dossier du stockage local sans Redis (par défaut `.data/`). |
+| `NEXT_PUBLIC_SITE_URL` | Adresse publique du site, pour les aperçus de partage (sur Vercel, l'adresse de production est déduite automatiquement). |
+| `GOOGLE_SHEET_ID`, `GOOGLE_SHEET_GID` | Facultatif : un Google Sheet public comme source vivante des actions solidaires (colonnes documentées dans `lib/fetchMaraudes.ts`). À défaut, les données de `data/maraudes.ts` sont utilisées. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Mise en ligne sur Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Importer le dépôt dans Vercel.
+2. *Storage → Upstash → Redis*, puis « Connect » : les variables `KV_REST_API_*` sont ajoutées automatiquement.
+3. Ajouter `ADMIN_TOKEN` dans *Settings → Environment Variables*.
+4. Redéployer.
 
-## Deploy on Vercel
+Sans Redis, le site fonctionne en **mode démonstration** : les contributions sont
+gardées dans un dossier temporaire et disparaissent au redémarrage du serveur. Un
+bandeau le signale sur les pages concernées.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Ce qu'il faut personnaliser
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Le Noël des sans-abris** — `data/noel.ts` : date (24 décembre par défaut),
+  horaires, lieu, programme de la journée, liste des dons utiles. Le compte à
+  rebours et la mise en avant sur l'accueil (en novembre et jusqu'au 24 décembre)
+  se calculent tout seuls.
+- **Les commerces** — `data/commerces.ts` contient des **fiches d'exemple**
+  (signalées comme telles sur le site) à remplacer par de vrais partenaires. Les
+  commerces qui s'inscrivent via `/commerces` apparaissent après validation dans
+  `/admin`.
+- **Les paroisses** — `data/paroisses.ts` : présentation, coordonnées, et
+  rattachement aux actions (par nom d'association ou identifiant d'action).
+- **Les actions solidaires** — `data/maraudes.ts` (ou le Google Sheet). Seules les
+  actions situées dans la zone du cœur de Paris sont affichées (`lib/zone.ts` :
+  1,6 km autour de la place du Châtelet, Paris Centre et arrondissements
+  limitrophes).
+- **Les canaux d'échange** — `data/canaux.ts` (titres, descriptions, message d'accueil épinglé).
+- **Les numéros d'urgence et ressources** — `data/urgences.ts`.
+- **Le logo et les icônes** — le logo est dessiné en SVG dans
+  `components/brand/Logo.tsx` ; après une modification, régénérer les icônes :
+
+  ```bash
+  node scripts/generate-icons.mjs
+  ```
+
+## Modération et protection des personnes
+
+- On ne publie jamais le nom, la photo ou une information de santé d'une personne
+  accompagnée : la charte (`/charte`) le pose, et chaque formulaire de publication
+  le rappelle.
+- Les coordonnées laissées dans les formulaires (signalements, commerces, Noël)
+  ne sont **jamais publiques** : seule l'équipe de modération les voit.
+- Les positions partagées sont arrondies (≈ 100 m) ; les intentions de prière
+  « confidentielles » ne sont lues que par l'équipe.
+- Un contenu signalé 3 fois est masqué automatiquement en attendant la
+  modération ; les envois sont limités par visiteur (empreinte salée de l'adresse
+  IP, jamais stockée en clair) et un piège anti-robots protège chaque formulaire.
+- Les besoins signalés restent visibles 7 jours.
+- Dans `/admin` : masquer, rétablir, supprimer, valider les commerces, publier un
+  message au nom de l'équipe, exporter les inscriptions au Noël (CSV).
+
+## Technique
+
+Next.js 16 (App Router), React 19, Tailwind CSS 4, Leaflet + markercluster
+(fond de carte © contributeurs OpenStreetMap), icônes Lucide, polices Fraunces et
+Source Sans 3. Les données des actions solidaires proviennent du diocèse de Paris
+et des associations.
+
+```
+app/              pages et routes d'API (app/api/*)
+components/       interface (carte, communauté, Noël, mise en page…)
+data/             contenus éditables (Noël, paroisses, commerces, canaux…)
+lib/              règles métier, stockage, horaires, zone du cœur de Paris
+public/           icônes, logo du Noël des sans-abris, service worker
+scripts/          génération des icônes
+```

@@ -1,33 +1,39 @@
 "use client";
 
-export default function OfflinePage() {
+import Link from "next/link";
+import { LogoComplet } from "@/components/brand/Logo";
+
+export default function PageHorsLigne() {
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-hogwarts text-parchment px-6 text-center">
-      <span className="text-6xl mb-6 select-none">🗺️</span>
-      <h1 className="text-2xl font-bold tracking-wide mb-2">
-        La Carte des Maraudeurs
-      </h1>
-      <p className="text-gold font-serif italic text-sm mb-6 tracking-widest">
-        ✦ Solennellement juré de venir en aide ✦
+    <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
+      <LogoComplet className="h-44 w-auto" idArc="arc-hors-ligne" />
+      <h1 className="mt-6 font-display text-3xl font-semibold">Vous êtes hors ligne</h1>
+      <p className="mt-3 max-w-sm text-encre-douce">
+        Les pages déjà consultées restent disponibles. En cas d’urgence, le téléphone fonctionne toujours :
       </p>
-      <div className="bg-parchment/10 border border-gold/30 rounded-xl px-6 py-5 max-w-sm">
-        <p className="text-parchment/90 text-base font-medium mb-2">
-          Vous êtes hors-ligne
-        </p>
-        <p className="text-parchment/60 text-sm leading-relaxed">
-          La carte nécessite une connexion pour charger les tuiles. Reconnectez-vous
-          pour voir toutes les maraudes.
-        </p>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
+        {[
+          { n: "115", t: "Samu social" },
+          { n: "15", t: "SAMU" },
+          { n: "112", t: "Urgences" },
+        ].map((u) => (
+          <a key={u.n} href={`tel:${u.n}`} className="rounded-2xl bg-coeur px-4 py-2 font-bold text-white">
+            {u.n} <span className="font-semibold opacity-80">{u.t}</span>
+          </a>
+        ))}
       </div>
-      <button
-        onClick={() => window.location.reload()}
-        className="mt-6 px-5 py-2.5 rounded-full bg-gold text-hogwarts-dark font-semibold text-sm hover:bg-gold/90 transition-colors"
-      >
-        Réessayer
-      </button>
-      <p className="text-parchment/30 text-xs mt-8 font-serif italic">
-        Méfait accompli
-      </p>
+      <div className="mt-8 flex gap-3">
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="rounded-full bg-encre px-5 py-2.5 text-sm font-bold text-white"
+        >
+          Réessayer
+        </button>
+        <Link href="/aide" className="rounded-full border border-sable-fonce bg-papier px-5 py-2.5 text-sm font-bold">
+          J’ai besoin d’aide
+        </Link>
+      </div>
     </div>
   );
 }

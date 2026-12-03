@@ -1,0 +1,149 @@
+/**
+ * Types des contenus déposés par la communauté (messages, besoins,
+ * intentions de prière, commerces proposés, inscriptions au Noël).
+ */
+
+/** Champs communs à tout contenu stocké. */
+export interface Element {
+  id: string;
+  /** Horodatage ISO de création. */
+  creeLe: string;
+  /** Masqué par la modération (ou automatiquement après plusieurs signalements). */
+  masque?: boolean;
+  /** Nombre de signalements d'abus reçus. */
+  signalements?: number;
+}
+
+// ── Canaux de discussion ────────────────────────────────────────────────────
+
+export type CanalId = "acteurs" | "coordination" | "paroisses" | "noel";
+
+export type RoleAuteur =
+  | "association"
+  | "benevole"
+  | "paroisse"
+  | "commercant"
+  | "riverain"
+  | "personne-accompagnee"
+  | "equipe";
+
+export interface Message extends Element {
+  canal: CanalId;
+  auteur: string;
+  role: RoleAuteur;
+  organisation?: string;
+  texte: string;
+}
+
+// ── Signalements de besoin ─────────────────────────────────────────────────
+
+export type TypeBesoin =
+  | "repas"
+  | "boisson-chaude"
+  | "vetements"
+  | "hygiene"
+  | "soins"
+  | "ecoute"
+  | "hebergement"
+  | "demarches"
+  | "dons"
+  | "benevoles"
+  | "autre";
+
+export type PourQui = "moi" | "personne-rencontree" | "structure";
+
+export type StatutBesoin = "nouveau" | "pris-en-charge" | "resolu";
+
+export interface Besoin extends Element {
+  types: TypeBesoin[];
+  pourQui: PourQui;
+  /** Repère lisible : « devant l'église Saint-Eustache, côté rue Rambuteau ». */
+  lieu: string;
+  /** Position approximative (arrondie) — jamais la position exacte d'une personne. */
+  lat?: number;
+  lng?: number;
+  description: string;
+  personnes?: number;
+  urgence: "aujourdhui" | "cette-semaine";
+  statut: StatutBesoin;
+  priseEnChargePar?: string;
+  majLe?: string;
+  /** Coordonnées de la personne qui signale — jamais publiées. */
+  contactPrive?: string;
+}
+
+/** Version publique d'un besoin (sans le contact privé). */
+export type BesoinPublic = Omit<Besoin, "contactPrive">;
+
+// ── Intentions de prière ───────────────────────────────────────────────────
+
+export type VisibiliteIntention = "publique" | "confidentielle";
+
+export interface Intention extends Element {
+  texte: string;
+  prenom?: string;
+  visibilite: VisibiliteIntention;
+  /** Nombre de personnes qui ont prié pour cette intention. */
+  prieres: number;
+}
+
+// ── Commerces solidaires ───────────────────────────────────────────────────
+
+export type TypeCommerce =
+  | "boulangerie"
+  | "cafe"
+  | "restaurant"
+  | "epicerie"
+  | "pharmacie"
+  | "hygiene"
+  | "vetements"
+  | "autre";
+
+export type OffreCommerce =
+  | "invendus"
+  | "suspendu"
+  | "eau"
+  | "toilettes"
+  | "recharge"
+  | "vetements"
+  | "hygiene"
+  | "collecte"
+  | "noel";
+
+export interface Commerce {
+  id: string;
+  nom: string;
+  type: TypeCommerce;
+  adresse: string;
+  lat?: number;
+  lng?: number;
+  offres: OffreCommerce[];
+  /** Ce que propose le commerce, en une ou deux phrases. */
+  description: string;
+  horaires?: string;
+  contact?: string;
+  site_web?: string;
+  /** Fiche d'illustration, à remplacer par les vrais partenaires. */
+  exemple?: boolean;
+}
+
+export type StatutCommerce = "en-attente" | "approuve" | "refuse";
+
+export interface CommercePropose extends Element, Omit<Commerce, "id" | "exemple"> {
+  statut: StatutCommerce;
+  /** Personne à contacter pour valider la fiche — jamais publiée. */
+  contactPrive?: string;
+}
+
+// ── Noël des sans-abris ────────────────────────────────────────────────────
+
+export type RoleNoel = "benevole" | "don" | "commercant" | "paroisse" | "chorale";
+
+export interface InscriptionNoel extends Element {
+  prenom: string;
+  nom?: string;
+  email?: string;
+  telephone?: string;
+  roles: RoleNoel[];
+  message?: string;
+}

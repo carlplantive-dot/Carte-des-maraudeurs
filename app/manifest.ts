@@ -2,31 +2,26 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Maraude Paris",
-    short_name: "Maraude Paris",
+    name: "Cœur de Paris",
+    short_name: "Cœur de Paris",
     description:
-      "La carte des maraudes solidaires à Paris : Emmaüs, La Chorba, Aurore, Samu Social, Enfants du Canal.",
+      "Que le cœur de Paris soit une maison pour chacun : la carte des maraudes, repas, accueils, commerces solidaires et paroisses du Châtelet et des alentours.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#1a1a2e",
-    theme_color: "#1a1a2e",
-    categories: ["social", "navigation"],
+    background_color: "#FFFAF2",
+    theme_color: "#FFFAF2",
+    categories: ["social", "lifestyle", "navigation"],
     lang: "fr",
     icons: [
-      {
-        src: "/icon-192.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: "/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable",
-      },
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
-    screenshots: [],
+    shortcuts: [
+      { name: "Signaler un besoin", url: "/signaler" },
+      { name: "La carte", url: "/carte" },
+      { name: "J'ai besoin d'aide", url: "/aide" },
+    ],
   };
 }

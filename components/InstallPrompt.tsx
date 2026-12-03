@@ -1,120 +1,106 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Share, X } from "lucide-react";
+import { LogoMarque } from "@/components/brand/Logo";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+const CLE = "cdp-installation-refusee";
+
+/** Propose d'installer l'application (Android/Chrome) ou explique comment faire (iPhone). */
 export default function InstallPrompt() {
-  const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
-  const [isIOS, setIsIOS] = useState(false);
-  const [isStandalone, setIsStandalone] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
-  const [installed, setInstalled] = useState(false);
+  const [invite, setInvite] = useState<BeforeInstallPromptEvent | null>(null);
+  const [ios, setIos] = useState(false);
+  const [masque, setMasque] = useState(true);
 
   useEffect(() => {
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    const standalone = window.matchMedia("(display-mode: standalone)").matches;
-    setIsIOS(ios);
-    setIsStandalone(standalone);
+    const dejaInstallee = window.matchMedia("(display-mode: standalone)").matches;
+    let refusee = false;
+    try {
+      refusee = Boolean(localStorage.getItem(CLE));
+    } catch {
+      refusee = false;
+    }
+    if (dejaInstallee || refusee) return;
 
-    const handler = (e: Event) => {
+    const surInvite = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      setInvite(e as BeforeInstallPromptEvent);
+      setMasque(false);
     };
-    window.addEventListener("beforeinstallprompt", handler);
+    const surInstallation = () => setMasque(true);
+    window.addEventListener("beforeinstallprompt", surInvite);
+    window.addEventListener("appinstalled", surInstallation);
 
-    window.addEventListener("appinstalled", () => setInstalled(true));
+    // Sur iPhone, pas d'invite native : on explique après quelques secondes de visite.
+    const estIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const minuterie = estIos
+      ? window.setTimeout(() => {
+          setIos(true);
+          setMasque(false);
+        }, 20_000)
+      : undefined;
 
-    // Ne pas ré-afficher si déjà dismissed dans cette session
-    if (sessionStorage.getItem("cdm-install-dismissed")) setDismissed(true);
-
-    return () => window.removeEventListener("beforeinstallprompt", handler);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", surInvite);
+      window.removeEventListener("appinstalled", surInstallation);
+      if (minuterie) window.clearTimeout(minuterie);
+    };
   }, []);
 
-  if (isStandalone || installed || dismissed) return null;
+  const refuser = () => {
+    try {
+      localStorage.setItem(CLE, "1");
+    } catch {
+      // ignoré
+    }
+    setMasque(true);
+  };
 
-  // Android / Chrome — prompt natif disponible
-  if (deferredPrompt) {
-    return (
-      <div className="fixed bottom-20 left-4 right-4 z-[1100] animate-slide-up">
-        <div className="bg-hogwarts border border-gold/40 rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3">
-          <span className="text-2xl flex-shrink-0">🗺️</span>
-          <div className="flex-1 min-w-0">
-            <p className="text-parchment text-sm font-semibold leading-tight">
-              Installer l'application
-            </p>
-            <p className="text-parchment/60 text-xs">
-              Accès rapide depuis l'écran d'accueil
-            </p>
-          </div>
-          <div className="flex gap-2 flex-shrink-0">
-            <button
-              onClick={() => {
-                sessionStorage.setItem("cdm-install-dismissed", "1");
-                setDismissed(true);
-              }}
-              className="px-3 py-1.5 rounded-full text-xs text-parchment/50 hover:text-parchment border border-parchment/20"
-            >
-              Plus tard
-            </button>
-            <button
-              onClick={async () => {
-                await deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === "accepted") setInstalled(true);
-                setDeferredPrompt(null);
-              }}
-              className="px-3 py-1.5 rounded-full text-xs bg-gold text-hogwarts-dark font-semibold"
-            >
-              Installer
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (masque || (!invite && !ios)) return null;
 
-  // iOS Safari — instructions manuelles
-  if (isIOS) {
-    return (
-      <div className="fixed bottom-20 left-4 right-4 z-[1100] animate-slide-up">
-        <div className="bg-hogwarts border border-gold/40 rounded-2xl px-4 py-3 shadow-2xl">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xl flex-shrink-0">🗺️</span>
-              <p className="text-parchment text-sm font-semibold">
-                Installer sur l'écran d'accueil
-              </p>
+  return (
+    <div className="animate-apparition fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[1150] mx-auto max-w-md lg:bottom-6">
+      <div className="flex items-start gap-3 rounded-3xl border border-sable bg-papier p-4 shadow-2xl">
+        <LogoMarque className="h-10 w-auto flex-shrink-0" />
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-encre">Cœur de Paris sur votre téléphone</p>
+          {invite ? (
+            <p className="mt-0.5 text-sm text-encre-douce">La carte, les horaires et les urgences à portée de main, même en maraude.</p>
+          ) : (
+            <p className="mt-0.5 text-sm text-encre-douce">
+              Touchez <Share className="inline h-3.5 w-3.5 align-[-2px]" aria-label="Partager" /> puis « Sur l’écran
+              d’accueil ».
+            </p>
+          )}
+          {invite && (
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  await invite.prompt();
+                  await invite.userChoice;
+                  setInvite(null);
+                  setMasque(true);
+                }}
+                className="rounded-full bg-coeur px-4 py-2 text-sm font-bold text-white hover:bg-coeur-fonce"
+              >
+                Installer
+              </button>
+              <button type="button" onClick={refuser} className="rounded-full px-3 py-2 text-sm font-semibold text-encre-douce hover:text-encre">
+                Plus tard
+              </button>
             </div>
-            <button
-              onClick={() => {
-                sessionStorage.setItem("cdm-install-dismissed", "1");
-                setDismissed(true);
-              }}
-              className="text-parchment/40 hover:text-parchment text-lg leading-none mt-0.5"
-            >
-              ✕
-            </button>
-          </div>
-          <p className="text-parchment/70 text-xs mt-2 leading-relaxed">
-            Appuie sur{" "}
-            <span className="text-gold font-semibold">
-              Partager <span aria-label="icône partage">⎋</span>
-            </span>{" "}
-            puis{" "}
-            <span className="text-gold font-semibold">
-              « Sur l'écran d'accueil »{" "}
-              <span aria-label="icône plus">➕</span>
-            </span>
-          </p>
+          )}
         </div>
+        <button type="button" onClick={refuser} className="-m-1 rounded-full p-1 text-encre-pale hover:text-encre" aria-label="Fermer">
+          <X className="h-5 w-5" aria-hidden />
+        </button>
       </div>
-    );
-  }
-
-  return null;
+    </div>
+  );
 }

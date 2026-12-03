@@ -1,256 +1,161 @@
-"use client";
-
-import dynamic from "next/dynamic";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, useMemo, useEffect } from "react";
-import { maraudes as staticMaraudes } from "@/data/maraudes";
-import { Maraude } from "@/types/maraude";
-import { MomentJournee, getMomentJournee } from "@/lib/time";
-import { ALL_CATEGORIES, CATEGORIES, Categorie, getCategorie } from "@/lib/categories";
+import { ArrowRight, Coffee, Eye, Flame, HandHeart, Hand, Megaphone, MessagesSquare, Phone, Star, Store, Camera } from "lucide-react";
+import EnTete from "@/components/ui/EnTete";
+import { getActionsCoeur } from "@/lib/initiatives";
+import { BOUTON_COEUR } from "@/lib/styles";
+import { plageHoraire, resumeJours } from "@/lib/time";
 
-const Map = dynamic(() => import("@/components/Map"), {
-  ssr: false,
-  loading: () => <div className="w-full h-full bg-cream animate-pulse" />,
-});
+export const revalidate = 3600;
 
-// ── Chip component ────────────────────────────────────────────────────────────
+export const metadata: Metadata = {
+  title: "Je veux aider",
+  description:
+    "Rejoindre une maraude, signaler un besoin, donner, préparer le Noël des sans-abris, prier : toutes les façons d’aider au cœur de Paris.",
+};
 
-interface ChipProps {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}
+const FACONS = [
+  {
+    href: "/signaler",
+    icone: Megaphone,
+    titre: "Signaler un besoin",
+    texte: "Vous croisez quelqu’un qui a froid ou faim ? Signalez-le : une maraude prend le relais.",
+  },
+  {
+    href: "/noel",
+    icone: Star,
+    titre: "Le Noël des sans-abris",
+    texte: "Servir à table, tenir le vestiaire, chanter, offrir des cadeaux : rejoignez la grande fête de l’hiver.",
+  },
+  {
+    href: "/commerces",
+    icone: Store,
+    titre: "Donner près de chez vous",
+    texte: "Les commerces partenaires collectent vos dons et accueillent les personnes de la rue.",
+  },
+  {
+    href: "/echanges",
+    icone: MessagesSquare,
+    titre: "Rejoindre les acteurs",
+    texte: "Présentez-vous dans le canal des acteurs : associations et maraudes cherchent souvent du renfort.",
+  },
+  {
+    href: "/prieres",
+    icone: Flame,
+    titre: "Prier",
+    texte: "Déposez une intention ou priez pour celles des autres : la prière aussi tient chaud.",
+  },
+];
 
-function Chip({ active, onClick, children }: ChipProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={[
-        "px-3 py-1.5 rounded-full text-sm font-semibold border transition-all",
-        active
-          ? "bg-brick text-white border-brick"
-          : "bg-white text-warm-mid border-warm-border hover:border-brick",
-      ].join(" ")}
-    >
-      {children}
-    </button>
-  );
-}
+const REFLEXES = [
+  { icone: Hand, titre: "Saluer", texte: "Un bonjour, un regard, un prénom : c’est souvent ce qui manque le plus." },
+  { icone: Coffee, titre: "Demander", texte: "Proposez plutôt que d’imposer : « Je vais chercher un café, je vous en prends un ? »" },
+  { icone: Eye, titre: "Observer", texte: "Ne réveillez pas brusquement. Si la personne ne réagit pas ou a très froid, appelez." },
+  { icone: Phone, titre: "Appeler", texte: "Le 115 pour une mise à l’abri, le 15 pour une urgence médicale." },
+  { icone: Camera, titre: "Respecter", texte: "Pas de photo, pas de publication : la rue n’enlève rien à la dignité." },
+];
 
-// ── Page ─────────────────────────────────────────────────────────────────────
-
-export default function AiderPage() {
-  const router = useRouter();
-
-  const [maraudes, setMaraudes] = useState<Maraude[]>(staticMaraudes);
-  const [filterPeriode, setFilterPeriode] = useState<"semaine" | "weekend" | null>(null);
-  const [filterMoment, setFilterMoment] = useState<MomentJournee | null>(null);
-  const [filterCategorie, setFilterCategorie] = useState<Categorie | null>(null);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-
-  // Load maraudes from API on mount
-  useEffect(() => {
-    fetch("/api/maraudes")
-      .then((res) => res.json())
-      .then((data) => { if (data.maraudes?.length) setMaraudes(data.maraudes); })
-      .catch(() => {});
-  }, []);
-
-  // Filtered list (memoised)
-  const filtered = useMemo(() => {
-    let list = maraudes;
-    if (filterPeriode === "semaine")
-      list = list.filter((m) =>
-        m.jours.some((j) => ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"].includes(j))
-      );
-    if (filterPeriode === "weekend")
-      list = list.filter((m) => m.jours.some((j) => ["Samedi", "Dimanche"].includes(j)));
-    if (filterMoment)
-      list = list.filter((m) => {
-        const mo = getMomentJournee(m);
-        return mo === null || mo === filterMoment;
-      });
-    if (filterCategorie)
-      list = list.filter((m) => getCategorie(m) === filterCategorie);
-    return list;
-  }, [maraudes, filterPeriode, filterMoment, filterCategorie]);
-
-  // Navigate to results with query params
-  function handleCTA() {
-    const params: Record<string, string> = {};
-    if (filterPeriode) params.quand = filterPeriode;
-    if (filterMoment) params.moment = filterMoment;
-    if (filterCategorie) params.type = filterCategorie;
-    router.push("/aider/resultats?" + new URLSearchParams(params).toString());
-  }
-
-  // Toggle helpers — clicking the active chip deselects it
-  function togglePeriode(value: "semaine" | "weekend") {
-    setFilterPeriode((prev) => (prev === value ? null : value));
-  }
-  function toggleMoment(value: MomentJournee) {
-    setFilterMoment((prev) => (prev === value ? null : value));
-  }
-  function toggleCategorie(value: Categorie | null) {
-    setFilterCategorie((prev) => (prev === value ? null : value));
-  }
-
-  // ── Left panel content (shared between desktop and mobile) ─────────────────
-  const filterPanel = (
-    <div className="flex flex-col gap-6">
-      {/* Back link */}
-      <Link
-        href="/"
-        className="text-warm-mid hover:text-brick text-sm font-medium transition-colors self-start"
-      >
-        ← Accueil
-      </Link>
-
-      {/* Heading */}
-      <h2 className="text-2xl font-bold text-warm-dark">Je veux aider</h2>
-
-      {/* ── Section: disponibilité ── */}
-      <section className="flex flex-col gap-3">
-        <h3 className="text-xs font-semibold uppercase tracking-widest text-warm-mid/70">
-          Quand êtes-vous disponible ?
-        </h3>
-
-        {/* Période */}
-        <div className="flex flex-wrap gap-2">
-          <Chip active={filterPeriode === "semaine"} onClick={() => togglePeriode("semaine")}>
-            en semaine
-          </Chip>
-          <Chip active={filterPeriode === "weekend"} onClick={() => togglePeriode("weekend")}>
-            le week-end
-          </Chip>
-        </div>
-
-        {/* Moment de la journée */}
-        <div className="flex flex-wrap gap-2 items-center">
-          <span className="text-sm text-warm-mid">plutôt :</span>
-          <Chip active={filterMoment === "Jour"} onClick={() => toggleMoment("Jour")}>
-            ☀️ journée
-          </Chip>
-          <Chip active={filterMoment === "Soir"} onClick={() => toggleMoment("Soir")}>
-            🌇 soirée
-          </Chip>
-          <Chip active={filterMoment === "Nuit"} onClick={() => toggleMoment("Nuit")}>
-            🌙 nuit
-          </Chip>
-        </div>
-      </section>
-
-      {/* ── Section: type d'action ── */}
-      <section className="flex flex-col gap-3">
-        <h3 className="text-xs font-semibold uppercase tracking-widest text-warm-mid/70">
-          Pour quelle action ?
-        </h3>
-
-        <div className="flex flex-wrap gap-2">
-          {/* "tout type" — maps to null */}
-          <Chip active={filterCategorie === null} onClick={() => toggleCategorie(null)}>
-            tout type
-          </Chip>
-
-          {ALL_CATEGORIES.map((cat) => (
-            <Chip
-              key={cat}
-              active={filterCategorie === cat}
-              onClick={() => toggleCategorie(cat)}
-            >
-              {CATEGORIES[cat].icon} {cat}
-            </Chip>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Info callout ── */}
-      <div className="rounded-xl bg-olive-light border border-olive/30 px-4 py-3 text-sm text-olive leading-relaxed">
-        Pas besoin d'expérience. Chaque mission indique si les débutant·e·s sont les
-        bienvenus — et vous n'êtes jamais seul·e.
-      </div>
-
-      {/* ── CTA button ── */}
-      <button
-        type="button"
-        onClick={handleCTA}
-        className="w-full py-4 px-6 bg-brick hover:bg-brick-dark text-white rounded-2xl font-bold text-base text-center transition-colors"
-      >
-        Voir les {filtered.length} actions qui me correspondent →
-      </button>
-    </div>
-  );
+export default async function PageAider() {
+  const { actions } = await getActionsCoeur();
+  const recrutent = actions.filter((a) => a.benevole_url).slice(0, 8);
 
   return (
     <>
-      {/* ════ DESKTOP (lg+) ════════════════════════════════════════════════ */}
-      <div className="hidden lg:flex h-screen overflow-hidden bg-cream">
+      <EnTete icone={HandHeart} surtitre="Je veux aider" titre="Merci. Le quartier a besoin de vous.">
+        <p>
+          Une heure par mois ou chaque semaine, seul ou en famille, avec vos mains, vos dons ou votre prière : il y a
+          mille façons de veiller sur ceux qui vivent dehors au cœur de Paris.
+        </p>
+      </EnTete>
 
-        {/* Left panel */}
-        <div className="w-[480px] flex-shrink-0 px-10 py-10 overflow-y-auto border-r border-warm-border/60 shadow-lg z-10">
-          {filterPanel}
-        </div>
-
-        {/* Right: interactive map */}
-        <div className="flex-1 relative">
-          <Map
-            maraudes={filtered}
-            allMaraudes={maraudes}
-            onMaraudeClick={(m) => setSelectedId((prev) => (prev === m.id ? null : m.id))}
-            selectedId={selectedId}
-            userLocation={null}
-          />
-
-          {/* Map legend */}
-          <div className="absolute bottom-4 left-4 z-[1000] bg-white/90 backdrop-blur-sm rounded-xl px-3 py-2 text-xs text-warm-mid shadow-md border border-warm-border/60 leading-relaxed">
-            <div className="flex items-center gap-1.5">
-              <span className="text-brick font-bold">●</span> correspond
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-4 py-12 sm:px-6">
+        <section aria-labelledby="titre-maraudes">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="titre-maraudes" className="font-display text-3xl font-semibold">
+                Rejoindre une maraude ou un accueil
+              </h2>
+              <p className="mt-2 max-w-2xl text-encre-douce">Ces équipes accueillent de nouveaux bénévoles, souvent sans engagement de durée.</p>
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-warm-border font-bold">●</span> hors filtre (atténué)
-            </div>
+            <Link href="/contacts" className="inline-flex items-center gap-1.5 font-semibold text-coeur hover:underline">
+              Tous les organismes
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
           </div>
+          {recrutent.length > 0 ? (
+            <ul className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
+              {recrutent.map((a) => (
+                <li key={a.id} className="flex items-center gap-4 rounded-2xl border border-sable bg-papier p-4 shadow-douce">
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/action/${a.id}`} className="font-semibold text-encre hover:text-coeur">
+                      {a.nom}
+                    </Link>
+                    <p className="text-sm text-encre-douce">
+                      {a.association} · {resumeJours(a.jours)}, {plageHoraire(a)}
+                    </p>
+                  </div>
+                  <a
+                    href={a.benevole_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-shrink-0 rounded-full bg-coeur px-4 py-2 text-sm font-bold text-white hover:bg-coeur-fonce"
+                  >
+                    S’engager
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-6 text-encre-douce">
+              Contactez directement les associations depuis{" "}
+              <Link href="/contacts" className="font-semibold text-coeur hover:underline">
+                la liste des organismes
+              </Link>
+              .
+            </p>
+          )}
+        </section>
 
-          {/* Selected marker tooltip */}
-          {selectedId !== null && (() => {
-            const m = maraudes.find((x) => x.id === selectedId);
-            if (!m) return null;
-            return (
-              <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-white rounded-xl px-4 py-2 shadow-lg border border-warm-border/60 text-sm font-semibold text-warm-dark max-w-xs truncate">
-                {m.nom}
-              </div>
-            );
-          })()}
-        </div>
-      </div>
+        <section aria-labelledby="titre-facons">
+          <h2 id="titre-facons" className="font-display text-3xl font-semibold">
+            Toutes les façons d’aider
+          </h2>
+          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FACONS.map((f) => (
+              <li key={f.href}>
+                <Link href={f.href} className="group flex h-full flex-col rounded-3xl border border-sable bg-papier p-6 shadow-douce transition hover:-translate-y-0.5 hover:border-or/70">
+                  <f.icone className="h-8 w-8 text-coeur" aria-hidden />
+                  <span className="mt-4 font-display text-xl font-semibold">{f.titre}</span>
+                  <span className="mt-1.5 flex-1 leading-relaxed text-encre-douce">{f.texte}</span>
+                  <ArrowRight className="mt-4 h-5 w-5 text-coeur transition-transform group-hover:translate-x-1" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      {/* ════ MOBILE (< lg) ════════════════════════════════════════════════ */}
-      <div className="lg:hidden flex flex-col min-h-screen bg-cream text-warm-dark">
-
-        {/* Form panel */}
-        <div className="flex-1 px-5 py-8">
-          {filterPanel}
-        </div>
-
-        {/* Map thumbnail */}
-        <div className="relative h-48 mx-5 mb-8 rounded-2xl overflow-hidden border border-warm-border/60 shadow-md flex-shrink-0">
-          <Map
-            maraudes={filtered}
-            allMaraudes={maraudes}
-            onMaraudeClick={() => {}}
-            selectedId={null}
-            userLocation={null}
-          />
-          {/* Agrandir overlay */}
-          <Link
-            href="/carte"
-            className="absolute bottom-2 right-2 z-[1000] bg-brick/90 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow backdrop-blur-sm"
-          >
-            Agrandir →
+        <section aria-labelledby="titre-reflexes" className="rounded-[2rem] bg-encre p-6 text-white sm:p-10">
+          <h2 id="titre-reflexes" className="font-display text-3xl font-semibold">
+            Les bons réflexes face à une personne à la rue
+          </h2>
+          <ol className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+            {REFLEXES.map((r, i) => (
+              <li key={r.titre}>
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-or">
+                  <r.icone className="h-5 w-5" aria-hidden />
+                </span>
+                <p className="mt-3 font-semibold">
+                  {i + 1}. {r.titre}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-white/70">{r.texte}</p>
+              </li>
+            ))}
+          </ol>
+          <Link href="/signaler" className={`${BOUTON_COEUR} mt-10`}>
+            <Megaphone className="h-4 w-4" aria-hidden />
+            Signaler un besoin
           </Link>
-        </div>
+        </section>
       </div>
     </>
   );

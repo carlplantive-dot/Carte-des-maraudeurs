@@ -9,42 +9,69 @@ export type Categorie =
   | "Soins"
   | "Hébergement";
 
+/** Nom des icônes (voir components/Icone.tsx et lib/marqueurs.ts). */
+export type NomIcone =
+  | "footprints"
+  | "soup"
+  | "shirt"
+  | "heart-handshake"
+  | "briefcase-business"
+  | "stethoscope"
+  | "bed-double"
+  | "church"
+  | "store"
+  | "megaphone"
+  | "hand-heart";
+
 export interface CategorieInfo {
-  icon: string;
+  icone: NomIcone;
   color: string;
   bg: string;
   label: string;
+  /** Formulation pour une personne qui cherche de l'aide. */
+  besoin: string;
 }
 
 export const CATEGORIES: Record<Categorie, CategorieInfo> = {
-  Maraude:         { icon: "🚶", color: "#C0622F", bg: "#FDF0E8", label: "Maraude de rue" },
-  Repas:           { icon: "🍲", color: "#C47A2B", bg: "#FDF5E6", label: "Repas & alimentation" },
-  Vêtements:       { icon: "👕", color: "#4A7A5A", bg: "#EBF5EE", label: "Vêtements & hygiène" },
-  Accueil:         { icon: "🤝", color: "#6B4DA0", bg: "#F2EEF9", label: "Accueil & écoute" },
-  Accompagnement:  { icon: "💼", color: "#2E6DA4", bg: "#EBF3FB", label: "Accompagnement social" },
-  Soins:           { icon: "🩺", color: "#2A8A7A", bg: "#E8F6F4", label: "Soins médicaux" },
-  Hébergement:     { icon: "🏠", color: "#7B5E3A", bg: "#F5EFE6", label: "Hébergement" },
+  Maraude: { icone: "footprints", color: "#C2412D", bg: "#FBEAE6", label: "Maraudes de rue", besoin: "Qu’on vienne vers moi" },
+  Repas: { icone: "soup", color: "#C27C12", bg: "#FDF2DE", label: "Repas & petits-déjeuners", besoin: "Manger" },
+  Vêtements: { icone: "shirt", color: "#3F7A52", bg: "#E6F2EA", label: "Vêtements & hygiène", besoin: "M’habiller, me laver" },
+  Accueil: { icone: "heart-handshake", color: "#B5457A", bg: "#F9E8F0", label: "Accueil & écoute", besoin: "Parler, être écouté" },
+  Accompagnement: { icone: "briefcase-business", color: "#2F6E9E", bg: "#E5F0F8", label: "Accompagnement & emploi", besoin: "Démarches, emploi" },
+  Soins: { icone: "stethoscope", color: "#1F8478", bg: "#E2F3F1", label: "Soins", besoin: "Me soigner" },
+  Hébergement: { icone: "bed-double", color: "#8A5A2B", bg: "#F4ECE2", label: "Hébergement", besoin: "Dormir à l’abri" },
 };
 
 export const ALL_CATEGORIES = Object.keys(CATEGORIES) as Categorie[];
 
-const MARAUDE_KEYWORDS = ["maraude", "tournée", "rue", "sans-abri", "sdf", "nuit"];
-const REPAS_KEYWORDS   = ["repas", "soupe", "déjeuner", "dîner", "nourriture", "pain", "colis", "café", "petit déjeuner", "alimentation", "soupe"];
+/** Couleurs des autres couches de la carte. */
+export const COUCHES = {
+  paroisse: { icone: "church" as NomIcone, color: "#4E4592", bg: "#ECEAF7", label: "Paroisses" },
+  commerce: { icone: "store" as NomIcone, color: "#94650C", bg: "#FFF6E3", label: "Commerces solidaires" },
+  besoin: { icone: "megaphone" as NomIcone, color: "#C9242C", bg: "#FCEBEA", label: "Besoins signalés" },
+};
+
+const MARAUDE_KEYWORDS = ["maraude", "tournée", "tournees", "rue", "sans-abri", "sdf"];
+const REPAS_KEYWORDS = ["repas", "soupe", "déjeuner", "dîner", "nourriture", "pain", "colis", "café", "petit déjeuner", "petits-déjeuners", "alimentation"];
 const VETEMENTS_KEYWORDS = ["vêtement", "habit", "textile", "vestiaire", "bagagerie", "hygiène", "habillement"];
 const SOINS_KEYWORDS = ["soin", "médic", "santé", "infirmier", "sanitaire", "paramédic"];
-const HEBERGEMENT_KEYWORDS = ["héberg", "logement", "abri", "dormir", "nuit", "refuge"];
-const ACCOMPAGNEMENT_KEYWORDS = ["emploi", "insertion", "administratif", "droit", "formation", "visemploi", "orientation"];
+const HEBERGEMENT_KEYWORDS = ["héberg", "logement", "dormir", "refuge", "mise à l'abri"];
+const ACCOMPAGNEMENT_KEYWORDS = ["emploi", "insertion", "administratif", "droit", "formation", "visemploi", "orientation", "soutien scolaire", "alphabétisation"];
 
 export function getCategorie(maraude: Maraude): Categorie {
   const types = maraude.types_aide ?? [];
-  const text = `${maraude.nom} ${maraude.description ?? ""}`.toLowerCase();
+  const nom = maraude.nom.toLowerCase();
+  const texte = `${nom} ${maraude.description ?? ""}`.toLowerCase();
 
-  if (types.includes("Hébergement") || HEBERGEMENT_KEYWORDS.some(k => text.includes(k))) return "Hébergement";
-  if (types.includes("Soins") || SOINS_KEYWORDS.some(k => text.includes(k))) return "Soins";
-  if (MARAUDE_KEYWORDS.some(k => text.includes(k))) return "Maraude";
-  if (types.includes("Repas") || REPAS_KEYWORDS.some(k => text.includes(k))) return "Repas";
-  if (types.includes("Vêtements") || VETEMENTS_KEYWORDS.some(k => text.includes(k))) return "Vêtements";
-  if (ACCOMPAGNEMENT_KEYWORDS.some(k => text.includes(k))) return "Accompagnement";
-  if (types.includes("Écoute") || types.includes("Accompagnement")) return "Accueil";
+  if (MARAUDE_KEYWORDS.some((k) => nom.includes(k))) return "Maraude";
+  if (REPAS_KEYWORDS.some((k) => nom.includes(k))) return "Repas";
+  if (types.includes("Hébergement") && HEBERGEMENT_KEYWORDS.some((k) => texte.includes(k))) return "Hébergement";
+  if (types.includes("Soins") && SOINS_KEYWORDS.some((k) => nom.includes(k))) return "Soins";
+  if (ACCOMPAGNEMENT_KEYWORDS.some((k) => nom.includes(k))) return "Accompagnement";
+  if (MARAUDE_KEYWORDS.some((k) => texte.includes(k)) && texte.includes("maraude")) return "Maraude";
+  if (types.includes("Repas") || REPAS_KEYWORDS.some((k) => texte.includes(k))) return "Repas";
+  if (types.includes("Vêtements") || VETEMENTS_KEYWORDS.some((k) => texte.includes(k))) return "Vêtements";
+  if (types.includes("Soins") || SOINS_KEYWORDS.some((k) => texte.includes(k))) return "Soins";
+  if (ACCOMPAGNEMENT_KEYWORDS.some((k) => texte.includes(k)) || types.includes("Accompagnement")) return "Accompagnement";
   return "Accueil";
 }

@@ -18,7 +18,7 @@
  *
  *   OBLIGATOIRES
  *   nom            Nom de la maraude
- *   association    Nom de l'association (doit correspondre à lib/associations.ts)
+ *   association    Nom de l'association (regroupe les actions par organisme ; voir aussi le rattachement aux paroisses dans data/paroisses.ts)
  *   adresse        Adresse ou lieu de rendez-vous
  *   lat            Latitude décimale  (ex: 48.8566)
  *   lng            Longitude décimale (ex: 2.3522)

@@ -1,42 +1,84 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
+import Navigation from "@/components/layout/Navigation";
+import PiedDePage from "@/components/layout/PiedDePage";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import InstallPrompt from "@/components/InstallPrompt";
 
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-fraunces",
+  style: ["normal", "italic"],
+  axes: ["SOFT", "opsz"],
+  display: "swap",
+});
+
+const sourceSans = Source_Sans_3({
+  subsets: ["latin"],
+  variable: "--font-source",
+  display: "swap",
+});
+
+const urlDuSite =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+const DESCRIPTION =
+  "Que le cœur de Paris soit une maison pour chacun. Maraudes, repas, accueils, commerces solidaires, paroisses et voisins du Châtelet et des alentours, réunis en un seul lieu.";
+
 export const metadata: Metadata = {
-  title: "Maraude Paris — La carte des actions solidaires",
-  description:
-    "Trouvez une action solidaire près de chez vous : maraudes, repas, vestiaires, écoute, accompagnement social à Paris.",
+  metadataBase: new URL(urlDuSite),
+  title: {
+    default: "Cœur de Paris — Solidarité au Châtelet et alentours",
+    template: "%s · Cœur de Paris",
+  },
+  description: DESCRIPTION,
+  applicationName: "Cœur de Paris",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Maraude Paris",
+    statusBarStyle: "default",
+    title: "Cœur de Paris",
   },
   formatDetection: { telephone: false },
+  openGraph: {
+    title: "Cœur de Paris",
+    description: DESCRIPTION,
+    locale: "fr_FR",
+    type: "website",
+    siteName: "Cœur de Paris",
+    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Cœur de Paris" }],
+  },
   other: {
     "mobile-web-app-capable": "yes",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1a1a2e",
+  themeColor: "#FFFAF2",
   width: "device-width",
   initialScale: 1,
-  minimumScale: 1,
   viewportFit: "cover",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className="h-full antialiased">
+    <html lang="fr" className={`${fraunces.variable} ${sourceSans.variable} antialiased`}>
       <head>
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="icon" type="image/png" href="/favicon.png" />
       </head>
-      <body className="h-full flex flex-col">
-        {children}
+      <body className="flex min-h-dvh flex-col font-sans">
+        <a
+          href="#contenu"
+          className="sr-only z-[2000] rounded-full bg-encre px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Aller au contenu
+        </a>
+        <Navigation />
+        <main id="contenu" className="pb-barre flex flex-1 flex-col">
+          {children}
+        </main>
+        <PiedDePage />
         <ServiceWorkerRegistration />
         <InstallPrompt />
       </body>
