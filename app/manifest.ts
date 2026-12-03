@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Cœur de Paris",
     short_name: "Cœur de Paris",
     description:
-      "Au cœur de Paris, des portes ouvertes, des mains tendues, des cœurs qui veillent : la carte des maraudes, repas, accueils, commerces solidaires et paroisses du Châtelet et des alentours.",
+      "Des portes ouvertes, des mains tendues, des cœurs qui veillent : la carte des maraudes, repas, accueils, commerces solidaires et paroisses du Châtelet et des alentours.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",

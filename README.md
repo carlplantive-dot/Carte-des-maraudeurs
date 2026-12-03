@@ -1,6 +1,6 @@
 # Cœur de Paris
 
-> « Au cœur de Paris, des portes ouvertes, des mains tendues, des cœurs qui veillent. »
+> « Des portes ouvertes, des mains tendues, des cœurs qui veillent. »
 
 **Cœur de Paris** réunit en un seul lieu tous ceux qui veillent sur les personnes
 de la rue au Châtelet et alentours — Les Halles, Beaubourg, le Marais, l'Hôtel de
