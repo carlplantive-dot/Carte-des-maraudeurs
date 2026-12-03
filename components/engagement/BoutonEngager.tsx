@@ -213,7 +213,7 @@ export default function BoutonEngager({
                         type="button"
                         aria-pressed={envies.includes(x)}
                         onClick={() => setEnvies((l) => basculer(l, x))}
-                        className={`${puce(envies.includes(x)))} px-3 py-1.5 text-[13px]`}
+                        className={`${puce(envies.includes(x))} px-3 py-1.5 text-[13px]`}
                       >
                         {ENVIES[x]}
                       </button>
@@ -234,7 +234,7 @@ export default function BoutonEngager({
                         type="button"
                         aria-pressed={disponibilites.includes(x)}
                         onClick={() => setDisponibilites((l) => basculer(l, x))}
-                        className={`${puce(disponibilites.includes(x)))} px-3 py-1.5 text-[13px]`}
+                        className={`${puce(disponibilites.includes(x))} px-3 py-1.5 text-[13px]`}
                       >
                         {DISPONIBILITES[x]}
                       </button>
@@ -252,7 +252,7 @@ export default function BoutonEngager({
                         role="radio"
                         aria-checked={rythme === x}
                         onClick={() => setRythme(x)}
-                        className={puce(rythme === x)}
+                        className={`${puce(rythme === x)} px-3 py-1.5 text-[13px]`}
                       >
                         {RYTHMES[x]}
                       </button>
@@ -275,7 +275,7 @@ export default function BoutonEngager({
                         role="radio"
                         aria-checked={dejaBenevole === v}
                         onClick={() => setDejaBenevole(v)}
-                        className={puce(dejaBenevole === v)}
+                        className={`${puce(dejaBenevole === v)} px-3 py-1.5 text-[13px]`}
                       >
                         {l}
                       </button>
