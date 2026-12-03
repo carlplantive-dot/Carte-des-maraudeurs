@@ -67,7 +67,8 @@ export default async function Accueil() {
             ))}
           </p>
           <h1 className="mt-5 font-display text-[clamp(1.85rem,8.6vw,2.6rem)] font-semibold leading-[1.08] tracking-tight text-encre sm:text-5xl lg:text-[3.25rem]">
-            <span className="block">Des portes ouvertes,</span>
+            <span className="block text-or-fonce">Au cœur de Paris,</span>
+            <span className="block">des portes ouvertes,</span>
             <span className="block">des mains tendues,</span>
             <em className="block font-medium text-coeur">des cœurs qui veillent.</em>
           </h1>
