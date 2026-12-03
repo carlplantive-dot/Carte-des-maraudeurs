@@ -57,7 +57,7 @@ export default async function Accueil() {
           className="absolute inset-0 bg-[radial-gradient(55%_45%_at_50%_8%,var(--color-or-clair),transparent_72%),radial-gradient(40%_35%_at_85%_80%,var(--color-coeur-pale),transparent_70%)]"
         />
         <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 pb-14 pt-8 text-center sm:px-6 sm:pt-12">
-          <LogoComplet className="animate-apparition h-56 w-auto sm:h-72" battement idArc="arc-accueil" />
+          <LogoComplet className="animate-apparition h-52 w-auto sm:h-56" battement idArc="arc-accueil" />
           <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-or-fonce sm:text-[13px]">
             {[...QUARTIERS.slice(0, 5), "les îles"].map((q, i) => (
               <Fragment key={q}>
@@ -66,12 +66,15 @@ export default async function Accueil() {
               </Fragment>
             ))}
           </p>
-          <h1 className="mt-5 text-balance font-display text-[2.6rem] font-semibold leading-[1.02] tracking-tight text-encre sm:text-6xl lg:text-7xl">
-            Que le cœur de Paris soit <em className="font-medium text-coeur">une maison</em> pour chacun.
+          <h1 className="mt-5 font-display text-[clamp(1.85rem,8.6vw,2.6rem)] font-semibold leading-[1.08] tracking-tight text-encre sm:text-5xl lg:text-[3.25rem]">
+            <span className="block text-or-fonce">Au cœur de Paris,</span>
+            <span className="block">des portes ouvertes,</span>
+            <span className="block">des mains tendues,</span>
+            <em className="block font-medium text-coeur">des cœurs qui veillent.</em>
           </h1>
           <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-encre-douce sm:text-xl">
-            Associations, maraudeurs, commerçants, paroisses et voisins : tous ceux qui veillent sur les personnes de la
-            rue, du Châtelet à l’Hôtel de Ville, réunis en un seul lieu.
+            Associations, maraudeurs, commerçants, paroisses et voisins : tous ceux qui prennent soin des personnes de
+            la rue, du Châtelet à l’Hôtel de Ville, réunis en un seul lieu.
           </p>
           <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
             <Link href="/aide" className={`${BOUTON_OR} px-7 py-4 text-base`}>

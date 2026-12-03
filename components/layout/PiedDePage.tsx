@@ -48,7 +48,7 @@ export default function PiedDePage() {
             <span className="font-display text-2xl font-semibold">Cœur de Paris</span>
           </Link>
           <p className="mt-4 max-w-sm font-display text-lg italic leading-snug text-encre">
-            « Que le cœur de Paris soit une maison pour chacun. »
+            « Au cœur de Paris, des portes ouvertes, des mains tendues, des cœurs qui veillent. »
           </p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-encre-douce">
             Associations, maraudeurs, commerçants, paroisses et voisins du Châtelet, des Halles, du Marais et des îles,

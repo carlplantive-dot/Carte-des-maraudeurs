@@ -62,7 +62,7 @@ const html = `<!doctype html>
     <div>
       <p class="surtitre">Solidarité · Châtelet &amp; alentours</p>
       <h1>Cœur de Paris</h1>
-      <p class="formule">Que le cœur de Paris soit <em>une maison</em> pour chacun.</p>
+      <p class="formule">Des portes ouvertes,<br>des mains tendues,<br><em>des cœurs qui veillent.</em></p>
       <p class="liste">Maraudes · repas · commerces · paroisses · prières</p>
     </div>
   </div>
