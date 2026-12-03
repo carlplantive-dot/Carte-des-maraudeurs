@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Icone from "@/components/Icone";
 import CarteAction from "@/components/ui/CarteAction";
 import { useMaintenant } from "@/lib/client/hooks";
-import { ALL_CATEGORIES, CATEGORIES, Categorie, getCategorie } from "@/lib/categories";
+import { ALL_CATEGORIES, CATEGORIES, Categorie, categoriesAction } from "@/lib/categories";
 import { aLieuLe, commenceBientot, compareHoraire, instantParis, isEnCours, JOURS } from "@/lib/time";
 import { puce } from "@/lib/styles";
 import { Jour, Maraude } from "@/types/maraude";
@@ -39,7 +39,7 @@ export default function ProgrammeSemaine({ actions, jourInitial, mois }: Props) 
     return r;
   }, [actions, mois]);
 
-  const duJour = (parJour.get(jour) ?? []).filter((a) => categories.length === 0 || categories.includes(getCategorie(a)));
+  const duJour = (parJour.get(jour) ?? []).filter((a) => categories.length === 0 || categoriesAction(a).some((c) => categories.includes(c)));
   const groupes = [
     ...MOMENTS.map((m) => ({
       id: m.id,

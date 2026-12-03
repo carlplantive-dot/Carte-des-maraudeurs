@@ -147,3 +147,24 @@ export interface InscriptionNoel extends Element {
   roles: RoleNoel[];
   message?: string;
 }
+
+// ── Engagement bénévole (questionnaire « S'engager ») ─────────────────────
+
+export type EnvieEngagement = "rencontre" | "repas" | "ecoute" | "collecte" | "accompagnement" | "noel" | "priere";
+export type DisponibiliteEngagement = "semaine-jour" | "semaine-soir" | "week-end" | "ponctuel";
+export type RythmeEngagement = "essayer" | "mensuel" | "hebdomadaire";
+
+export interface Engagement extends Element {
+  prenom: string;
+  email?: string;
+  telephone?: string;
+  envies: EnvieEngagement[];
+  disponibilites: DisponibiliteEngagement[];
+  rythme: RythmeEngagement;
+  dejaBenevole: boolean;
+  message?: string;
+  /** L'action depuis laquelle la personne a cliqué sur « S'engager », s'il y en a une. */
+  actionId?: number;
+  actionNom?: string;
+  association?: string;
+}

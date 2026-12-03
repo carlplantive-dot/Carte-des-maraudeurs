@@ -7,12 +7,13 @@ import { LogoEnLigne } from "@/components/brand/Logo";
 import { MessageErreur } from "@/components/formulaires/Champs";
 import { CANAUX } from "@/data/canaux";
 import { ROLES_NOEL } from "@/data/noel";
+import { DISPONIBILITES, ENVIES, RYTHMES } from "@/data/engagement";
 import { STATUTS_BESOIN, TYPES_BESOIN } from "@/data/besoins";
 import { OFFRES_COMMERCE, TYPES_COMMERCE } from "@/data/commerces";
 import { requete, type Reponse } from "@/lib/client/requete";
 import { dateLongue } from "@/lib/format";
 import { BOUTON_COEUR, BOUTON_PETIT, CHAMP, puce } from "@/lib/styles";
-import { Besoin, CanalId, CommercePropose, InscriptionNoel, Intention, Message } from "@/types/communaute";
+import { Besoin, CanalId, CommercePropose, Engagement, InscriptionNoel, Intention, Message } from "@/types/communaute";
 
 interface Tableau {
   stockage: { moteur: string; persistant: boolean };
@@ -21,10 +22,11 @@ interface Tableau {
   intentions: Intention[];
   commerces: CommercePropose[];
   noel: InscriptionNoel[];
+  engagements?: Engagement[];
 }
 
-type Onglet = "signales" | "besoins" | "messages" | "intentions" | "commerces" | "noel" | "publier";
-type TypeContenu = "message" | "besoin" | "intention" | "commerce" | "noel";
+type Onglet = "signales" | "besoins" | "messages" | "intentions" | "commerces" | "noel" | "engagements" | "publier";
+type TypeContenu = "message" | "besoin" | "intention" | "commerce" | "noel" | "engagement";
 
 const CLE_SESSION = "cdp-jeton-moderation";
 
@@ -44,6 +46,37 @@ function csv(inscriptions: InscriptionNoel[]): string {
       .join(";")
   );
   return ["Date;Prénom;Nom;E-mail;Téléphone;Participation;Message", ...lignes].join("\n");
+}
+
+function csvEngagements(engagements: Engagement[]): string {
+  const echapper = (v?: string) => `"${(v ?? "").replace(/"/g, '""')}"`;
+  const lignes = engagements.map((e) =>
+    [
+      dateLongue(e.creeLe),
+      e.prenom,
+      e.email,
+      e.telephone,
+      e.envies.map((x) => ENVIES[x]).join(" / "),
+      e.disponibilites.map((x) => DISPONIBILITES[x]).join(" / "),
+      RYTHMES[e.rythme],
+      e.dejaBenevole ? "Oui" : "Non",
+      e.actionNom ? `${e.actionNom} (${e.association})` : "",
+      e.message,
+    ]
+      .map(echapper)
+      .join(";")
+  );
+  return ["Date;Prénom;E-mail;Téléphone;Envies;Disponibilités;Rythme;Déjà bénévole;Action;Message", ...lignes].join("\n");
+}
+
+function telecharger(nom: string, contenu: string) {
+  const blob = new Blob([`\uFEFF${contenu}`], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nom;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export default function Moderation() {
@@ -157,6 +190,7 @@ export default function Moderation() {
     );
   }
 
+  const engagements = tableau.engagements ?? [];
   const enAttente = tableau.commerces.filter((c) => c.statut === "en-attente").length;
   const ONGLETS: { id: Onglet; libelle: string; n?: number }[] = [
     { id: "signales", libelle: "À modérer", n: signales.length },
@@ -165,6 +199,7 @@ export default function Moderation() {
     { id: "intentions", libelle: "Intentions", n: tableau.intentions.length },
     { id: "commerces", libelle: "Commerces", n: enAttente || undefined },
     { id: "noel", libelle: "Noël", n: tableau.noel.length },
+    { id: "engagements", libelle: "Engagements", n: engagements.length },
     { id: "publier", libelle: "Publier" },
   ];
 
@@ -375,6 +410,51 @@ export default function Moderation() {
                     etiquettes={i.roles.map((r) => ROLES_NOEL[r].libelle)}
                   >
                     <button type="button" onClick={() => agir("supprimer", "noel", i.id)} className={`${BOUTON_PETIT} text-coeur`}>
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                      Supprimer
+                    </button>
+                  </Ligne>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {onglet === "engagements" && (
+          <div>
+            <p className="text-sm text-encre-douce">
+              Les réponses au questionnaire « S’engager ». Elles ne sont visibles que par l’équipe : recontactez ces
+              personnes, ou transmettez-les à l’association concernée avec leur accord.
+            </p>
+            <button
+              type="button"
+              onClick={() => telecharger("engagements-benevoles.csv", csvEngagements(engagements))}
+              disabled={engagements.length === 0}
+              className={`${BOUTON_PETIT} mt-3`}
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden />
+              Exporter en CSV
+            </button>
+            {engagements.length === 0 ? (
+              <Vide>Aucune réponse pour l’instant.</Vide>
+            ) : (
+              <ul className="mt-4 flex flex-col gap-3">
+                {engagements.map((e) => (
+                  <Ligne
+                    key={e.id}
+                    titre={`${e.prenom}${e.actionNom ? ` · ${e.actionNom}` : ""}`}
+                    date={e.creeLe}
+                    texte={[
+                      [e.email, e.telephone].filter(Boolean).join(" · ") || "Pas de coordonnées laissées",
+                      `Disponible : ${e.disponibilites.map((x) => DISPONIBILITES[x]).join(", ")} · ${RYTHMES[e.rythme]}`,
+                      e.dejaBenevole ? "Déjà bénévole" : "Premier engagement",
+                      e.message,
+                    ]
+                      .filter(Boolean)
+                      .join("\n")}
+                    etiquettes={e.envies.map((x) => ENVIES[x])}
+                  >
+                    <button type="button" onClick={() => agir("supprimer", "engagement", e.id)} className={`${BOUTON_PETIT} text-coeur`}>
                       <Trash2 className="h-3.5 w-3.5" aria-hidden />
                       Supprimer
                     </button>

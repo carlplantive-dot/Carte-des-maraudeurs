@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BoutonEngager from "@/components/engagement/BoutonEngager";
 import { notFound } from "next/navigation";
 import {
   Accessibility,
@@ -9,7 +10,6 @@ import {
   Clock,
   ExternalLink,
   Globe,
-  HandHeart,
   Languages,
   Map,
   MapPin,
@@ -201,10 +201,11 @@ export default async function PageAction({ params }: Params) {
               </a>
             )}
             {action.benevole_url && (
-              <a href={action.benevole_url} target="_blank" rel="noopener noreferrer" className={`${BOUTON_COEUR} mt-5 w-full`}>
-                <HandHeart className="h-4 w-4" aria-hidden />
-                Devenir bénévole
-              </a>
+              <BoutonEngager
+                action={{ id: action.id, nom: action.nom, association: action.association, benevole_url: action.benevole_url }}
+                libelle="Devenir bénévole"
+                className={`${BOUTON_COEUR} mt-5 w-full`}
+              />
             )}
           </section>
 

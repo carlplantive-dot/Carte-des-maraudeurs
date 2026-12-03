@@ -1,7 +1,7 @@
 import { CANAUX } from "@/data/canaux";
 import { choix, erreur, estAdmin, json, lireCorps, nouvelId, texte, traiter } from "@/lib/api";
 import { COLLECTIONS, store } from "@/lib/store";
-import { Besoin, CanalId, CommercePropose, Element, InscriptionNoel, Intention, Message } from "@/types/communaute";
+import { Besoin, CanalId, CommercePropose, Element, Engagement, InscriptionNoel, Intention, Message } from "@/types/communaute";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +45,7 @@ export async function GET(request: Request) {
       ),
       commerces: await store.lister<CommercePropose>(COLLECTIONS.commerces, 500),
       noel: await store.lister<InscriptionNoel>(COLLECTIONS.noel, 5000),
+      engagements: await store.lister<Engagement>(COLLECTIONS.engagements, 5000),
     });
   });
 }
@@ -74,12 +75,14 @@ export async function POST(request: Request) {
       return json({ message }, 201);
     }
 
-    const type = choix(corps.type, ["message", "besoin", "intention", "commerce", "noel"] as const, "un type de contenu");
+    const type = choix(corps.type, ["message", "besoin", "intention", "commerce", "noel", "engagement"] as const, "un type de contenu");
     const id = texte(corps.id, { nom: "l’identifiant", requis: true, max: 40 })!;
     const col =
       type === "message"
         ? COLLECTIONS.messages(choix(corps.canal, CANAUX_IDS, "un canal"))
-        : COLLECTIONS[type === "besoin" ? "besoins" : type === "intention" ? "intentions" : type === "commerce" ? "commerces" : "noel"];
+        : COLLECTIONS[
+            type === "besoin" ? "besoins" : type === "intention" ? "intentions" : type === "commerce" ? "commerces" : type === "engagement" ? "engagements" : "noel"
+          ];
 
     if (action === "supprimer") {
       await store.supprimer(col, id);

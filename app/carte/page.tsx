@@ -13,11 +13,12 @@ export const metadata: Metadata = {
 };
 
 export default async function PageCarte() {
-  const { actions } = await getActionsCoeur();
+  const { actions, source } = await getActionsCoeur();
   const donnees = {
     actions: actions.map((action) => ({ action, surLaCarte: !estLieuVariable(action) })),
     paroisses: paroissesAvecActions(actions).map(({ actionsLiees, ...p }) => ({ ...p, actionsLiees: actionsLiees.map((a) => a.id) })),
     commerces,
+    source,
   };
   return (
     <>

@@ -307,4 +307,5 @@ export const COLLECTIONS = {
   intentions: "intentions",
   commerces: "commerces",
   noel: "noel",
+  engagements: "engagements",
 } as const;

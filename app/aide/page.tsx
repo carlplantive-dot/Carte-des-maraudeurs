@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink, LifeBuoy, Megaphone, Phone, Store } from "lucide-react";
 import Icone from "@/components/Icone";
 import CarteAction from "@/components/ui/CarteAction";
-import { ALL_CATEGORIES, CATEGORIES, getCategorie } from "@/lib/categories";
+import { ALL_CATEGORIES, CATEGORIES, categoriesAction } from "@/lib/categories";
 import { getActionsCoeur } from "@/lib/initiatives";
 import { BOUTON_COEUR } from "@/lib/styles";
 import { aLieuLe, commenceBientot, compareHoraire, instantParis, isEnCours } from "@/lib/time";
@@ -19,7 +19,7 @@ export default async function PageAide() {
   const { actions } = await getActionsCoeur();
   const instant = instantParis();
   const duJour = actions.filter((a) => aLieuLe(a, instant.jour, instant.mois)).sort(compareHoraire);
-  const parCategorie = ALL_CATEGORIES.map((c) => ({ c, liste: duJour.filter((a) => getCategorie(a) === c) })).filter(
+  const parCategorie = ALL_CATEGORIES.map((c) => ({ c, liste: duJour.filter((a) => categoriesAction(a).includes(c)) })).filter(
     (g) => g.liste.length > 0
   );
 

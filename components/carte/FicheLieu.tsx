@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import BoutonEngager from "@/components/engagement/BoutonEngager";
 import { ArrowLeft, ArrowRight, Clock, ExternalLink, Globe, HandHeart, MapPin, Navigation, Phone, Users, X } from "lucide-react";
 import Icone from "@/components/Icone";
 import MoyensContact from "@/components/ui/MoyensContact";
@@ -232,10 +233,11 @@ function ContenuAction({ action, instantStatut }: { action: Maraude; instantStat
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
         {action.benevole_url && (
-          <a href={action.benevole_url} target="_blank" rel="noopener noreferrer" className={BOUTON_PETIT}>
-            <HandHeart className="h-3.5 w-3.5" aria-hidden />
-            Devenir bénévole
-          </a>
+          <BoutonEngager
+            action={{ id: action.id, nom: action.nom, association: action.association, benevole_url: action.benevole_url }}
+            libelle="Devenir bénévole"
+            className={BOUTON_PETIT}
+          />
         )}
         {action.site_web && (
           <a href={action.site_web} target="_blank" rel="noopener noreferrer" className={BOUTON_PETIT}>

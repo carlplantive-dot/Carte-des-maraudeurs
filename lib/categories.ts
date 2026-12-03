@@ -75,3 +75,26 @@ export function getCategorie(maraude: Maraude): Categorie {
   if (ACCOMPAGNEMENT_KEYWORDS.some((k) => texte.includes(k)) || types.includes("Accompagnement")) return "Accompagnement";
   return "Accueil";
 }
+
+const CATEGORIE_DU_TYPE: Record<string, Categorie> = {
+  Repas: "Repas",
+  Vêtements: "Vêtements",
+  Écoute: "Accueil",
+  Accompagnement: "Accompagnement",
+  Hébergement: "Hébergement",
+  Soins: "Soins",
+};
+
+/**
+ * Toutes les aides proposées par une action : sa catégorie principale, plus
+ * celles de ses « types d'aide » (une maraude qui distribue aussi des
+ * vêtements apparaît dans les deux filtres).
+ */
+export function categoriesAction(maraude: Maraude): Categorie[] {
+  const toutes = new Set<Categorie>([getCategorie(maraude)]);
+  for (const t of maraude.types_aide ?? []) {
+    const c = CATEGORIE_DU_TYPE[t];
+    if (c) toutes.add(c);
+  }
+  return [...toutes];
+}

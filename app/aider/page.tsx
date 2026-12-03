@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Coffee, Eye, Flame, HandHeart, Hand, Megaphone, MessagesSquare, Phone, Star, Store, Camera } from "lucide-react";
+import BoutonEngager from "@/components/engagement/BoutonEngager";
 import EnTete from "@/components/ui/EnTete";
 import { getActionsCoeur } from "@/lib/initiatives";
 import { BOUTON_COEUR } from "@/lib/styles";
@@ -61,7 +62,12 @@ export default async function PageAider() {
 
   return (
     <>
-      <EnTete icone={HandHeart} surtitre="Je veux aider" titre="Merci. Le quartier a besoin de vous.">
+      <EnTete
+        icone={HandHeart}
+        surtitre="Je veux aider"
+        titre="Merci. Le quartier a besoin de vous."
+        actions={<BoutonEngager libelle="Je veux m’engager" />}
+      >
         <p>
           Une heure par mois ou chaque semaine, seul ou en famille, avec vos mains, vos dons ou votre prière : il y a
           mille façons de veiller sur ceux qui vivent dehors au cœur de Paris.
@@ -94,14 +100,11 @@ export default async function PageAider() {
                       {a.association} · {resumeJours(a.jours)}, {plageHoraire(a)}
                     </p>
                   </div>
-                  <a
-                    href={a.benevole_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <BoutonEngager
+                    action={{ id: a.id, nom: a.nom, association: a.association, benevole_url: a.benevole_url }}
+                    icone={false}
                     className="flex-shrink-0 rounded-full bg-coeur px-4 py-2 text-sm font-bold text-white hover:bg-coeur-fonce"
-                  >
-                    S’engager
-                  </a>
+                  />
                 </li>
               ))}
             </ul>

@@ -22,7 +22,7 @@ import type { Paroisse } from "@/data/paroisses";
 import { STATUTS_BESOIN } from "@/data/besoins";
 import { useIntervalleVisible, useMaintenant } from "@/lib/client/hooks";
 import { requete } from "@/lib/client/requete";
-import { ALL_CATEGORIES, CATEGORIES, Categorie, COUCHES } from "@/lib/categories";
+import { ALL_CATEGORIES, CATEGORIES, Categorie, categoriesAction, COUCHES } from "@/lib/categories";
 import { aLieuLe, commenceBientot, instantParis, InstantParis, isEnCours, plageHoraire, resumeJours } from "@/lib/time";
 import { CENTRE_COEUR, distanceKm } from "@/lib/zone";
 import { puce } from "@/lib/styles";
@@ -34,6 +34,8 @@ export interface DonneesCarte {
   paroisses: (Paroisse & { actionsLiees: number[] })[];
   /** Fiches statiques (exemples) ; les fiches validées sont chargées à part. */
   commerces: Commerce[];
+  /** Origine des actions : le Google Sheet de la Carte des maraudeurs, ou les données intégrées. */
+  source: "sheets" | "static";
 }
 
 type Quand = "tout" | "aujourdhui" | "maintenant";
@@ -44,6 +46,13 @@ const COULEURS_COUCHES: Record<TypeLieu, string> = {
   besoin: COUCHES.besoin.color,
   paroisse: COUCHES.paroisse.color,
   commerce: COUCHES.commerce.color,
+};
+
+const LIBELLES_COURTS: Record<TypeLieu, string> = {
+  action: "Actions",
+  besoin: "Besoins",
+  paroisse: "Paroisses",
+  commerce: "Commerces",
 };
 
 const QUAND: { id: Quand; libelle: string }[] = [
@@ -139,7 +148,16 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   useIntervalleVisible(charger, 60_000);
 
   const lieuxActions = useMemo(() => donnees.actions.map(({ action, surLaCarte }) => lieuAction(action, surLaCarte)), [donnees.actions]);
-  const lieuxParoisses = useMemo(() => donnees.paroisses.map(lieuParoisse), [donnees.paroisses]);
+  const actionsParId = useMemo(() => new Map(donnees.actions.map(({ action }) => [action.id, action])), [donnees.actions]);
+  const lieuxParoisses = useMemo(
+    () =>
+      donnees.paroisses.map((p) =>
+        lieuParoisse(p, [
+          ...new Set(p.actionsLiees.flatMap((id) => (actionsParId.has(id) ? categoriesAction(actionsParId.get(id)!) : []))),
+        ])
+      ),
+    [donnees.paroisses, actionsParId]
+  );
   const lieuxCommerces = useMemo(
     () => [...commercesValides, ...donnees.commerces].map(lieuCommerce),
     [commercesValides, donnees.commerces]
@@ -150,23 +168,33 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
     [lieuxActions, lieuxBesoins, lieuxParoisses, lieuxCommerces]
   );
   const parCle = useMemo(() => new Map(tous.map((l) => [l.cle, l])), [tous]);
-  const actionsParId = useMemo(() => new Map(donnees.actions.map(({ action }) => [action.id, action])), [donnees.actions]);
 
   const termes = useMemo(() => normaliser(q).split(/\s+/).filter(Boolean), [q]);
-  const filtres = useMemo(
-    () =>
-      tous.filter((l) => {
-        if (!couches[l.type]) return false;
-        if (termes.length > 0 && !termes.every((t) => l.recherche.includes(t))) return false;
-        if (l.type === "action") {
-          if (categories.length > 0 && !categories.includes(l.categorie)) return false;
-          if (quand === "aujourdhui" && !aLieuLe(l.action, instant.jour, instant.mois)) return false;
-          if (quand === "maintenant" && !isEnCours(l.action, instant)) return false;
-        }
-        return true;
-      }),
-    [tous, couches, termes, categories, quand, instant]
+  // Un même filtre pour toutes les couches : le type d'aide vaut pour les actions,
+  // les paroisses (selon leurs actions), les commerces (selon leurs offres) et les besoins.
+  const passe = useCallback(
+    (l: Lieu, { sansCategorie = false, sansCouche = false } = {}) => {
+      if (!sansCouche && !couches[l.type]) return false;
+      if (termes.length > 0 && !termes.every((t) => l.recherche.includes(t))) return false;
+      if (!sansCategorie && categories.length > 0 && !l.aides.some((c) => categories.includes(c))) return false;
+      if (quand !== "tout") {
+        const aLieu = (a: Maraude) => (quand === "aujourdhui" ? aLieuLe(a, instant.jour, instant.mois) : isEnCours(a, instant));
+        if (l.type === "action" && !aLieu(l.action)) return false;
+        if (l.type === "paroisse" && !l.paroisse.actionsLiees.some((id) => actionsParId.has(id) && aLieu(actionsParId.get(id)!))) return false;
+      }
+      return true;
+    },
+    [couches, termes, categories, quand, instant, actionsParId]
   );
+  const filtres = useMemo(() => tous.filter((l) => passe(l)), [tous, passe]);
+  const comptesCategories = useMemo(() => {
+    const base = tous.filter((l) => passe(l, { sansCategorie: true }));
+    return new Map(ALL_CATEGORIES.map((c) => [c, base.filter((l) => l.aides.includes(c)).length]));
+  }, [tous, passe]);
+  const comptesCouches = useMemo(() => {
+    const base = tous.filter((l) => passe(l, { sansCouche: true }));
+    return new Map(ORDRE_TYPES.map((t) => [t, base.filter((l) => l.type === t).length]));
+  }, [tous, passe]);
   const surLaCarte = useMemo(
     () => filtres.filter((l) => l.lat !== undefined && l.lng !== undefined && (l.type !== "action" || l.surLaCarte)),
     [filtres]
@@ -278,15 +306,24 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   );
 
   const choixCategories = (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Type d’aide">
       {ALL_CATEGORIES.map((c) => {
         const actif = categories.includes(c);
+        const n = comptesCategories.get(c) ?? 0;
         return (
-          <button key={c} type="button" aria-pressed={actif} onClick={() => basculerCategorie(c)} className={`${puce(actif)} px-3 py-1.5 text-[13px]`}>
+          <button
+            key={c}
+            type="button"
+            aria-pressed={actif}
+            onClick={() => basculerCategorie(c)}
+            title={CATEGORIES[c].label}
+            className={`${puce(actif)} px-2.5 py-1 text-[13px] ${!actif && n === 0 ? "opacity-45" : ""}`}
+          >
             <span style={{ color: actif ? "#fff" : CATEGORIES[c].color }}>
               <Icone nom={CATEGORIES[c].icone} className="h-3.5 w-3.5" />
             </span>
             {c}
+            <span className={`text-[11px] font-bold ${actif ? "text-white/80" : "text-encre-pale"}`}>{n}</span>
           </button>
         );
       })}
@@ -294,23 +331,26 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   );
 
   const choixCouches = (
-    <div className="grid grid-cols-2 gap-1.5">
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Afficher sur la carte">
       {ORDRE_TYPES.map((t) => (
-        <label
+        <button
           key={t}
-          className={`flex cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-2 text-[13px] font-semibold transition-colors ${
-            couches[t] ? "border-sable-fonce bg-papier text-encre" : "border-transparent bg-creme-fonce text-encre-pale"
+          type="button"
+          aria-pressed={couches[t]}
+          onClick={() => setCouches((c) => ({ ...c, [t]: !c[t] }))}
+          title={LIBELLES_TYPES[t]}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] font-semibold transition-colors ${
+            couches[t] ? "border-sable-fonce bg-papier text-encre shadow-douce" : "border-dashed border-sable-fonce bg-transparent text-encre-pale line-through decoration-1"
           }`}
         >
-          <input
-            type="checkbox"
-            checked={couches[t]}
-            onChange={() => setCouches((c) => ({ ...c, [t]: !c[t] }))}
-            className="h-4 w-4 accent-[#39302E]"
+          <span
+            className="h-2.5 w-2.5 flex-shrink-0 rounded-full"
+            style={{ background: couches[t] ? COULEURS_COUCHES[t] : "transparent", boxShadow: `inset 0 0 0 1.5px ${COULEURS_COUCHES[t]}` }}
+            aria-hidden
           />
-          <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ background: COULEURS_COUCHES[t] }} aria-hidden />
-          <span className="truncate">{LIBELLES_TYPES[t]}</span>
-        </label>
+          {LIBELLES_COURTS[t]}
+          <span className="text-[11px] font-bold text-encre-pale">{comptesCouches.get(t) ?? 0}</span>
+        </button>
       ))}
     </div>
   );
@@ -361,6 +401,10 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
           </ul>
         </section>
       ))}
+      <p className="px-1 text-xs leading-relaxed text-encre-pale">
+        {donnees.actions.length} actions solidaires du secteur, issues de la base de la Carte des maraudeurs (diocèse de
+        Paris et associations){donnees.source === "sheets" ? ", mise à jour chaque heure" : ""}.
+      </p>
       <p className="rounded-2xl bg-or-pale px-4 py-3 text-sm text-or-fonce">
         Une initiative manque ou a changé ?{" "}
         <Link href="/echanges" className="font-bold underline-offset-2 hover:underline">
@@ -392,7 +436,9 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
           <h2 className="font-display text-2xl font-semibold tracking-tight">La carte des initiatives</h2>
           {champRecherche}
           {choixQuand}
+          <p className="-mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Type d’aide</p>
           {choixCategories}
+          <p className="-mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Sur la carte</p>
           {choixCouches}
           {resume}
         </div>

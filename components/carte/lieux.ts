@@ -1,8 +1,8 @@
-import { COUCHES, CATEGORIES, Categorie, getCategorie, NomIcone } from "@/lib/categories";
+import { COUCHES, CATEGORIES, Categorie, categoriesAction, getCategorie, NomIcone } from "@/lib/categories";
 import { TYPES_BESOIN } from "@/data/besoins";
 import { TYPES_COMMERCE, OFFRES_COMMERCE } from "@/data/commerces";
 import type { Paroisse } from "@/data/paroisses";
-import { BesoinPublic, Commerce } from "@/types/communaute";
+import { BesoinPublic, Commerce, OffreCommerce, TypeBesoin } from "@/types/communaute";
 import { Maraude } from "@/types/maraude";
 import { normaliser } from "@/lib/format";
 
@@ -20,6 +20,8 @@ export type Lieu = {
   icone: NomIcone;
   /** Texte normalisé pour la recherche. */
   recherche: string;
+  /** Les types d'aide auxquels ce lieu répond (pour les filtres). */
+  aides: Categorie[];
 } & (
   | { type: "action"; categorie: Categorie; action: Maraude; surLaCarte: boolean }
   | { type: "besoin"; besoin: BesoinPublic }
@@ -38,6 +40,30 @@ export const LIBELLES_TYPES: Record<TypeLieu, string> = {
 
 export { normaliser };
 
+/** Ce qu'offre un commerce, rapporté aux types d'aide de la carte. */
+const AIDES_OFFRE: Record<OffreCommerce, Categorie[]> = {
+  invendus: ["Repas"],
+  suspendu: ["Repas", "Accueil"],
+  eau: ["Accueil"],
+  toilettes: ["Vêtements"],
+  recharge: ["Accueil"],
+  vetements: ["Vêtements"],
+  hygiene: ["Vêtements", "Soins"],
+  collecte: [],
+  noel: [],
+};
+
+/** Ce que demande un besoin signalé, rapporté aux types d'aide de la carte. */
+const AIDES_BESOIN: Partial<Record<TypeBesoin, Categorie>> = {
+  repas: "Repas",
+  vetements: "Vêtements",
+  hygiene: "Vêtements",
+  soins: "Soins",
+  ecoute: "Accueil",
+  hebergement: "Hébergement",
+  demarches: "Accompagnement",
+};
+
 export function lieuAction(a: Maraude, surLaCarte: boolean): Lieu {
   const categorie = getCategorie(a);
   const cat = CATEGORIES[categorie];
@@ -45,6 +71,7 @@ export function lieuAction(a: Maraude, surLaCarte: boolean): Lieu {
     cle: `action-${a.id}`,
     type: "action",
     categorie,
+    aides: categoriesAction(a),
     action: a,
     surLaCarte,
     titre: a.nom,
@@ -62,10 +89,11 @@ export function lieuAction(a: Maraude, surLaCarte: boolean): Lieu {
   };
 }
 
-export function lieuParoisse(p: Paroisse & { actionsLiees: number[] }): Lieu {
+export function lieuParoisse(p: Paroisse & { actionsLiees: number[] }, aides: Categorie[] = []): Lieu {
   return {
     cle: `paroisse-${p.id}`,
     type: "paroisse",
+    aides,
     paroisse: p,
     titre: p.nom,
     sousTitre: `Paroisse · ${p.quartier}`,
@@ -82,6 +110,7 @@ export function lieuCommerce(c: Commerce): Lieu {
   return {
     cle: `commerce-${c.id}`,
     type: "commerce",
+    aides: [...new Set(c.offres.flatMap((o) => AIDES_OFFRE[o]))],
     commerce: c,
     titre: c.nom,
     sousTitre: TYPES_COMMERCE[c.type],
@@ -101,6 +130,7 @@ export function lieuBesoin(b: BesoinPublic): Lieu {
   return {
     cle: `besoin-${b.id}`,
     type: "besoin",
+    aides: [...new Set(b.types.flatMap((t) => AIDES_BESOIN[t] ?? []))],
     besoin: b,
     titre: libelles.join(" · "),
     sousTitre: b.lieu,
