@@ -63,10 +63,20 @@ npm run build
 
 ### Mise en ligne sur Vercel
 
-1. Importer le dépôt dans Vercel.
-2. *Storage → Upstash → Redis*, puis « Connect » : les variables `KV_REST_API_*` sont ajoutées automatiquement.
-3. Ajouter `ADMIN_TOKEN` dans *Settings → Environment Variables*.
-4. Redéployer.
+Cœur de Paris est publié par un projet Vercel dédié, **coeur-de-paris**
+(<https://coeur-de-paris.vercel.app>), relié à ce dépôt. Sa branche de production
+(*Settings → Environments → Production → Branch Tracking*) est
+`claude/admiring-meitner-9leyyi` : chaque envoi sur cette branche met le site à
+jour. L'ancien site (projet *carte-des-maraudeurs*, branche `main`) n'est pas
+touché : ne pas fusionner cette branche dans `main` tant qu'il doit rester en ligne.
+
+Pour (re)créer un tel projet :
+
+1. *Add New… → Project*, importer le dépôt et nommer le projet.
+2. *Settings → Environments → Production → Branch Tracking* : indiquer la branche à publier.
+3. *Storage* : créer une base *Upstash for Redis* et la relier au projet (les variables `KV_REST_API_*` sont ajoutées automatiquement ; garder le préfixe proposé).
+4. Ajouter `ADMIN_TOKEN` dans les variables de l'environnement *Production* (*Settings → Environments → Production*).
+5. Envoyer une modification sur la branche (ou redéployer) pour publier.
 
 Sans Redis, le site fonctionne en **mode démonstration** : les contributions sont
 gardées dans un dossier temporaire et disparaissent au redémarrage du serveur. Un
