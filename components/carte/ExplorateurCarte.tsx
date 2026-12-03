@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Crosshair, List, LocateFixed, Map as IconeCarte, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, Crosshair, List, LocateFixed, Map as IconeCarte, Search, SlidersHorizontal, X } from "lucide-react";
 import CarteLeaflet from "@/components/carte/CarteLeaflet";
 import FicheLieu from "@/components/carte/FicheLieu";
 import {
@@ -108,6 +108,8 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   const [selection, setSelection] = useState<string | null>(initial.selection);
   const [vueMobile, setVueMobile] = useState<"carte" | "liste">("carte");
   const [filtresOuverts, setFiltresOuverts] = useState(false);
+  // Sur grand écran, les filtres détaillés sont repliables pour laisser la place à la liste.
+  const [filtresBureau, setFiltresBureau] = useState(() => typeof window !== "undefined" && window.innerHeight >= 980);
   const [besoins, setBesoins] = useState<BesoinPublic[]>([]);
   const [commercesValides, setCommercesValides] = useState<Commerce[]>([]);
   const [position, setPosition] = useState<[number, number] | null>(null);
@@ -432,17 +434,59 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
     <div className="relative flex h-[calc(100dvh_-_4rem_-_4.75rem_-_env(safe-area-inset-bottom))] min-h-[28rem] lg:h-[calc(100dvh_-_4rem)]">
       {/* ── Panneau latéral (grand écran) ─────────────────────────────── */}
       <aside className="hidden w-[25rem] flex-shrink-0 flex-col border-r border-sable bg-creme lg:flex xl:w-[27rem]">
-        <div className="flex flex-col gap-3 border-b border-sable p-4">
-          <h2 className="font-display text-2xl font-semibold tracking-tight">La carte des initiatives</h2>
-          {champRecherche}
-          {choixQuand}
-          <p className="-mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Type d’aide</p>
-          {choixCategories}
-          <p className="-mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Sur la carte</p>
-          {choixCouches}
-          {resume}
-        </div>
-        <div className="flex-1 overflow-y-auto p-4">{lieuSelectionne ? fiche(true) : liste}</div>
+        {lieuSelectionne ? (
+          <div className="flex-1 overflow-y-auto p-4">{fiche(true)}</div>
+        ) : (
+          <div className="flex-1 overflow-y-auto">
+            {/* En-tête fixe : recherche, moment, accès aux filtres et nombre de résultats */}
+            <div className="sticky top-0 z-10 flex flex-col gap-2.5 border-b border-sable bg-creme/95 px-4 pb-3 pt-4 backdrop-blur">
+              <h2 className="font-display text-xl font-semibold tracking-tight">La carte des initiatives</h2>
+              {champRecherche}
+              {choixQuand}
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setFiltresBureau((o) => !o)}
+                  aria-expanded={filtresBureau}
+                  aria-controls="filtres-bureau"
+                  className={`inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors ${
+                    filtresBureau ? "border-encre bg-encre text-white" : "border-sable-fonce bg-papier text-encre hover:border-or"
+                  }`}
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden />
+                  Filtres
+                  {categories.length + ORDRE_TYPES.filter((t) => !couches[t]).length > 0 && (
+                    <span className={`rounded-full px-1.5 text-[11px] font-bold ${filtresBureau ? "bg-white text-encre" : "bg-coeur text-white"}`}>
+                      {categories.length + ORDRE_TYPES.filter((t) => !couches[t]).length}
+                    </span>
+                  )}
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${filtresBureau ? "rotate-180" : ""}`} aria-hidden />
+                </button>
+                <div className="min-w-0 flex-1">{resume}</div>
+              </div>
+              {!filtresBureau && categories.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {categories.map((c) => (
+                    <button key={c} type="button" onClick={() => basculerCategorie(c)} className={`${puce(true)} px-2.5 py-1 text-[12px]`}>
+                      {c}
+                      <X className="h-3 w-3" aria-hidden />
+                      <span className="sr-only">Retirer ce filtre</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {filtresBureau && (
+              <div id="filtres-bureau" className="flex flex-col gap-3 border-b border-sable bg-creme-fonce/40 px-4 py-3">
+                <p className="-mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Type d’aide</p>
+                {choixCategories}
+                <p className="-mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Sur la carte</p>
+                {choixCouches}
+              </div>
+            )}
+            <div className="p-4">{liste}</div>
+          </div>
+        )}
       </aside>
 
       {/* ── Carte ─────────────────────────────────────────────────────── */}
