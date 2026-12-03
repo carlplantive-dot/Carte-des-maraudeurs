@@ -97,6 +97,14 @@ bandeau le signale sur les pages concernées.
   node scripts/generate-icons.mjs
   ```
 
+- **L'image de partage** — l'aperçu affiché quand on envoie un lien du site
+  (WhatsApp, SMS, réseaux sociaux) est `app/opengraph-image.png` (1200 × 630).
+  Pour la régénérer après un changement de logo ou de formule :
+
+  ```bash
+  node scripts/generate-og-image.mjs
+  ```
+
 ## Modération et protection des personnes
 
 - On ne publie jamais le nom, la photo ou une information de santé d'une personne

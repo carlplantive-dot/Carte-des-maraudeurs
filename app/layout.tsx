@@ -46,7 +46,12 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     type: "website",
     siteName: "Cœur de Paris",
-    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Cœur de Paris" }],
+  },
+  // L'image de partage vient de app/opengraph-image.png (scripts/generate-og-image.mjs).
+  twitter: {
+    card: "summary_large_image",
+    title: "Cœur de Paris",
+    description: DESCRIPTION,
   },
   other: {
     "mobile-web-app-capable": "yes",
