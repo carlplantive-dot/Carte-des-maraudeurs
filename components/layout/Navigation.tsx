@@ -161,12 +161,12 @@ export default function Navigation() {
 
             <div className="grid grid-cols-2 gap-2 px-5 pt-5">
               <Link
-                href={PORTES.chercher.href}
+                href={PORTES.trouver.href}
                 onClick={fermer}
                 className="flex items-center gap-2 rounded-2xl bg-or px-4 py-3 text-sm font-bold text-encre"
               >
-                <PORTES.chercher.icone className="h-4 w-4 flex-shrink-0" aria-hidden />
-                {PORTES.chercher.titre}
+                <PORTES.trouver.icone className="h-4 w-4 flex-shrink-0" aria-hidden />
+                {PORTES.trouver.titre}
               </Link>
               <Link
                 href={PORTES.aider.href}

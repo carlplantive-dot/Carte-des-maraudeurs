@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { ArrowRight, Building2, CalendarClock, CalendarHeart, Church, Clock, Footprints, HandCoins, LifeBuoy, Map, MapPin, Megaphone, MessagesSquare, Phone } from "lucide-react";
+import { ArrowRight, Building2, CalendarClock, CalendarHeart, Church, Clock, Footprints, HandCoins, Map, MapPin, Megaphone, MessagesSquare, Phone, Search } from "lucide-react";
 import { LogoComplet } from "@/components/brand/Logo";
 import { Bougie } from "@/components/Icone";
 import BanniereNoel from "@/components/noel/BanniereNoel";
@@ -75,7 +75,7 @@ const FACONS_D_AIDER = [
 
 export default async function Accueil() {
   const { actions } = await getActionsCoeur();
-  // Sur l'accueil, les maraudes seulement : les lieux d'accueil se trouvent par « Chercher une aide ».
+  // Sur l'accueil, les maraudes seulement : les lieux d'accueil se trouvent par « Trouver une aide ».
   const programme = programmeDuJour(actions.filter((a) => genreAction(a) === "maraude"));
   const { instant } = programme;
   const [prochain] = evenementsAVenir(instant);
@@ -88,8 +88,8 @@ export default async function Accueil() {
           aria-hidden
           className="absolute inset-0 bg-[radial-gradient(55%_45%_at_50%_8%,var(--color-or-clair),transparent_72%),radial-gradient(40%_35%_at_85%_80%,var(--color-coeur-pale),transparent_70%)]"
         />
-        <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 pb-12 pt-8 text-center sm:px-6 sm:pt-12">
-          <LogoComplet className="animate-apparition h-48 w-auto sm:h-52" battement idArc="arc-accueil" />
+        <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 pb-12 pt-6 text-center sm:px-6 sm:pt-10">
+          <LogoComplet className="animate-apparition h-36 w-auto sm:h-44" battement idArc="arc-accueil" />
           <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-or-fonce sm:text-[13px]">
             {[...QUARTIERS.slice(0, 5), "les îles"].map((q, i) => (
               <Fragment key={q}>
@@ -98,20 +98,16 @@ export default async function Accueil() {
               </Fragment>
             ))}
           </p>
-          <h1 className="mt-5 font-display text-[clamp(1.85rem,8.6vw,2.6rem)] font-semibold leading-[1.08] tracking-tight text-encre sm:text-5xl lg:text-[3.25rem]">
+          <h1 className="mt-4 font-display text-[clamp(1.85rem,8.6vw,2.6rem)] font-semibold leading-[1.08] tracking-tight text-encre sm:text-5xl lg:text-[3.25rem]">
             <span className="block">Des portes ouvertes,</span>
             <span className="block">des mains tendues,</span>
             <em className="block font-medium text-coeur">des cœurs qui veillent.</em>
           </h1>
-          <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-encre-douce">
-            Associations, maraudeurs, commerçants, paroisses et voisins : tous ceux qui prennent soin des personnes de
-            la rue, du Châtelet à l’Hôtel de Ville, réunis en un seul lieu.
-          </p>
-          <Link href="/aide" className={`${BOUTON_OR} mt-8 w-full max-w-xs px-8 py-4 text-lg sm:w-auto`}>
-            <LifeBuoy className="h-5 w-5" aria-hidden />
-            Chercher une aide
+          <Link href="/aide" className={`${BOUTON_OR} mt-6 w-full max-w-xs px-8 py-4 text-lg sm:w-auto`}>
+            <Search className="h-5 w-5" aria-hidden />
+            Trouver une aide
           </Link>
-          <p className="mt-2 text-sm text-encre-douce">Pour soi ou pour quelqu’un : deux questions, et la liste des lieux.</p>
+          <p className="mt-2 text-sm text-encre-douce">Deux questions, puis la carte et la liste des lieux.</p>
           <div className="mt-7 w-full max-w-md">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-coeur">Numéros clés · gratuits, 24h/24</p>
             <div className="mt-2 grid grid-cols-3 gap-2">
@@ -130,6 +126,10 @@ export default async function Accueil() {
               ))}
             </div>
           </div>
+          <p className="mt-8 max-w-2xl text-pretty leading-relaxed text-encre-douce">
+            Associations, maraudeurs, commerçants, paroisses et voisins : tous ceux qui prennent soin des personnes de
+            la rue, du Châtelet à l’Hôtel de Ville, réunis en un seul lieu.
+          </p>
         </div>
       </section>
 

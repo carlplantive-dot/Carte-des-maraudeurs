@@ -6,10 +6,10 @@ import {
   Flame,
   HandHeart,
   House,
-  LifeBuoy,
   Map,
   Megaphone,
   MessagesSquare,
+  Search,
   Store,
   type LucideIcon,
 } from "lucide-react";
@@ -26,12 +26,12 @@ export interface Section {
   aussi?: string[];
 }
 
-const CHERCHER: Section = {
+const TROUVER: Section = {
   href: "/aide",
-  titre: "Chercher une aide",
-  long: "Chercher une aide",
+  titre: "Trouver une aide",
+  long: "Trouver une aide",
   description: "Deux questions simples, puis les lieux et les maraudes qui répondent au besoin.",
-  icone: LifeBuoy,
+  icone: Search,
 };
 
 const HORAIRES: Section = {
@@ -60,7 +60,7 @@ const EVENEMENTS: Section = {
 };
 
 /** Le menu principal sur ordinateur, avant « Tout voir ». */
-export const MENU_PRINCIPAL: Section[] = [CHERCHER, HORAIRES, ECHANGES, EVENEMENTS];
+export const MENU_PRINCIPAL: Section[] = [TROUVER, HORAIRES, ECHANGES, EVENEMENTS];
 
 /** Toutes les rubriques, dans le menu « Tout voir » (téléphone et ordinateur). */
 export const SECTIONS: Section[] = [
@@ -113,7 +113,7 @@ export const SECTIONS: Section[] = [
 
 /** Les deux portes, en tête du menu « Tout voir ». */
 export const PORTES = {
-  chercher: CHERCHER,
+  trouver: TROUVER,
   aider: {
     href: "/aider",
     titre: "Je veux aider",

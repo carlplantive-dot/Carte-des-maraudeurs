@@ -13,8 +13,8 @@ Chaque hiver, Cœur de Paris organise **le Noël des sans-abris**.
 
 | Page | Rôle |
 | --- | --- |
-| `/` | Accueil : la formule, le bouton « Chercher une aide » et les numéros clés, l'événement à venir, les maraudes du jour, « Je veux aider », les paroisses, les intentions de prière. |
-| `/aide` | « Chercher une aide » : deux questions (le besoin, le moment), puis la liste filtrée. |
+| `/` | Accueil : la formule, le bouton « Trouver une aide » et les numéros clés, l'événement à venir, les maraudes du jour, « Je veux aider », les paroisses, les intentions de prière. |
+| `/aide` | « Trouver une aide » : deux questions (le besoin, le moment), puis la liste filtrée. |
 | `/carte` | La liste (60 % de l'écran) et la carte : recherche, familles, besoins, moment (en ce moment, aujourd'hui, un jour de la semaine), « autour de moi ». Sur téléphone, la liste d'abord. Paramètres d'adresse : `aide=repas,douche`, `quand=aujourdhui`, `jour=Lundi`, `couche=maraude`, `q=…`, `vue=liste\|carte`. |
 | `/horaires` | Le programme de la semaine des maraudes, repas et accueils, jour par jour. |
 | `/contacts` | Les numéros d'urgence et l'annuaire des organismes à contacter. |
@@ -111,7 +111,7 @@ bandeau le signale sur les pages concernées.
   addictions, dormir, internet), déduits des services déclarés ou du texte des fiches.
 - **Les canaux d'échange** — `data/canaux.ts` (titres, descriptions, message d'accueil épinglé, profil proposé par défaut).
 - **Les événements** — `data/evenements.ts` : le Noël revient chaque année ; ajouter les autres rendez-vous dans `AUTRES_EVENEMENTS`.
-- **Le menu** — `components/layout/sections.ts` : `MENU_PRINCIPAL` (ordinateur : Chercher une aide, Horaires, Échanges, Événements, puis « Tout voir ») et `SECTIONS` (le menu « Tout voir », commun au téléphone et à l'ordinateur).
+- **Le menu** — `components/layout/sections.ts` : `MENU_PRINCIPAL` (ordinateur : Trouver une aide, Horaires, Échanges, Événements, puis « Tout voir ») et `SECTIONS` (le menu « Tout voir », commun au téléphone et à l'ordinateur).
 - **Les numéros d'urgence et ressources** — `data/urgences.ts`.
 - **Le logo et les icônes** — le logo est dessiné en SVG dans
   `components/brand/Logo.tsx` ; après une modification, régénérer les icônes :

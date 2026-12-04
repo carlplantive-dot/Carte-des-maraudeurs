@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock, Map as IconeCarte, Sun, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock, Sun, Sparkles } from "lucide-react";
 import Icone from "@/components/Icone";
 import { AIDES } from "@/lib/aides";
 import { JOURS } from "@/lib/time";
@@ -25,7 +24,7 @@ function adresse(aides: Aide[], quand: Quand): string {
 }
 
 /**
- * « Chercher une aide » : deux questions très simples, une par écran, qui
+ * « Trouver une aide » : deux questions très simples, une par écran, qui
  * posent les filtres de la liste avant de l'ouvrir. Chaque question peut être
  * passée ; la liste reste modifiable ensuite.
  */
@@ -158,13 +157,6 @@ export default function RechercheGuidee({ jourDuJour }: { jourDuJour: Jour }) {
         </div>
       )}
 
-      <p className="mt-8 border-t border-sable pt-4 text-sm text-encre-douce">
-        Vous savez déjà ce que vous cherchez ?{" "}
-        <Link href="/carte?vue=liste" className="inline-flex items-center gap-1 font-semibold text-coeur hover:underline">
-          <IconeCarte className="h-3.5 w-3.5" aria-hidden />
-          Ouvrir directement la liste et la carte
-        </Link>
-      </p>
     </section>
   );
 }

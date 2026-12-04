@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ExternalLink, LifeBuoy, Megaphone, Phone } from "lucide-react";
+import { ArrowRight, Compass, ExternalLink, Map as IconeCarte, Megaphone, Phone, Search } from "lucide-react";
 import RechercheGuidee from "@/components/aide/RechercheGuidee";
 import { BOUTON_COEUR } from "@/lib/styles";
 import { instantParis } from "@/lib/time";
@@ -8,15 +8,15 @@ import { instantParis } from "@/lib/time";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Chercher une aide",
+  title: "Trouver une aide",
   description:
     "Manger, dormir à l’abri, se laver, se soigner, parler : deux questions pour trouver ce qui est ouvert au cœur de Paris, pour soi ou pour quelqu’un.",
 };
 
 const NUMEROS = [
-  { n: "115", t: "Être mis à l’abri" },
+  { n: "115", t: "Mise à l’abri" },
   { n: "15", t: "Urgence médicale" },
-  { n: "112", t: "Depuis tout téléphone" },
+  { n: "112", t: "Tout téléphone" },
 ];
 
 export default function PageAide() {
@@ -25,28 +25,37 @@ export default function PageAide() {
   return (
     <>
       <header className="border-b border-sable bg-gradient-to-b from-or-pale to-creme">
-        <div className="mx-auto max-w-4xl px-4 pb-8 pt-10 sm:px-6 sm:pt-12">
-          <p className="inline-flex items-center gap-2 rounded-full border border-or/40 bg-papier/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-coeur">
-            <LifeBuoy className="h-3.5 w-3.5" aria-hidden />
-            Chercher une aide
-          </p>
-          <h1 className="mt-4 font-display text-[2.4rem] font-semibold leading-[1.05] tracking-tight sm:text-5xl">
-            Vous n’êtes pas seul.
-          </h1>
-          <p className="mt-3 max-w-2xl text-lg leading-relaxed text-encre-douce">
-            Pour vous ou pour quelqu’un que vous avez croisé : répondez à deux questions, et voyez où aller au cœur de
-            Paris. C’est gratuit et sans condition.
-          </p>
-          <div className="mt-6 rounded-3xl bg-coeur p-4 text-white shadow-chaude sm:p-5">
-            <p className="text-sm font-bold">En danger, malade, ou dehors par grand froid ? Appelez, c’est gratuit :</p>
-            <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="mx-auto max-w-4xl px-4 pb-5 pt-5 sm:px-6 sm:pt-8">
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="inline-flex items-center gap-2.5 font-display text-[1.6rem] font-semibold leading-tight tracking-tight sm:text-4xl">
+              <Search className="h-6 w-6 flex-shrink-0 text-or-fonce sm:h-7 sm:w-7" aria-hidden />
+              Trouver une aide
+            </h1>
+            <Link
+              href="/carte?vue=carte"
+              className="inline-flex flex-shrink-0 items-center gap-2 rounded-full bg-encre px-4 py-2.5 text-sm font-bold text-white shadow-douce transition-colors hover:bg-encre-douce sm:px-5 sm:py-3 sm:text-[15px]"
+            >
+              <IconeCarte className="h-4 w-4" aria-hidden />
+              <span className="sm:hidden">La carte</span>
+              <span className="hidden sm:inline">Voir la carte des aides</span>
+            </Link>
+          </div>
+          <div className="mt-4 rounded-2xl bg-coeur px-3 py-3 text-white shadow-chaude sm:flex sm:items-center sm:gap-4 sm:rounded-3xl sm:px-5">
+            <p className="text-sm font-bold sm:flex-shrink-0">
+              Urgence ? <span className="font-semibold text-white/85">Appelez, c’est gratuit :</span>
+            </p>
+            <div className="mt-2 grid grid-cols-3 gap-2 sm:mt-0 sm:flex-1">
               {NUMEROS.map((u) => (
-                <a key={u.n} href={`tel:${u.n}`} className="flex flex-col items-center rounded-2xl bg-white/15 px-2 py-2.5 text-center hover:bg-white/25 sm:flex-row sm:gap-3 sm:px-4 sm:text-left">
-                  <span className="flex items-center gap-1.5 text-2xl font-bold leading-none">
+                <a
+                  key={u.n}
+                  href={`tel:${u.n}`}
+                  className="flex flex-col items-center rounded-xl bg-white/15 px-2 py-2 text-center hover:bg-white/25 sm:flex-row sm:justify-center sm:gap-2"
+                >
+                  <span className="flex items-center gap-1.5 text-xl font-bold leading-none">
                     <Phone className="h-4 w-4" aria-hidden />
                     {u.n}
                   </span>
-                  <span className="mt-1 text-xs text-white/85 sm:mt-0 sm:text-sm">{u.t}</span>
+                  <span className="mt-0.5 text-xs text-white/85 sm:mt-0 sm:text-sm">{u.t}</span>
                 </a>
               ))}
             </div>
@@ -54,7 +63,7 @@ export default function PageAide() {
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 py-10 sm:px-6">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 pb-10 pt-5 sm:px-6 sm:pt-8">
         <RechercheGuidee jourDuJour={instant.jour} />
 
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -70,7 +79,7 @@ export default function PageAide() {
             </Link>
           </div>
           <div className="rounded-3xl border border-sable bg-papier p-6 shadow-douce">
-            <LifeBuoy className="h-8 w-8 text-or-fonce" aria-hidden />
+            <Compass className="h-8 w-8 text-or-fonce" aria-hidden />
             <h2 className="mt-3 font-display text-2xl font-semibold">Ailleurs en France</h2>
             <p className="mt-2 leading-relaxed text-encre-douce">
               Soliguide recense les lieux où manger, se laver, se soigner ou se domicilier, partout en France.
