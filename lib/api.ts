@@ -126,14 +126,40 @@ function majuscule(s: string) {
 
 // ── Modération ──────────────────────────────────────────────────────────────
 
-/** Vérifie le jeton d'administration (en-tête Authorization: Bearer …). */
-export function estAdmin(request: Request): boolean {
-  const attendu = process.env.ADMIN_TOKEN;
-  if (!attendu) return false;
-  const fourni = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+function jetonFourni(request: Request): string {
+  return request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+}
+
+/** Comparaison à temps constant de deux secrets. */
+export function memeSecret(fourni: string, attendu: string): boolean {
   const a = Buffer.from(createHash("sha256").update(fourni).digest("hex"));
   const b = Buffer.from(createHash("sha256").update(attendu).digest("hex"));
   return timingSafeEqual(a, b);
+}
+
+/** Vérifie le jeton d'administration (en-tête Authorization: Bearer …). */
+export function estAdmin(request: Request): boolean {
+  const attendu = process.env.ADMIN_TOKEN;
+  return !!attendu && memeSecret(jetonFourni(request), attendu);
+}
+
+/**
+ * Accès à l'espace des maraudes : le code partagé entre les équipes
+ * (CODE_MARAUDES), ou celui de l'administration.
+ */
+export function estMaraude(request: Request): boolean {
+  const code = process.env.CODE_MARAUDES;
+  return (!!code && memeSecret(jetonFourni(request), code)) || estAdmin(request);
+}
+
+export function espaceMaraudesActive(): boolean {
+  return !!(process.env.CODE_MARAUDES || process.env.ADMIN_TOKEN);
+}
+
+/** Signature courte d'un identifiant (liens de désabonnement). */
+export function signer(valeur: string): string {
+  const sel = process.env.CODE_MARAUDES ?? process.env.ADMIN_TOKEN ?? "coeur-de-paris";
+  return createHash("sha256").update(`${sel}:${valeur}`).digest("hex").slice(0, 32);
 }
 
 /** Au-delà de ce nombre de signalements, un contenu est masqué en attendant la modération. */

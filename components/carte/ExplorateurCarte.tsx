@@ -433,7 +433,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
             <span className="h-2 w-2 rounded-full" style={{ background: TYPES[type].couleur }} aria-hidden />
             {TYPES[type].libelle} · {lieux.length}
           </h3>
-          <ul className="grid grid-cols-1 gap-2 xl:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 2xl:grid-cols-2">
             {lieux.map((l) => (
               <li key={l.cle}>
                 <ElementListe
@@ -453,9 +453,9 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
         Paris et associations){donnees.source === "sheets" ? ", mise à jour chaque heure" : ""}.
       </p>
       <p className="rounded-2xl bg-or-pale px-4 py-3 text-sm text-or-fonce">
-        Une initiative manque ou a changé ?{" "}
-        <Link href="/echanges" className="font-bold underline-offset-2 hover:underline">
-          Dites-le dans le canal des acteurs
+        Une information est fausse ? Ouvrez la fiche et touchez « Signaler une erreur ». Une initiative manque ?{" "}
+        <Link href="/echanges?canal=acteurs" className="font-bold underline-offset-2 hover:underline">
+          Dites-le dans le canal du quartier
         </Link>
         .
       </p>
@@ -478,7 +478,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   return (
     <div className="relative flex h-[calc(100dvh_-_4rem_-_4.75rem_-_env(safe-area-inset-bottom))] min-h-[28rem] lg:h-[calc(100dvh_-_4rem)]">
       {/* ── Panneau latéral (grand écran) ─────────────────────────────── */}
-      <aside className="hidden w-[56%] max-w-[62rem] flex-shrink-0 flex-col border-r border-sable bg-creme lg:flex xl:w-[60%]">
+      <aside className="hidden w-1/2 flex-shrink-0 flex-col border-r border-sable bg-creme lg:flex">
         {lieuSelectionne ? (
           <div className="flex-1 overflow-y-auto p-4">
             <div className="mx-auto max-w-2xl">{fiche(true)}</div>

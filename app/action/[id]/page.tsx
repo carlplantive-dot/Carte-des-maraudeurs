@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import BoutonEngager from "@/components/engagement/BoutonEngager";
 import SourceFiche from "@/components/ui/SourceFiche";
+import SignalerErreur from "@/components/fiches/SignalerErreur";
 import { notFound } from "next/navigation";
 import {
   Accessibility,
@@ -14,7 +15,6 @@ import {
   Languages,
   Map,
   MapPin,
-  MessagesSquare,
   Navigation,
   Phone,
 } from "lucide-react";
@@ -272,18 +272,10 @@ export default async function PageAction({ params }: Params) {
             </Link>
           )}
 
-          <SourceFiche action={action} className="px-1" />
-
-          <Link
-            href="/echanges"
-            className="flex items-start gap-3 rounded-3xl bg-or-pale p-5 text-sm leading-relaxed text-or-fonce ring-1 ring-or/40 hover:bg-or-clair/60"
-          >
-            <MessagesSquare className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden />
-            <span>
-              <strong className="block text-encre">Une information a changé ?</strong>
-              Prévenez les acteurs du quartier dans le canal d’échanges.
-            </span>
-          </Link>
+          <div className="flex flex-col gap-3 px-1">
+            <SourceFiche action={action} />
+            <SignalerErreur actionId={action.id} className="self-start" />
+          </div>
         </aside>
       </div>
     </div>

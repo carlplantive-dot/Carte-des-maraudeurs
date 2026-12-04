@@ -1,4 +1,6 @@
-import { TYPES_BESOIN, POUR_QUI } from "@/data/besoins";
+import { after } from "next/server";
+import { TYPES_BESOIN, POUR_QUI, concernePersonne } from "@/data/besoins";
+import { alerterNouveauBesoin } from "@/lib/alertes";
 import { choix, coordonnee, estRobot, erreur, json, liste, lireCorps, limiteDepassee, nouvelId, texte, traiter } from "@/lib/api";
 import { listerBesoinsPublics, versionPublique } from "@/lib/communaute";
 import { COLLECTIONS, store } from "@/lib/store";
@@ -50,6 +52,11 @@ export async function POST(request: Request) {
       contactPrive: texte(corps.contact, { nom: "votre contact", max: 120 }),
     };
     await store.ajouter(COLLECTIONS.besoins, besoin, 500);
+    if (concernePersonne(besoin)) {
+      // Jamais renvoyé au public : il part vers l'espace et les alertes des maraudes.
+      after(() => alerterNouveauBesoin(besoin));
+      return json({ transmis: true }, 201);
+    }
     return json({ besoin: versionPublique(besoin) }, 201);
   });
 }

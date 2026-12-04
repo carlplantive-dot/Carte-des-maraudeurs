@@ -155,6 +155,10 @@ export default async function PageAider() {
                 Tous les organismes
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
+              <Link href="/espace-maraudes" className="inline-flex items-center gap-1.5 font-semibold text-encre-douce hover:text-coeur">
+                Déjà en maraude ? Votre espace
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
             </div>
           </div>
           {recrutent.length > 0 ? (

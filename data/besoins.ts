@@ -15,10 +15,13 @@ export const TYPES_BESOIN: Record<TypeBesoin, { libelle: string; pourStructure?:
 };
 
 export const POUR_QUI: Record<PourQui, { libelle: string; aide: string }> = {
-  moi: { libelle: "Pour moi", aide: "Vous êtes vous-même dans le besoin." },
-  "personne-rencontree": { libelle: "Pour une personne rencontrée", aide: "Vous signalez le besoin d’une personne croisée dans le quartier." },
-  structure: { libelle: "Pour notre structure", aide: "Une association, une paroisse ou une maraude manque de quelque chose." },
+  moi: { libelle: "Pour moi", aide: "Vous êtes vous-même dans le besoin. Seules les maraudes le verront." },
+  "personne-rencontree": { libelle: "Pour une personne rencontrée", aide: "Une personne croisée dans le quartier. Seules les maraudes le verront." },
+  structure: { libelle: "Pour notre structure", aide: "Une association, une paroisse ou une maraude manque de quelque chose. Affiché à tous." },
 };
+
+/** Un signalement qui concerne une personne : il n'est jamais rendu public. */
+export const concernePersonne = (b: { pourQui: PourQui }) => b.pourQui !== "structure";
 
 export const STATUTS_BESOIN: Record<StatutBesoin, { libelle: string; classes: string }> = {
   nouveau: { libelle: "Nouveau", classes: "bg-coeur-pale text-coeur-fonce border-coeur/20" },

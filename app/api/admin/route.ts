@@ -1,7 +1,7 @@
 import { CANAUX } from "@/data/canaux";
 import { choix, erreur, estAdmin, json, lireCorps, nouvelId, texte, traiter } from "@/lib/api";
 import { COLLECTIONS, store } from "@/lib/store";
-import { Besoin, CanalId, CommercePropose, Element, Engagement, InscriptionNoel, Intention, Message } from "@/types/communaute";
+import { AbonneAlertes, Besoin, CanalId, CommercePropose, Correction, Element, Engagement, InscriptionNoel, Intention, Message } from "@/types/communaute";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +46,8 @@ export async function GET(request: Request) {
       commerces: await store.lister<CommercePropose>(COLLECTIONS.commerces, 500),
       noel: await store.lister<InscriptionNoel>(COLLECTIONS.noel, 5000),
       engagements: await store.lister<Engagement>(COLLECTIONS.engagements, 5000),
+      corrections: await store.lister<Correction>(COLLECTIONS.corrections, 1000),
+      abonnes: await store.lister<AbonneAlertes>(COLLECTIONS.abonnesAlertes, 500),
     });
   });
 }
@@ -57,7 +59,7 @@ export async function POST(request: Request) {
     const corps = await lireCorps(request);
     const action = choix(
       corps.action,
-      ["masquer", "afficher", "supprimer", "approuver", "refuser", "publier"] as const,
+      ["masquer", "afficher", "supprimer", "approuver", "refuser", "publier", "traiter"] as const,
       "une action"
     );
 
@@ -75,14 +77,32 @@ export async function POST(request: Request) {
       return json({ message }, 201);
     }
 
-    const type = choix(corps.type, ["message", "besoin", "intention", "commerce", "noel", "engagement"] as const, "un type de contenu");
+    const type = choix(corps.type, ["message", "besoin", "intention", "commerce", "noel", "engagement", "correction", "abonne"] as const, "un type de contenu");
     const id = texte(corps.id, { nom: "l’identifiant", requis: true, max: 40 })!;
     const col =
       type === "message"
         ? COLLECTIONS.messages(choix(corps.canal, CANAUX_IDS, "un canal"))
         : COLLECTIONS[
-            type === "besoin" ? "besoins" : type === "intention" ? "intentions" : type === "commerce" ? "commerces" : type === "engagement" ? "engagements" : "noel"
+            type === "besoin"
+              ? "besoins"
+              : type === "intention"
+                ? "intentions"
+                : type === "commerce"
+                  ? "commerces"
+                  : type === "engagement"
+                    ? "engagements"
+                    : type === "correction"
+                      ? "corrections"
+                      : type === "abonne"
+                        ? "abonnesAlertes"
+                        : "noel"
           ];
+
+    if (action === "traiter") {
+      if (type !== "correction") return erreur("Seules les erreurs signalées se traitent.");
+      const maj = await store.modifier<Correction>(col, id, (c) => ({ ...c, traitee: !c.traitee }));
+      return maj ? json({ ok: true }) : erreur("Signalement introuvable.", 404);
+    }
 
     if (action === "supprimer") {
       await store.supprimer(col, id);

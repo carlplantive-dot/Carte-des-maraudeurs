@@ -66,9 +66,9 @@ export default function PageCharte() {
           <div>
             <h3 className="font-semibold text-encre">Ce qui est public</h3>
             <p className="mt-1">
-              Les messages des canaux (prénom ou pseudo, rôle, structure, texte), les besoins signalés (type, repère,
-              description, position arrondie à une centaine de mètres) et les intentions de prière déposées sur le mur.
-              Les besoins disparaissent du fil au bout de 7 jours.
+              Les messages des canaux (prénom ou pseudo, rôle, structure, texte), les besoins signalés par une structure
+              (type, repère, description) et les intentions de prière déposées sur le mur. Les besoins disparaissent du fil
+              au bout de 7 jours.
             </p>
           </div>
           <div>
@@ -77,9 +77,12 @@ export default function PageCharte() {
               Ce qui reste privé
             </h3>
             <p className="mt-1">
-              Le contact laissé avec un signalement, les coordonnées des inscrits au Noël des sans-abris, le contact des
-              commerçants qui proposent leur fiche et les intentions confidentielles. Seule l’équipe de modération y a
-              accès, pour vous recontacter ou vérifier une information.
+              Les signalements qui concernent une personne : leur repère, leur description, leur position (arrondie à
+              une centaine de mètres) et le contact de qui a signalé ne sont visibles que par les maraudes du quartier,
+              dans un espace protégé par un code, et par l’équipe. Restent aussi privés les coordonnées des inscrits au
+              Noël des sans-abris, le contact des commerçants qui proposent leur fiche, celui laissé avec une erreur
+              signalée sur une fiche, et les intentions confidentielles. Seule l’équipe de modération y a accès, pour vous
+              recontacter ou vérifier une information.
             </p>
           </div>
           <div>

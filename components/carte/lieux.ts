@@ -50,7 +50,7 @@ export const TYPES: Record<TypeLieu, { libelle: string; court: string; couleur: 
   maraude: { libelle: "Maraudes", court: "Maraudes", couleur: "#C77E66", fond: "#F8ECE6", icone: "footprints" },
   paroisse: { libelle: "Paroisses", court: "Paroisses", couleur: "#8079B3", fond: "#EFEDF7", icone: "church" },
   commerce: { libelle: "Commerces solidaires", court: "Commerces", couleur: "#BE9447", fond: "#FBF3E2", icone: "store" },
-  besoin: { libelle: "Besoins signalés", court: "Besoins", couleur: "#CF6A64", fond: "#FBECEA", icone: "megaphone" },
+  besoin: { libelle: "Besoins des structures", court: "Besoins", couleur: "#CF6A64", fond: "#FBECEA", icone: "megaphone" },
 };
 
 export { normaliser };

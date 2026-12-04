@@ -1,6 +1,6 @@
 import "server-only";
 import { COLLECTIONS, store } from "@/lib/store";
-import { DUREE_VISIBILITE_BESOIN_JOURS } from "@/data/besoins";
+import { DUREE_VISIBILITE_BESOIN_JOURS, concernePersonne } from "@/data/besoins";
 import {
   Besoin,
   BesoinPublic,
@@ -10,6 +10,7 @@ import {
   InscriptionNoel,
   Intention,
   Message,
+  SuiviSignalements,
 } from "@/types/communaute";
 
 /** Lectures publiques partagées par les pages (rendu serveur) et les routes d'API. */
@@ -30,16 +31,36 @@ export function versionPublique(b: Besoin): BesoinPublic {
   return publique;
 }
 
-export async function listerBesoinsPublics() {
+async function besoinsRecents() {
   const [besoins, version] = await Promise.all([
-    store.lister<Besoin>(COLLECTIONS.besoins, 200),
+    store.lister<Besoin>(COLLECTIONS.besoins, 300),
     store.version(COLLECTIONS.besoins),
   ]);
   const limite = Date.now() - DUREE_VISIBILITE_BESOIN_JOURS * 86_400_000;
+  return { version, besoins: besoins.filter((b) => !b.masque && Date.parse(b.creeLe) >= limite) };
+}
+
+/**
+ * Ce que tout le monde voit : les besoins des structures, et seulement le
+ * nombre des signalements de personnes (jamais leur lieu ni leur position).
+ */
+export async function listerBesoinsPublics(): Promise<{ version: number; besoins: BesoinPublic[]; suivi: SuiviSignalements }> {
+  const { version, besoins } = await besoinsRecents();
+  const personnes = besoins.filter(concernePersonne);
   return {
     version,
-    besoins: besoins.filter((b) => !b.masque && Date.parse(b.creeLe) >= limite).map(versionPublique),
+    besoins: besoins.filter((b) => !concernePersonne(b)).map(versionPublique),
+    suivi: {
+      nouveaux: personnes.filter((b) => b.statut === "nouveau").length,
+      enCours: personnes.filter((b) => b.statut === "pris-en-charge").length,
+    },
   };
+}
+
+/** Pour l'espace des maraudes : les signalements de personnes, avec le contact de qui a signalé. */
+export async function listerBesoinsMaraudes(): Promise<{ version: number; besoins: Besoin[] }> {
+  const { version, besoins } = await besoinsRecents();
+  return { version, besoins: besoins.filter(concernePersonne) };
 }
 
 export async function listerIntentionsPubliques(limite = 120) {

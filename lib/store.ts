@@ -308,4 +308,6 @@ export const COLLECTIONS = {
   commerces: "commerces",
   noel: "noel",
   engagements: "engagements",
+  corrections: "corrections",
+  abonnesAlertes: "abonnes-alertes",
 } as const;

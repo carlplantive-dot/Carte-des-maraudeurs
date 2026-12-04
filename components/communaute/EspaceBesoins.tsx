@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, HandHeart, LocateFixed, MapPin, Megaphone, RotateCcw, Users, X } from "lucide-react";
+import { Check, HandHeart, LocateFixed, Lock, MapPin, Megaphone, MessageCircle, Phone, RotateCcw, ShieldCheck, Users, X } from "lucide-react";
 import BoutonSignalerAbus from "@/components/communaute/BoutonSignalerAbus";
 import { Champ, MessageErreur, MessageSucces, PotDeMiel, ZoneTexte } from "@/components/formulaires/Champs";
 import { POUR_QUI, STATUTS_BESOIN, TYPES_BESOIN } from "@/data/besoins";
@@ -10,18 +10,24 @@ import { useIntervalleVisible, useMaintenant, useStockageLocal } from "@/lib/cli
 import { requete } from "@/lib/client/requete";
 import { ilYA } from "@/lib/format";
 import { BOUTON_COEUR, BOUTON_PETIT, CARTE, ETIQUETTE, puce } from "@/lib/styles";
-import { BesoinPublic, PourQui, StatutBesoin, TypeBesoin } from "@/types/communaute";
+import { BesoinPublic, PourQui, StatutBesoin, SuiviSignalements, TypeBesoin } from "@/types/communaute";
 
 interface Initial {
   version: number;
+  /** Les besoins des structures (les seuls affichés à tous). */
   besoins: BesoinPublic[];
+  /** Le nombre de signalements de personnes, suivis par les maraudes. */
+  suivi: SuiviSignalements;
 }
+
+/** Un besoin tel que l'espace des maraudes le reçoit (avec le contact de qui a signalé). */
+export type BesoinAffiche = BesoinPublic & { contactPrive?: string };
 
 const TYPES_PERSONNE = (Object.keys(TYPES_BESOIN) as TypeBesoin[]).filter((t) => !TYPES_BESOIN[t].pourStructure);
 const TYPES_STRUCTURE: TypeBesoin[] = ["dons", "benevoles", "repas", "vetements", "hygiene", "autre"];
 
-type Filtre = "actifs" | StatutBesoin | "tous";
-const FILTRES: { id: Filtre; libelle: string }[] = [
+export type Filtre = "actifs" | StatutBesoin | "tous";
+export const FILTRES: { id: Filtre; libelle: string }[] = [
   { id: "actifs", libelle: "À suivre" },
   { id: "nouveau", libelle: "Nouveaux" },
   { id: "pris-en-charge", libelle: "Pris en charge" },
@@ -33,14 +39,16 @@ const IDENTITE_VIDE = { nom: "" };
 export default function EspaceBesoins({ initial }: { initial: Initial }) {
   const [version, setVersion] = useState(initial.version);
   const [besoins, setBesoins] = useState(initial.besoins);
+  const [suivi, setSuivi] = useState(initial.suivi);
   const [filtre, setFiltre] = useState<Filtre>("actifs");
   const maintenant = useMaintenant();
 
   const rafraichir = useCallback(async () => {
-    const r = await requete<{ version: number; inchange?: boolean; besoins?: BesoinPublic[] }>(`/api/besoins?v=${version}`);
+    const r = await requete<{ version: number; inchange?: boolean; besoins?: BesoinPublic[]; suivi?: SuiviSignalements }>(`/api/besoins?v=${version}`);
     if (!r.ok || !r.donnees || r.donnees.inchange || !r.donnees.besoins) return;
     setVersion(r.donnees.version);
     setBesoins(r.donnees.besoins);
+    if (r.donnees.suivi) setSuivi(r.donnees.suivi);
   }, [version]);
   useIntervalleVisible(rafraichir, 20_000);
 
@@ -63,26 +71,39 @@ export default function EspaceBesoins({ initial }: { initial: Initial }) {
           Signaler un besoin
         </h2>
         <p className="mt-2 text-encre-douce">
-          Votre signalement est visible par les maraudes, associations et voisins du quartier, qui peuvent le prendre en
-          charge.{" "}
-          <a href="#fil-besoins" className="font-semibold text-coeur hover:underline lg:hidden">
-            Voir les besoins signalés
-          </a>
+          Pour une personne, votre signalement part directement aux maraudes du quartier : elles seules le voient, avec le
+          lieu. Pour une structure, le besoin est affiché à tous, pour que voisins et donateurs puissent aider.
         </p>
         <div className="mt-6">
-          <FormulaireBesoin onAjout={(b) => setBesoins((l) => [b, ...l.filter((x) => x.id !== b.id)])} />
+          <FormulaireBesoin
+            onAjout={(b) => setBesoins((l) => [b, ...l.filter((x) => x.id !== b.id)])}
+            onTransmis={() => setSuivi((s) => ({ ...s, nouveaux: s.nouveaux + 1 }))}
+          />
         </div>
       </section>
 
       <section id="fil-besoins" aria-labelledby="titre-fil" className="min-w-0 scroll-mt-24">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 id="titre-fil" className="font-display text-2xl font-semibold">
-            Les besoins du quartier
+            Ce qui manque aux structures
           </h2>
           <Link href="/carte?couche=besoin" className={BOUTON_PETIT}>
             <MapPin className="h-3.5 w-3.5" aria-hidden />
             Sur la carte
           </Link>
+        </div>
+        <div className="mt-4 flex items-start gap-3 rounded-2xl bg-creme-fonce p-4 text-sm leading-relaxed text-encre-douce">
+          <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-sauge" aria-hidden />
+          <div>
+            <p className="font-bold text-encre">
+              Signalements de personnes : {suivi.nouveaux} en attente, {suivi.enCours} pris en charge
+            </p>
+            <p className="mt-0.5">Ils ne sont visibles que par les maraudes du quartier, jamais en public.</p>
+            <Link href="/espace-maraudes" className="mt-1.5 inline-flex items-center gap-1.5 font-semibold text-coeur hover:underline">
+              <Lock className="h-3.5 w-3.5" aria-hidden />
+              Vous êtes une maraude ? Ouvrir votre espace
+            </Link>
+          </div>
         </div>
         <div className="sans-barre -mx-1 mt-4 flex gap-1.5 overflow-x-auto px-1 pb-1">
           {FILTRES.map((f) => (
@@ -96,7 +117,7 @@ export default function EspaceBesoins({ initial }: { initial: Initial }) {
           {affiches.length === 0 && (
             <li className="rounded-3xl border border-dashed border-sable-fonce p-8 text-center text-encre-douce">
               {filtre === "actifs"
-                ? "Aucun besoin en attente pour le moment. Merci à tous ceux qui veillent !"
+                ? "Aucune structure n’a signalé de manque en ce moment."
                 : "Rien à afficher ici."}
             </li>
           )}
@@ -112,7 +133,7 @@ export default function EspaceBesoins({ initial }: { initial: Initial }) {
   );
 }
 
-function FormulaireBesoin({ onAjout }: { onAjout: (b: BesoinPublic) => void }) {
+function FormulaireBesoin({ onAjout, onTransmis }: { onAjout: (b: BesoinPublic) => void; onTransmis: () => void }) {
   const [pourQui, setPourQui] = useState<PourQui>("personne-rencontree");
   const [types, setTypes] = useState<TypeBesoin[]>([]);
   const [lieu, setLieu] = useState("");
@@ -125,7 +146,7 @@ function FormulaireBesoin({ onAjout }: { onAjout: (b: BesoinPublic) => void }) {
   const [site, setSite] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [succes, setSucces] = useState(false);
+  const [succes, setSucces] = useState<"structure" | "personne" | null>(null);
 
   const typesProposes = pourQui === "structure" ? TYPES_STRUCTURE : TYPES_PERSONNE;
 
@@ -152,7 +173,7 @@ function FormulaireBesoin({ onAjout }: { onAjout: (b: BesoinPublic) => void }) {
     setPosition(null);
     setDescription("");
     setPersonnes("");
-    setSucces(false);
+    setSucces(null);
   };
 
   const envoyer = async (e: React.FormEvent) => {
@@ -163,7 +184,7 @@ function FormulaireBesoin({ onAjout }: { onAjout: (b: BesoinPublic) => void }) {
       return;
     }
     setEnvoi(true);
-    const r = await requete<{ besoin?: BesoinPublic }>("/api/besoins", {
+    const r = await requete<{ besoin?: BesoinPublic; transmis?: boolean }>("/api/besoins", {
       corps: {
         types: types.filter((t) => typesProposes.includes(t)),
         pourQui,
@@ -183,15 +204,23 @@ function FormulaireBesoin({ onAjout }: { onAjout: (b: BesoinPublic) => void }) {
       return;
     }
     if (r.donnees?.besoin) onAjout(r.donnees.besoin);
-    setSucces(true);
+    if (r.donnees?.transmis) onTransmis();
+    setSucces(r.donnees?.transmis ? "personne" : "structure");
   };
 
   if (succes) {
     return (
       <div className="flex flex-col gap-4">
-        <MessageSucces titre="Merci, c’est signalé.">
-          Les acteurs du quartier voient maintenant ce besoin. Si la situation s’aggrave, n’hésitez pas à appeler le 115.
-        </MessageSucces>
+        {succes === "personne" ? (
+          <MessageSucces titre="Merci, c’est transmis aux maraudes.">
+            Les maraudes du quartier le reçoivent dans leur espace, et celles qui sortent ce soir sont prévenues. Si la
+            situation s’aggrave, appelez le 115.
+          </MessageSucces>
+        ) : (
+          <MessageSucces titre="Merci, c’est affiché.">
+            Votre besoin est visible par les voisins, donateurs et acteurs du quartier.
+          </MessageSucces>
+        )}
         <button type="button" onClick={reinitialiser} className={`${BOUTON_PETIT} self-start`}>
           Signaler un autre besoin
         </button>
@@ -317,7 +346,7 @@ function FormulaireBesoin({ onAjout }: { onAjout: (b: BesoinPublic) => void }) {
           valeur={contact}
           onValeur={setContact}
           maxLength={120}
-          aide="E-mail ou téléphone, visible seulement par l’équipe."
+          aide={pourQui === "structure" ? "E-mail ou téléphone, visible seulement par l’équipe." : "E-mail ou téléphone, visible seulement par les maraudes."}
         />
       </div>
 
@@ -336,16 +365,19 @@ function FormulaireBesoin({ onAjout }: { onAjout: (b: BesoinPublic) => void }) {
   );
 }
 
-function CarteBesoin({
+export function CarteBesoin({
   besoin: b,
   maintenant,
   onMaj,
   onMasque,
+  jeton,
 }: {
-  besoin: BesoinPublic;
+  besoin: BesoinAffiche;
   maintenant: number | null;
-  onMaj: (b: BesoinPublic) => void;
+  onMaj: (b: BesoinAffiche) => void;
   onMasque: () => void;
+  /** Code de l'espace des maraudes : ouvre la gestion des signalements de personnes. */
+  jeton?: string;
 }) {
   const [identite, setIdentite] = useStockageLocal("cdp-identite-besoins", IDENTITE_VIDE);
   const [priseEnCharge, setPriseEnCharge] = useState(false);
@@ -357,9 +389,10 @@ function CarteBesoin({
   const agir = async (action: "prendre" | "resoudre" | "rouvrir") => {
     setEnvoi(true);
     setErreur(null);
-    const r = await requete<{ besoin: BesoinPublic }>(`/api/besoins/${b.id}`, {
+    const r = await requete<{ besoin: BesoinAffiche }>(`/api/besoins/${b.id}`, {
       methode: "PATCH",
       corps: { action, par: action === "prendre" ? valeurPar : undefined },
+      jeton,
     });
     setEnvoi(false);
     if (!r.ok || !r.donnees?.besoin) {
@@ -395,10 +428,21 @@ function CarteBesoin({
           <MapPin className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-or-fonce" aria-hidden />
           <span>
             {b.lieu}
-            {b.lat !== undefined && (
-              <Link href={`/carte?besoin=${b.id}`} className="ml-2 font-semibold text-coeur hover:underline">
-                carte
-              </Link>
+            {b.lat !== undefined && b.lng !== undefined && (
+              jeton ? (
+                <a
+                  href={`https://www.openstreetmap.org/?mlat=${b.lat}&mlon=${b.lng}#map=18/${b.lat}/${b.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ml-2 font-semibold text-coeur hover:underline"
+                >
+                  plan (à ~100 m près)
+                </a>
+              ) : (
+                <Link href={`/carte?besoin=${b.id}`} className="ml-2 font-semibold text-coeur hover:underline">
+                  carte
+                </Link>
+              )
             )}
           </span>
         </p>
@@ -409,6 +453,12 @@ function CarteBesoin({
           </p>
         ) : null}
         <p className="text-xs text-encre-pale">{b.pourQui === "structure" ? "Besoin d’une structure du quartier" : b.pourQui === "moi" ? "Signalé par la personne elle-même" : "Signalé par un passant ou un voisin"}</p>
+        {jeton && b.contactPrive && (
+          <p className="flex items-center gap-2">
+            <Phone className="h-3.5 w-3.5 text-or-fonce" aria-hidden />
+            Pour rappeler qui a signalé : <span className="font-semibold text-encre">{b.contactPrive}</span>
+          </p>
+        )}
         {b.statut !== "nouveau" && b.priseEnChargePar && (
           <p className="flex items-center gap-2 font-semibold text-sauge">
             <HandHeart className="h-3.5 w-3.5" aria-hidden />
@@ -459,9 +509,23 @@ function CarteBesoin({
             Rouvrir
           </button>
         )}
-        <span className="ml-auto">
-          <BoutonSignalerAbus type="besoin" id={b.id} onSignale={onMasque} />
-        </span>
+        {jeton ? (
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(
+              `Signalement Cœur de Paris : ${b.types.map((t) => TYPES_BESOIN[t].libelle.toLowerCase()).join(", ")}. Où : ${b.lieu}. ${b.description}`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${BOUTON_PETIT} ml-auto`}
+          >
+            <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+            Transmettre à mon équipe
+          </a>
+        ) : (
+          <span className="ml-auto">
+            <BoutonSignalerAbus type="besoin" id={b.id} onSignale={onMasque} />
+          </span>
+        )}
       </div>
     </article>
   );

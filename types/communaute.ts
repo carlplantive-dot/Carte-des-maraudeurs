@@ -76,6 +76,37 @@ export interface Besoin extends Element {
 /** Version publique d'un besoin (sans le contact privé). */
 export type BesoinPublic = Omit<Besoin, "contactPrive">;
 
+/** Ce que le public voit des signalements de personnes : seulement leur nombre. */
+export interface SuiviSignalements {
+  nouveaux: number;
+  enCours: number;
+}
+
+/** Une maraude inscrite pour recevoir les signalements par e-mail. */
+export interface AbonneAlertes extends Element {
+  /** Nom de la maraude ou de l'équipe. */
+  nom: string;
+  email: string;
+  /** Les jours où l'équipe sort : elle reçoit les signalements ces jours-là. */
+  jours: string[];
+}
+
+// ── Erreurs signalées sur une fiche ────────────────────────────────────────
+
+export type MotifCorrection = "ferme" | "horaires" | "adresse" | "contact" | "autre";
+
+export interface Correction extends Element {
+  actionId: number;
+  /** Nom de la fiche au moment du signalement. */
+  fiche: string;
+  motif: MotifCorrection;
+  /** Ce qui est juste, d'après la personne. */
+  message?: string;
+  /** Pour la recontacter — jamais publié. */
+  contactPrive?: string;
+  traitee?: boolean;
+}
+
 // ── Intentions de prière ───────────────────────────────────────────────────
 
 export type VisibiliteIntention = "publique" | "confidentielle";

@@ -1,4 +1,5 @@
-import { choix, erreur, json, lireCorps, limiteDepassee, texte, traiter } from "@/lib/api";
+import { concernePersonne } from "@/data/besoins";
+import { choix, erreur, estMaraude, json, lireCorps, limiteDepassee, texte, traiter } from "@/lib/api";
 import { versionPublique } from "@/lib/communaute";
 import { COLLECTIONS, store } from "@/lib/store";
 import { Besoin } from "@/types/communaute";
@@ -16,6 +17,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const action = choix(corps.action, ["prendre", "resoudre", "rouvrir"] as const, "une action");
     const par = texte(corps.par, { nom: "votre nom ou celui de votre structure", max: 60 });
 
+    // Les signalements de personnes ne se gèrent que depuis l'espace des maraudes.
+    const actuel = await store.lire<Besoin>(COLLECTIONS.besoins, id);
+    if (!actuel || actuel.masque) return erreur("Ce besoin n’existe plus.", 404);
+    const maraude = estMaraude(request);
+    if (concernePersonne(actuel) && !maraude) return erreur("Réservé aux maraudes.", 403);
+
     const maj = await store.modifier<Besoin>(COLLECTIONS.besoins, id, (b) => ({
       ...b,
       statut: action === "prendre" ? "pris-en-charge" : action === "resoudre" ? "resolu" : "nouveau",
@@ -23,6 +30,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       majLe: new Date().toISOString(),
     }));
     if (!maj || maj.masque) return erreur("Ce besoin n’existe plus.", 404);
-    return json({ besoin: versionPublique(maj) });
+    return json({ besoin: maraude ? maj : versionPublique(maj) });
   });
 }

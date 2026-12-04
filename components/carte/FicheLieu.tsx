@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Clock, ExternalLink, Globe, HandHeart, Mail, Map
 import Icone from "@/components/Icone";
 import MoyensContact from "@/components/ui/MoyensContact";
 import SourceFiche from "@/components/ui/SourceFiche";
+import SignalerErreur from "@/components/fiches/SignalerErreur";
 import { BadgeBientot, BadgeEnCours, BadgeExemple, BadgeSaison } from "@/components/ui/Badges";
 import { estAction, Lieu } from "@/components/carte/lieux";
 import { AlerteLieu, HorairesSemaine, InfosPratiques, PastillesAides, ServicesLieu } from "@/components/ui/DetailsLieu";
@@ -286,6 +287,7 @@ function ContenuAction({ action, instantStatut }: { action: Maraude; instantStat
           </a>
         )}
       </div>
+      <SignalerErreur key={action.id} actionId={action.id} className="self-start" />
     </div>
   );
 }

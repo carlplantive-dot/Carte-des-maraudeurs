@@ -8,12 +8,13 @@ import { MessageErreur } from "@/components/formulaires/Champs";
 import { CANAUX } from "@/data/canaux";
 import { ROLES_NOEL } from "@/data/noel";
 import { DISPONIBILITES, ENVIES, RYTHMES } from "@/data/engagement";
-import { STATUTS_BESOIN, TYPES_BESOIN } from "@/data/besoins";
+import { POUR_QUI, STATUTS_BESOIN, TYPES_BESOIN } from "@/data/besoins";
+import { MOTIFS_CORRECTION } from "@/data/corrections";
 import { OFFRES_COMMERCE, TYPES_COMMERCE } from "@/data/commerces";
 import { requete, type Reponse } from "@/lib/client/requete";
 import { dateLongue } from "@/lib/format";
 import { BOUTON_COEUR, BOUTON_PETIT, CHAMP, puce } from "@/lib/styles";
-import { Besoin, CanalId, CommercePropose, Engagement, InscriptionNoel, Intention, Message } from "@/types/communaute";
+import { AbonneAlertes, Besoin, CanalId, CommercePropose, Correction, Engagement, InscriptionNoel, Intention, Message } from "@/types/communaute";
 
 interface Tableau {
   stockage: { moteur: string; persistant: boolean };
@@ -23,10 +24,12 @@ interface Tableau {
   commerces: CommercePropose[];
   noel: InscriptionNoel[];
   engagements?: Engagement[];
+  corrections?: Correction[];
+  abonnes?: AbonneAlertes[];
 }
 
-type Onglet = "signales" | "besoins" | "messages" | "intentions" | "commerces" | "noel" | "engagements" | "publier";
-type TypeContenu = "message" | "besoin" | "intention" | "commerce" | "noel" | "engagement";
+type Onglet = "signales" | "erreurs" | "besoins" | "messages" | "intentions" | "commerces" | "noel" | "engagements" | "publier";
+type TypeContenu = "message" | "besoin" | "intention" | "commerce" | "noel" | "engagement" | "correction" | "abonne";
 
 const CLE_SESSION = "cdp-jeton-moderation";
 
@@ -191,9 +194,13 @@ export default function Moderation() {
   }
 
   const engagements = tableau.engagements ?? [];
+  const corrections = tableau.corrections ?? [];
+  const abonnes = tableau.abonnes ?? [];
+  const aCorriger = corrections.filter((c) => !c.traitee).length;
   const enAttente = tableau.commerces.filter((c) => c.statut === "en-attente").length;
   const ONGLETS: { id: Onglet; libelle: string; n?: number }[] = [
     { id: "signales", libelle: "À modérer", n: signales.length },
+    { id: "erreurs", libelle: "Erreurs sur les fiches", n: aCorriger },
     { id: "besoins", libelle: "Besoins", n: tableau.besoins.length },
     { id: "messages", libelle: "Messages", n: Object.values(tableau.messages).reduce((n, l) => n + l.length, 0) },
     { id: "intentions", libelle: "Intentions", n: tableau.intentions.length },
@@ -274,6 +281,56 @@ export default function Moderation() {
             </ul>
           ))}
 
+        {onglet === "erreurs" &&
+          (corrections.length === 0 ? (
+            <Vide>Aucune erreur signalée sur les fiches.</Vide>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {corrections.map((c) => (
+                <Ligne
+                  key={c.id}
+                  titre={`${c.fiche} · ${MOTIFS_CORRECTION[c.motif]}`}
+                  date={c.creeLe}
+                  texte={[c.message ?? "Pas de précision.", c.contactPrive ? `Contact : ${c.contactPrive}` : null].filter(Boolean).join("\n")}
+                  etiquettes={[c.traitee ? "Traitée" : "À vérifier"]}
+                >
+                  <div className="flex flex-wrap gap-2">
+                    <Link href={`/action/${c.actionId}`} target="_blank" className={BOUTON_PETIT}>
+                      <Eye className="h-3.5 w-3.5" aria-hidden />
+                      Voir la fiche
+                    </Link>
+                    <button type="button" onClick={() => agir("traiter", "correction", c.id)} className={BOUTON_PETIT}>
+                      {c.traitee ? <RefreshCw className="h-3.5 w-3.5" aria-hidden /> : <Check className="h-3.5 w-3.5" aria-hidden />}
+                      {c.traitee ? "Rouvrir" : "Corrigée"}
+                    </button>
+                    <button type="button" onClick={() => agir("supprimer", "correction", c.id)} className={`${BOUTON_PETIT} text-coeur`}>
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                      Supprimer
+                    </button>
+                  </div>
+                </Ligne>
+              ))}
+            </ul>
+          ))}
+
+        {onglet === "besoins" && abonnes.length > 0 && (
+          <div className="mb-6 rounded-2xl bg-creme p-4 text-sm text-encre-douce">
+            <p className="font-bold text-encre">Maraudes inscrites aux alertes par e-mail · {abonnes.length}</p>
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {abonnes.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold text-encre">{a.nom}</span>
+                  <span>{a.email}</span>
+                  <span className="text-encre-pale">{a.jours.join(", ")}</span>
+                  <button type="button" onClick={() => agir("supprimer", "abonne", a.id)} className="ml-auto text-xs font-semibold text-coeur hover:underline">
+                    Retirer
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {onglet === "besoins" &&
           (tableau.besoins.length === 0 ? (
             <Vide>Aucun besoin signalé.</Vide>
@@ -282,7 +339,7 @@ export default function Moderation() {
               {tableau.besoins.map((b) => (
                 <Ligne
                   key={b.id}
-                  titre={b.types.map((t) => TYPES_BESOIN[t].libelle).join(" · ")}
+                  titre={`${b.types.map((t) => TYPES_BESOIN[t].libelle).join(" · ")} · ${POUR_QUI[b.pourQui].libelle}`}
                   date={b.creeLe}
                   texte={`${b.lieu}\n${b.description}`}
                   etiquettes={[STATUTS_BESOIN[b.statut].libelle, ...(b.masque ? ["Masqué"] : []), ...(b.contactPrive ? [`Contact : ${b.contactPrive}`] : [])]}
