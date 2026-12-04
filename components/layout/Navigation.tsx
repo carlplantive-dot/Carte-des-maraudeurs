@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, HandHeart, House, LifeBuoy, Map, Megaphone, Menu, MessagesSquare, Phone, X } from "lucide-react";
+import { ArrowRight, House, Map, Megaphone, Menu, MessagesSquare, Phone, X } from "lucide-react";
 import { LogoEnLigne, LogoMarque } from "@/components/brand/Logo";
-import { SECTIONS } from "@/components/layout/sections";
+import { MENU_PRINCIPAL, PORTES, Section, SECTIONS } from "@/components/layout/sections";
 
 function estActif(chemin: string, href: string) {
   return href === "/" ? chemin === "/" : chemin === href || chemin.startsWith(`${href}/`);
+}
+
+function sectionActive(chemin: string, s: Section) {
+  return [s.href, ...(s.aussi ?? [])].some((h) => estActif(chemin, h));
 }
 
 export default function Navigation() {
@@ -43,40 +47,51 @@ export default function Navigation() {
             <LogoEnLigne />
           </Link>
 
-          <nav className="ml-auto hidden items-center gap-0.5 xl:flex" aria-label="Navigation principale">
-            {SECTIONS.filter((s) => s.href !== "/signaler").map((s) => {
-              const actif = estActif(chemin, s.href);
-              const noel = s.href === "/noel";
+          <nav className="ml-auto hidden items-center gap-0.5 lg:flex" aria-label="Navigation principale">
+            {MENU_PRINCIPAL.map((s) => {
+              const actif = sectionActive(chemin, s);
+              const principal = s.href === "/aide";
               return (
                 <Link
                   key={s.href}
                   href={s.href}
                   aria-current={actif ? "page" : undefined}
                   className={[
-                    "relative rounded-full px-3 py-2 text-[15px] font-semibold transition-colors",
+                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold transition-colors xl:px-3.5",
                     actif ? "bg-or-pale text-encre" : "text-encre-douce hover:bg-creme-fonce hover:text-encre",
-                    noel && !actif ? "text-or-fonce" : "",
+                    principal && !actif ? "text-encre" : "",
                   ].join(" ")}
                 >
-                  {noel && <span aria-hidden className="mr-1 text-or">✦</span>}
+                  {principal && <s.icone className="h-4 w-4 text-or-fonce" aria-hidden />}
                   {s.titre}
                 </Link>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setMenuOuvert(true)}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold text-encre-douce transition-colors hover:bg-creme-fonce hover:text-encre xl:px-3.5"
+              aria-expanded={menuOuvert}
+              aria-controls="menu-principal"
+            >
+              <Menu className="h-4 w-4" aria-hidden />
+              Tout voir
+            </button>
           </nav>
 
           <Link
             href="/signaler"
-            className="ml-auto hidden items-center gap-2 rounded-full bg-coeur px-4 py-2.5 text-sm font-bold text-white shadow-chaude transition-colors hover:bg-coeur-fonce sm:inline-flex xl:ml-2"
+            className="ml-auto hidden items-center gap-2 whitespace-nowrap rounded-full bg-coeur px-4 py-2.5 text-sm font-bold text-white shadow-chaude transition-colors hover:bg-coeur-fonce sm:inline-flex lg:ml-2"
           >
             <Megaphone className="h-4 w-4" aria-hidden />
-            Signaler un besoin
+            <span className="lg:hidden xl:inline">Signaler un besoin</span>
+            <span className="hidden lg:inline xl:hidden">Signaler</span>
           </Link>
 
           <button
             type="button"
             onClick={() => setMenuOuvert(true)}
-            className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-sable bg-papier text-encre shadow-douce sm:ml-0 xl:hidden"
+            className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-sable bg-papier text-encre shadow-douce sm:ml-0 lg:hidden"
             aria-expanded={menuOuvert}
             aria-controls="menu-principal"
           >
@@ -146,26 +161,26 @@ export default function Navigation() {
 
             <div className="grid grid-cols-2 gap-2 px-5 pt-5">
               <Link
-                href="/aide"
+                href={PORTES.chercher.href}
                 onClick={fermer}
                 className="flex items-center gap-2 rounded-2xl bg-or px-4 py-3 text-sm font-bold text-encre"
               >
-                <LifeBuoy className="h-4 w-4 flex-shrink-0" aria-hidden />
-                J&apos;ai besoin d&apos;aide
+                <PORTES.chercher.icone className="h-4 w-4 flex-shrink-0" aria-hidden />
+                {PORTES.chercher.titre}
               </Link>
               <Link
-                href="/aider"
+                href={PORTES.aider.href}
                 onClick={fermer}
                 className="flex items-center gap-2 rounded-2xl bg-coeur px-4 py-3 text-sm font-bold text-white"
               >
-                <HandHeart className="h-4 w-4 flex-shrink-0" aria-hidden />
-                Je veux aider
+                <PORTES.aider.icone className="h-4 w-4 flex-shrink-0" aria-hidden />
+                {PORTES.aider.titre}
               </Link>
             </div>
 
             <ul className="flex flex-col gap-1 px-3 py-4">
               {SECTIONS.map((s) => {
-                const actif = estActif(chemin, s.href);
+                const actif = sectionActive(chemin, s);
                 const IconeSection = s.icone;
                 return (
                   <li key={s.href}>

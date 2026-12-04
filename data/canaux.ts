@@ -12,17 +12,35 @@ const CHARTE =
   "Quelques règles pour que ce lieu reste sûr : on ne publie jamais le nom, la photo ou des informations de santé d’une personne accompagnée ; on reste bienveillant ; on n’y règle pas les urgences — en cas de danger, appelez le 115, le 15 ou le 112.";
 
 export const CANAUX: Record<CanalId, Canal> = {
-  acteurs: {
-    id: "acteurs",
-    nom: "Acteurs du quartier",
-    description: "Associations, maraudeurs, bénévoles, commerçants et habitants du cœur de Paris : on se parle, on s’entraide.",
-    accueil: `Bienvenue dans le canal des acteurs de la solidarité du cœur de Paris ! Présentez-vous, partagez une initiative, proposez un coup de main ou demandez-en un. ${CHARTE}`,
-  },
   coordination: {
     id: "coordination",
-    nom: "Coordination des maraudes",
-    description: "Qui passe où ce soir ? Partagez vos tournées pour mieux couvrir le quartier et éviter les doublons.",
+    nom: "Maraudes",
+    description: "Qui passe où ce soir ? Les maraudes annoncent leurs tournées pour mieux couvrir le quartier et éviter les doublons.",
     accueil: `Ce canal sert à coordonner les maraudes entre Châtelet, les Halles, le Marais et les îles : annoncez votre tournée (jour, heure, secteur), relayez une situation à suivre — sans détail permettant d’identifier la personne. ${CHARTE}`,
+  },
+  paroisses: {
+    id: "paroisses",
+    nom: "Paroisses",
+    description: "Les paroisses du cœur de Paris, les associations et les habitants : accueils, repas, besoins de bénévoles.",
+    accueil: `Ce canal relie les paroisses du cœur de Paris aux associations et aux habitants : annonces d’accueils et de repas, besoins de bénévoles, temps de prière ouverts à tous, questions pratiques. ${CHARTE}`,
+  },
+  commercants: {
+    id: "commercants",
+    nom: "Commerçants",
+    description: "Les commerçants qui donnent : invendus, cafés suspendus, collectes, et ce dont les maraudes ont besoin.",
+    accueil: `Bienvenue aux commerçants du cœur de Paris ! Proposez vos invendus, une collecte ou un coup de main, et dites aux maraudes quand passer. ${CHARTE}`,
+  },
+  donateurs: {
+    id: "donateurs",
+    nom: "Donateurs",
+    description: "Ce qui manque, où déposer ses dons, ce qui a été reçu : donateurs et associations se répondent.",
+    accueil: `Ici, les associations disent ce qui leur manque (vêtements chauds, hygiène, nourriture…) et les donateurs proposent ce qu’ils peuvent donner. Pas d’argent liquide ni de coordonnées bancaires dans les messages. ${CHARTE}`,
+  },
+  acteurs: {
+    id: "acteurs",
+    nom: "Tout le quartier",
+    description: "Associations, maraudeurs, bénévoles, commerçants et habitants du cœur de Paris : on se parle, on s’entraide.",
+    accueil: `Bienvenue dans le canal de tous les acteurs de la solidarité du cœur de Paris ! Présentez-vous, partagez une initiative, proposez un coup de main ou demandez-en un. ${CHARTE}`,
   },
   noel: {
     id: "noel",
@@ -30,21 +48,30 @@ export const CANAUX: Record<CanalId, Canal> = {
     description: "L’organisation du Noël des sans-abris : bénévoles, dons, logistique, idées.",
     accueil: `Ici se prépare le Noël des sans-abris : répartition des équipes, collecte des dons, décoration, chorales… Toutes les bonnes idées sont les bienvenues. ${CHARTE}`,
   },
-  paroisses: {
-    id: "paroisses",
-    nom: "Dialogue avec les paroisses",
-    description: "Un espace d’échange entre les paroisses du cœur de Paris, les associations et les habitants.",
-    accueil: `Ce canal relie les paroisses du cœur de Paris aux associations et aux habitants : annonces d’accueils et de repas, besoins de bénévoles, temps de prière ouverts à tous, questions pratiques. ${CHARTE}`,
-  },
 };
 
-export const CANAUX_ECHANGES: CanalId[] = ["acteurs", "coordination", "noel"];
+/** Les canaux d'Échanges, un par famille d'acteurs. */
+export const CANAUX_FAMILLES: CanalId[] = ["coordination", "paroisses", "commercants", "donateurs"];
+/** Les canaux ouverts à tous et ceux des événements. */
+export const CANAUX_AUSSI: CanalId[] = ["acteurs", "noel"];
+export const CANAUX_ECHANGES: CanalId[] = [...CANAUX_FAMILLES, ...CANAUX_AUSSI];
+
+/** Le profil proposé par défaut pour écrire dans chaque canal. */
+export const ROLE_PAR_CANAL: Record<CanalId, RoleAuteur> = {
+  coordination: "association",
+  paroisses: "paroisse",
+  commercants: "commercant",
+  donateurs: "donateur",
+  acteurs: "benevole",
+  noel: "benevole",
+};
 
 export const ROLES: Record<RoleAuteur, { libelle: string; couleur: string }> = {
   association: { libelle: "Association", couleur: "#2F6E9E" },
   benevole: { libelle: "Bénévole", couleur: "#3F7A52" },
   paroisse: { libelle: "Paroisse", couleur: "#4E4592" },
   commercant: { libelle: "Commerçant", couleur: "#94650C" },
+  donateur: { libelle: "Donateur", couleur: "#8A5A2B" },
   riverain: { libelle: "Habitant", couleur: "#6D5F58" },
   "personne-accompagnee": { libelle: "Personne accompagnée", couleur: "#B5457A" },
   equipe: { libelle: "Équipe Cœur de Paris", couleur: "#C9242C" },
@@ -55,6 +82,7 @@ export const ROLES_PUBLICS: RoleAuteur[] = [
   "benevole",
   "paroisse",
   "commercant",
+  "donateur",
   "riverain",
   "personne-accompagnee",
 ];

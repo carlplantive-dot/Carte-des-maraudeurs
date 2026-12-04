@@ -24,11 +24,11 @@ import { STATUTS_BESOIN } from "@/data/besoins";
 import { useIntervalleVisible, useMaintenant } from "@/lib/client/hooks";
 import { requete } from "@/lib/client/requete";
 import { AIDES, aidesAction, TOUTES_AIDES } from "@/lib/aides";
-import { aLieuLe, commenceBientot, instantParis, InstantParis, isEnCours, libellePlages, plageHoraire, resumeJours } from "@/lib/time";
+import { aLieuLe, commenceBientot, instantParis, InstantParis, isEnCours, JOURS, libellePlages, plageHoraire, resumeJours } from "@/lib/time";
 import { CENTRE_COEUR, distanceKm } from "@/lib/zone";
 import { puce } from "@/lib/styles";
 import { BesoinPublic, Commerce } from "@/types/communaute";
-import { Aide, Maraude } from "@/types/maraude";
+import { Aide, Jour, Maraude } from "@/types/maraude";
 
 export interface DonneesCarte {
   actions: { action: Maraude; surLaCarte: boolean }[];
@@ -39,8 +39,11 @@ export interface DonneesCarte {
   source: "sheets" | "static";
 }
 
-type Quand = "tout" | "aujourdhui" | "maintenant";
+/** Toute la semaine, aujourd'hui, en ce moment, ou un jour précis de la semaine. */
+type Quand = "tout" | "aujourdhui" | "maintenant" | Jour;
 type Famille = TypeLieu | "tout";
+
+const estJour = (x: string | null): x is Jour => !!x && (JOURS as string[]).includes(x);
 
 const QUAND: { id: Quand; libelle: string }[] = [
   { id: "tout", libelle: "Toute la semaine" },
@@ -52,9 +55,14 @@ function lireUrl() {
   const p = new URLSearchParams(window.location.search);
   const couche = p.get("couche") as TypeLieu | null;
   const quand = p.get("quand") as Quand | null;
+  const jour = p.get("jour");
   // Anciens liens (?categorie=Repas) : traduits en besoin, ou en famille pour les maraudes.
   const ancienne = p.get("categorie");
-  const aide = (p.get("aide") ?? (ancienne ? AIDE_DE_CATEGORIE[ancienne] : null)) as Aide | null;
+  // Un ou plusieurs besoins : ?aide=repas,douche
+  const aides = (p.get("aide") ?? (ancienne ? AIDE_DE_CATEGORIE[ancienne] ?? "" : ""))
+    .split(",")
+    .filter((a): a is Aide => (TOUTES_AIDES as string[]).includes(a));
+  const vue = p.get("vue");
   let selection: string | null = null;
   for (const type of PARAMETRES_SELECTION) {
     const valeur = p.get(type);
@@ -63,9 +71,11 @@ function lireUrl() {
   return {
     q: p.get("q") ?? "",
     famille: (couche && ORDRE_TYPES.includes(couche) ? couche : ancienne === "Maraude" ? "maraude" : "tout") as Famille,
-    quand: quand && QUAND.some((x) => x.id === quand) ? quand : "tout",
-    aide: aide && TOUTES_AIDES.includes(aide) ? aide : null,
+    quand: (estJour(jour) ? jour : quand && QUAND.some((x) => x.id === quand) ? quand : "tout") as Quand,
+    aides,
     selection,
+    // Sur téléphone, la liste d'abord ; la carte quand on vient montrer un lieu précis.
+    vue: (vue === "carte" || vue === "liste" ? vue : selection ? "carte" : "liste") as "carte" | "liste",
   };
 }
 
@@ -100,13 +110,15 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   const [initial] = useState(lireUrl);
   const [q, setQ] = useState(initial.q);
   const [quand, setQuand] = useState<Quand>(initial.quand);
-  const [aides, setAides] = useState<Aide[]>(initial.aide ? [initial.aide] : []);
+  const [aides, setAides] = useState<Aide[]>(initial.aides);
   const [famille, setFamille] = useState<Famille>(initial.famille);
   const [selection, setSelection] = useState<string | null>(initial.selection);
-  const [vueMobile, setVueMobile] = useState<"carte" | "liste">("carte");
+  const [vueMobile, setVueMobile] = useState<"carte" | "liste">(initial.vue);
   const [filtresOuverts, setFiltresOuverts] = useState(false);
   // Sur grand écran, les filtres détaillés sont repliables pour laisser la place à la liste.
-  const [filtresBureau, setFiltresBureau] = useState(() => typeof window !== "undefined" && window.innerHeight >= 980);
+  const [filtresBureau, setFiltresBureau] = useState(
+    () => typeof window !== "undefined" && (window.innerHeight >= 820 || initial.aides.length > 0 || initial.quand !== "tout")
+  );
   const [besoins, setBesoins] = useState<BesoinPublic[]>([]);
   const [commercesValides, setCommercesValides] = useState<Commerce[]>([]);
   const [position, setPosition] = useState<[number, number] | null>(null);
@@ -177,7 +189,10 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
       if (termes.length > 0 && !termes.every((t) => l.recherche.includes(t))) return false;
       if (!sansAide && aides.length > 0 && !l.aides.some((c) => aides.includes(c))) return false;
       if (quand !== "tout") {
-        const aLieu = (a: Maraude) => (quand === "aujourdhui" ? aLieuLe(a, instant.jour, instant.mois) : isEnCours(a, instant));
+        const aLieu = (a: Maraude) =>
+          quand === "maintenant"
+            ? isEnCours(a, instant)
+            : aLieuLe(a, quand === "aujourdhui" ? instant.jour : quand, instant.mois);
         if (estAction(l) && !aLieu(l.action)) return false;
         if (l.type === "paroisse" && !l.paroisse.actionsLiees.some((id) => actionsParId.has(id) && aLieu(actionsParId.get(id)!))) return false;
       }
@@ -288,21 +303,44 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   );
 
   const choixQuand = (
-    <div className="grid grid-cols-3 gap-1 rounded-full bg-creme-fonce p-1" role="radiogroup" aria-label="Quand ?">
-      {QUAND.map((x) => (
-        <button
-          key={x.id}
-          type="button"
-          role="radio"
-          aria-checked={quand === x.id}
-          onClick={() => setQuand(x.id)}
-          className={`rounded-full px-2 py-1.5 text-[13px] font-semibold transition-colors ${
-            quand === x.id ? "bg-papier text-encre shadow-douce" : "text-encre-douce hover:text-encre"
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="grid min-w-[16rem] flex-1 grid-cols-3 gap-1 rounded-full bg-creme-fonce p-1" role="radiogroup" aria-label="Quand ?">
+        {QUAND.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            role="radio"
+            aria-checked={quand === x.id}
+            onClick={() => setQuand(x.id)}
+            className={`rounded-full px-2 py-1.5 text-[13px] font-semibold transition-colors ${
+              quand === x.id ? "bg-papier text-encre shadow-douce" : "text-encre-douce hover:text-encre"
+            }`}
+          >
+            {x.libelle}
+          </button>
+        ))}
+      </div>
+      <label className="relative">
+        <span className="sr-only">Un autre jour</span>
+        <select
+          value={estJour(quand) ? quand : ""}
+          onChange={(e) => setQuand((e.target.value || "tout") as Quand)}
+          className={`appearance-none rounded-full border py-1.5 pl-3 pr-8 text-[13px] font-semibold focus:outline-none focus:ring-4 focus:ring-or/25 ${
+            estJour(quand) ? "border-encre bg-encre text-white" : "border-sable-fonce bg-papier text-encre"
           }`}
         >
-          {x.libelle}
-        </button>
-      ))}
+          <option value="">Un autre jour…</option>
+          {JOURS.map((j) => (
+            <option key={j} value={j}>
+              {j}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          className={`pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 ${estJour(quand) ? "text-white" : "text-encre-douce"}`}
+          aria-hidden
+        />
+      </label>
     </div>
   );
 
@@ -395,7 +433,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
             <span className="h-2 w-2 rounded-full" style={{ background: TYPES[type].couleur }} aria-hidden />
             {TYPES[type].libelle} · {lieux.length}
           </h3>
-          <ul className="flex flex-col gap-2">
+          <ul className="grid grid-cols-1 gap-2 xl:grid-cols-2">
             {lieux.map((l) => (
               <li key={l.cle}>
                 <ElementListe
@@ -440,14 +478,16 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   return (
     <div className="relative flex h-[calc(100dvh_-_4rem_-_4.75rem_-_env(safe-area-inset-bottom))] min-h-[28rem] lg:h-[calc(100dvh_-_4rem)]">
       {/* ── Panneau latéral (grand écran) ─────────────────────────────── */}
-      <aside className="hidden w-[25rem] flex-shrink-0 flex-col border-r border-sable bg-creme lg:flex xl:w-[27rem]">
+      <aside className="hidden w-[56%] max-w-[62rem] flex-shrink-0 flex-col border-r border-sable bg-creme lg:flex xl:w-[60%]">
         {lieuSelectionne ? (
-          <div className="flex-1 overflow-y-auto p-4">{fiche(true)}</div>
+          <div className="flex-1 overflow-y-auto p-4">
+            <div className="mx-auto max-w-2xl">{fiche(true)}</div>
+          </div>
         ) : (
           <div className="flex-1 overflow-y-auto">
             {/* En-tête fixe : recherche, moment, accès aux filtres et nombre de résultats */}
             <div className="sticky top-0 z-10 flex flex-col gap-2.5 border-b border-sable bg-creme/95 px-4 pb-3 pt-4 backdrop-blur">
-              <h2 className="font-display text-xl font-semibold tracking-tight">La carte des initiatives</h2>
+              <h2 className="font-display text-xl font-semibold tracking-tight">Où trouver de l’aide</h2>
               {champRecherche}
               <p className="-mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Je cherche</p>
               {choixFamille}

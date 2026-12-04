@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Globe, HandHeart, Search } from "lucide-react";
+import { Globe, HandHeart, Map as IconeCarte, Search } from "lucide-react";
 import Icone from "@/components/Icone";
 import MoyensContact from "@/components/ui/MoyensContact";
 import { CATEGORIES, Categorie } from "@/lib/categories";
 import { domaine } from "@/lib/contact";
 import { normaliser } from "@/lib/format";
+import { lienCarteOrganisme } from "@/lib/organismes";
 import { CHAMP } from "@/lib/styles";
 
 export interface Organisme {
@@ -75,6 +76,13 @@ export default function AnnuaireOrganismes({ organismes }: { organismes: Organis
               ))}
               {o.actions.length > 4 && <li className="text-encre-pale">et {o.actions.length - 4} autres actions</li>}
             </ul>
+            <Link
+              href={lienCarteOrganisme(o.nom)}
+              className="inline-flex w-fit items-center gap-1.5 text-sm font-bold text-coeur hover:underline"
+            >
+              <IconeCarte className="h-3.5 w-3.5" aria-hidden />
+              {o.actions.length > 1 ? `Voir ses ${o.actions.length} actions sur la carte` : "Voir sur la carte"}
+            </Link>
             <MoyensContact contact={o.contacts} />
             {(o.sites.length > 0 || o.benevole) && (
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">

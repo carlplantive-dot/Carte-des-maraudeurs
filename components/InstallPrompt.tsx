@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Share, X } from "lucide-react";
 import { LogoMarque } from "@/components/brand/Logo";
 
@@ -13,6 +14,7 @@ const CLE = "cdp-installation-refusee";
 
 /** Propose d'installer l'application (Android/Chrome) ou explique comment faire (iPhone). */
 export default function InstallPrompt() {
+  const chemin = usePathname() ?? "/";
   const [invite, setInvite] = useState<BeforeInstallPromptEvent | null>(null);
   const [ios, setIos] = useState(false);
   const [masque, setMasque] = useState(true);
@@ -61,7 +63,8 @@ export default function InstallPrompt() {
     setMasque(true);
   };
 
-  if (masque || (!invite && !ios)) return null;
+  // Pas sur la carte : l'invite cacherait la bascule liste / carte.
+  if (masque || (!invite && !ios) || chemin.startsWith("/carte")) return null;
 
   return (
     <div className="animate-apparition fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[1150] mx-auto max-w-md lg:bottom-6">

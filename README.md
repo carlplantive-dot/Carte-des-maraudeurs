@@ -13,17 +13,19 @@ Chaque hiver, Cœur de Paris organise **le Noël des sans-abris**.
 
 | Page | Rôle |
 | --- | --- |
-| `/` | Accueil : la formule du site, ce qui se passe aujourd'hui, le Noël des sans-abris, les portes d'entrée. |
-| `/carte` | La carte des initiatives, avec recherche, filtres (catégorie, « ouvert aujourd'hui », « en ce moment »), « autour de moi », besoins signalés, paroisses et commerces solidaires. |
+| `/` | Accueil : la formule, le bouton « Chercher une aide » et les numéros clés, l'événement à venir, les maraudes du jour, « Je veux aider », les paroisses, les intentions de prière. |
+| `/aide` | « Chercher une aide » : deux questions (le besoin, le moment), puis la liste filtrée. |
+| `/carte` | La liste (60 % de l'écran) et la carte : recherche, familles, besoins, moment (en ce moment, aujourd'hui, un jour de la semaine), « autour de moi ». Sur téléphone, la liste d'abord. Paramètres d'adresse : `aide=repas,douche`, `quand=aujourdhui`, `jour=Lundi`, `couche=maraude`, `q=…`, `vue=liste\|carte`. |
 | `/horaires` | Le programme de la semaine des maraudes, repas et accueils, jour par jour. |
 | `/contacts` | Les numéros d'urgence et l'annuaire des organismes à contacter. |
-| `/echanges` | Les canaux de discussion des acteurs de la solidarité (quartier, coordination des maraudes, préparation du Noël). |
+| `/echanges` | Un canal par famille d'acteurs (maraudes, paroisses, commerçants, donateurs), avec leurs contacts publics, plus « Tout le quartier » et « Préparer le Noël ». |
+| `/evenements` | Les événements à venir : le Noël des sans-abris et ceux ajoutés dans `data/evenements.ts`. |
 | `/commerces` | Le carnet d'adresses des commerces qui donnent, et le formulaire pour en inscrire un. |
 | `/signaler` | Le canal de signalement de besoin (pour une personne rencontrée ou pour une structure), avec suivi « Je m'en occupe » / « Résolu ». |
 | `/paroisses` | Les paroisses du cœur de Paris, leurs actions, et le canal de dialogue avec elles. |
 | `/prieres` | Le lieu de dépôt des intentions de prière : mur des intentions, bougies, « Je prie pour cette intention ». |
 | `/noel` | Le Noël des sans-abris : compte à rebours, programme, dons utiles, inscription des bénévoles. |
-| `/aide`, `/aider` | Les deux parcours : « J'ai besoin d'aide » et « Je veux aider ». |
+| `/aider` | « Je veux aider » : participer à des maraudes, à un événement, devenir donateur, inscrire un organisme. |
 | `/action/[id]` | La fiche détaillée d'une action solidaire. |
 | `/charte` | Les règles des espaces d'échange et la politique de données. |
 | `/admin` | La modération (accès par code). |
@@ -100,15 +102,16 @@ bandeau le signale sur les pages concernées.
   limitrophes).
 - **Les lieux d'accueil clés** — `data/lieuxCles.ts` : les fiches détaillées
   relevées sur Soliguide (public, accès, horaires jour par jour, services, alertes
-  de fermeture). Elles sont toujours affichées, même avec le Google Sheet, passent
-  en tête de la carte, de l'accueil et de la page « J'ai besoin d'aide », et
-  remplacent les anciennes fiches du même lieu (`FICHES_REMPLACEES`). Les
+  de fermeture). Elles sont toujours affichées, même avec le Google Sheet, et
+  remplacent les anciennes fiches du même lieu (`FICHES_REMPLACEES`). Elles passent en tête de la liste. Les
   coordonnées y sont placées à la main.
 - **Les filtres de la carte** — familles de lieux dans `components/carte/lieux.ts`
   (lieux d'accueil, maraudes, paroisses, commerces, besoins signalés) et besoins
   dans `lib/aides.ts` (écoute, manger, douche, vêtements, démarches, santé,
   addictions, dormir, internet), déduits des services déclarés ou du texte des fiches.
-- **Les canaux d'échange** — `data/canaux.ts` (titres, descriptions, message d'accueil épinglé).
+- **Les canaux d'échange** — `data/canaux.ts` (titres, descriptions, message d'accueil épinglé, profil proposé par défaut).
+- **Les événements** — `data/evenements.ts` : le Noël revient chaque année ; ajouter les autres rendez-vous dans `AUTRES_EVENEMENTS`.
+- **Le menu** — `components/layout/sections.ts` : `MENU_PRINCIPAL` (ordinateur : Chercher une aide, Horaires, Échanges, Événements, puis « Tout voir ») et `SECTIONS` (le menu « Tout voir », commun au téléphone et à l'ordinateur).
 - **Les numéros d'urgence et ressources** — `data/urgences.ts`.
 - **Le logo et les icônes** — le logo est dessiné en SVG dans
   `components/brand/Logo.tsx` ; après une modification, régénérer les icônes :

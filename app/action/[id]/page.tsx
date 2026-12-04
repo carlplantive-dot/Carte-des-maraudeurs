@@ -25,6 +25,7 @@ import { AlerteLieu, HorairesSemaine, InfosPratiques, PastillesAides, ServicesLi
 import { CATEGORIES, getCategorie } from "@/lib/categories";
 import { descriptionPropre, domaine, lienItineraire } from "@/lib/contact";
 import { capitale } from "@/lib/format";
+import { lienCarteOrganisme } from "@/lib/organismes";
 import { getAction, getActionsCoeur, paroissesAvecActions } from "@/lib/initiatives";
 import { BOUTON_CONTOUR, BOUTON_COEUR, CARTE } from "@/lib/styles";
 import { commenceBientot, instantParis, isEnCours, JOURS, libellePeriode, plageHoraire, resumeJours } from "@/lib/time";
@@ -183,6 +184,13 @@ export default async function PageAction({ params }: Params) {
                   </li>
                 ))}
               </ul>
+              <Link
+                href={lienCarteOrganisme(action.association)}
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-coeur hover:underline"
+              >
+                Toutes les actions de {action.association} sur la carte
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
             </section>
           )}
         </div>

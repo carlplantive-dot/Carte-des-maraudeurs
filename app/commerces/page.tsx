@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { HeartHandshake, Store } from "lucide-react";
+import Link from "next/link";
+import { HeartHandshake, Map, PenLine, Store } from "lucide-react";
 import CarnetCommerces from "@/components/commerces/CarnetCommerces";
 import FormulaireCommerce from "@/components/commerces/FormulaireCommerce";
 import AvisDemo from "@/components/ui/AvisDemo";
@@ -7,7 +8,7 @@ import EnTete from "@/components/ui/EnTete";
 import { commerces as exemples } from "@/data/commerces";
 import { listerCommercesApprouves } from "@/lib/communaute";
 import { store } from "@/lib/store";
-import { CARTE } from "@/lib/styles";
+import { BOUTON_CONTOUR, BOUTON_COEUR, CARTE } from "@/lib/styles";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,23 @@ export default async function PageCommerces() {
   const avecExemples = exemples.length > 0;
   return (
     <>
-      <EnTete icone={Store} surtitre="Commerces" titre="Les commerces au grand cœur">
+      <EnTete
+        icone={Store}
+        surtitre="Commerces"
+        titre="Les commerces au grand cœur"
+        actions={
+          <>
+            <Link href="/carte?couche=commerce" className={BOUTON_CONTOUR}>
+              <Map className="h-4 w-4" aria-hidden />
+              Voir sur la carte
+            </Link>
+            <a href="#inscription" className={BOUTON_COEUR}>
+              <PenLine className="h-4 w-4" aria-hidden />
+              Inscrire mon commerce
+            </a>
+          </>
+        }
+      >
         <p>
           Boulangers, cafetiers, épiciers, pharmaciens, coiffeurs : ils donnent leurs invendus, offrent un café
           suspendu, un verre d’eau, une prise pour recharger son téléphone. Le quartier leur doit beaucoup.
@@ -43,7 +60,7 @@ export default async function PageCommerces() {
           <CarnetCommerces commerces={tous} />
         </section>
 
-        <section aria-labelledby="titre-inscription" className={`${CARTE} grid grid-cols-1 gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_1.6fr]`}>
+        <section id="inscription" aria-labelledby="titre-inscription" className={`${CARTE} scroll-mt-20 grid grid-cols-1 gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_1.6fr]`}>
           <div>
             <HeartHandshake className="h-10 w-10 text-coeur" aria-hidden />
             <h2 id="titre-inscription" className="mt-4 font-display text-3xl font-semibold leading-tight">

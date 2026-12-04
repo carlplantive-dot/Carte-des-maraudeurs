@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookUser, ExternalLink, MapPin, MessageSquareText, Phone } from "lucide-react";
-import AnnuaireOrganismes, { Organisme } from "@/components/contacts/AnnuaireOrganismes";
+import AnnuaireOrganismes from "@/components/contacts/AnnuaireOrganismes";
 import EnTete from "@/components/ui/EnTete";
 import { RESSOURCES, URGENCES } from "@/data/urgences";
-import { getCategorie } from "@/lib/categories";
-import { moyensDeContact } from "@/lib/contact";
 import { getActionsCoeur } from "@/lib/initiatives";
-import { plageHoraire, resumeJours } from "@/lib/time";
+import { organismesDepuisActions } from "@/lib/organismes";
 
 export const revalidate = 3600;
 
@@ -19,24 +17,7 @@ export const metadata: Metadata = {
 export default async function PageContacts() {
   const { actions } = await getActionsCoeur();
 
-  const parNom = new Map<string, Organisme & { _contacts: Set<string> }>();
-  for (const a of actions) {
-    const o =
-      parNom.get(a.association) ??
-      ({ nom: a.association, categories: [], contacts: "", sites: [], actions: [], _contacts: new Set<string>() } as Organisme & {
-        _contacts: Set<string>;
-      });
-    const cat = getCategorie(a);
-    if (!o.categories.includes(cat)) o.categories.push(cat);
-    for (const m of moyensDeContact(a.contact)) if (m.type !== "texte") o._contacts.add(m.libelle);
-    if (a.site_web && !o.sites.includes(a.site_web)) o.sites.push(a.site_web);
-    if (a.benevole_url && !o.benevole) o.benevole = a.benevole_url;
-    o.actions.push({ id: a.id, nom: a.nom, quand: `${resumeJours(a.jours)} · ${plageHoraire(a)}` });
-    parNom.set(a.association, o);
-  }
-  const organismes: Organisme[] = [...parNom.values()]
-    .map(({ _contacts, ...o }) => ({ ...o, contacts: [..._contacts].slice(0, 4).join(" | ") }))
-    .sort((a, b) => b.actions.length - a.actions.length || a.nom.localeCompare(b.nom, "fr"));
+  const organismes = organismesDepuisActions(actions);
 
   return (
     <>

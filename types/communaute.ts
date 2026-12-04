@@ -16,13 +16,14 @@ export interface Element {
 
 // ── Canaux de discussion ────────────────────────────────────────────────────
 
-export type CanalId = "acteurs" | "coordination" | "paroisses" | "noel";
+export type CanalId = "acteurs" | "coordination" | "paroisses" | "commercants" | "donateurs" | "noel";
 
 export type RoleAuteur =
   | "association"
   | "benevole"
   | "paroisse"
   | "commercant"
+  | "donateur"
   | "riverain"
   | "personne-accompagnee"
   | "equipe";

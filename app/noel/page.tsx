@@ -110,7 +110,7 @@ export default async function PageNoel() {
       </section>
 
       {/* ── Dons ──────────────────────────────────────────────────────── */}
-      <section aria-labelledby="titre-dons" className="border-t border-white/10">
+      <section id="dons" aria-labelledby="titre-dons" className="scroll-mt-20 border-t border-white/10">
         <div className="mx-auto grid grid-cols-1 max-w-5xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1fr_1.2fr] md:items-center">
           <div>
             <Gift className="h-10 w-10 text-or" aria-hidden />

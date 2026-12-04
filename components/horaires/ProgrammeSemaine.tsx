@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { Map as IconeCarte } from "lucide-react";
 import Icone from "@/components/Icone";
 import CarteAction from "@/components/ui/CarteAction";
 import { useMaintenant } from "@/lib/client/hooks";
@@ -105,7 +107,17 @@ export default function ProgrammeSemaine({ actions, jourInitial, mois }: Props) 
         </div>
       </div>
 
-      <div className="mt-8 flex flex-col gap-10" role="tabpanel">
+      <div className="mt-6 flex justify-end">
+        <Link
+          href={`/carte?jour=${jour}`}
+          className="inline-flex items-center gap-1.5 rounded-full border border-sable-fonce bg-papier px-4 py-2 text-sm font-semibold text-encre hover:border-or hover:bg-or-pale"
+        >
+          <IconeCarte className="h-4 w-4 text-coeur" aria-hidden />
+          Voir {estAujourdhui ? "aujourd’hui" : `le ${jour.toLowerCase()}`} sur la carte
+        </Link>
+      </div>
+
+      <div className="mt-4 flex flex-col gap-10" role="tabpanel">
         {groupes.length === 0 && (
           <p className="rounded-2xl border border-dashed border-sable-fonce p-8 text-center text-encre-douce">
             Aucune action ne correspond pour ce {jour.toLowerCase()}.

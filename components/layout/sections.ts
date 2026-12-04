@@ -1,13 +1,15 @@
 import {
   BookUser,
   CalendarClock,
+  CalendarHeart,
   Church,
   Flame,
+  HandHeart,
   House,
+  LifeBuoy,
   Map,
   Megaphone,
   MessagesSquare,
-  Star,
   Store,
   type LucideIcon,
 } from "lucide-react";
@@ -20,50 +22,64 @@ export interface Section {
   long: string;
   description: string;
   icone: LucideIcon;
+  /** Autres adresses qui relèvent de cette rubrique (pour l'onglet actif). */
+  aussi?: string[];
 }
 
+const CHERCHER: Section = {
+  href: "/aide",
+  titre: "Chercher une aide",
+  long: "Chercher une aide",
+  description: "Deux questions simples, puis les lieux et les maraudes qui répondent au besoin.",
+  icone: LifeBuoy,
+};
+
+const HORAIRES: Section = {
+  href: "/horaires",
+  titre: "Horaires",
+  long: "Horaires des maraudes",
+  description: "Qui passe où, et quand : le programme de la semaine, jour par jour.",
+  icone: CalendarClock,
+};
+
+const ECHANGES: Section = {
+  href: "/echanges",
+  titre: "Échanges",
+  long: "Les canaux des acteurs",
+  description: "Maraudes, paroisses, commerçants et donateurs : chacun son canal, et les contacts utiles.",
+  icone: MessagesSquare,
+};
+
+const EVENEMENTS: Section = {
+  href: "/evenements",
+  titre: "Événements",
+  long: "Les événements à venir",
+  description: "Le Noël des sans-abris et les autres rendez-vous du quartier.",
+  icone: CalendarHeart,
+  aussi: ["/noel"],
+};
+
+/** Le menu principal sur ordinateur, avant « Tout voir ». */
+export const MENU_PRINCIPAL: Section[] = [CHERCHER, HORAIRES, ECHANGES, EVENEMENTS];
+
+/** Toutes les rubriques, dans le menu « Tout voir » (téléphone et ordinateur). */
 export const SECTIONS: Section[] = [
   {
     href: "/carte",
     titre: "Carte",
-    long: "La carte des initiatives",
-    description: "Maraudes, repas, vestiaires, accueils, paroisses et commerces solidaires du quartier.",
+    long: "La carte et la liste",
+    description: "Lieux d’accueil, maraudes, paroisses et commerces solidaires, avec leurs horaires du jour.",
     icone: Map,
   },
-  {
-    href: "/horaires",
-    titre: "Horaires",
-    long: "Horaires des maraudes",
-    description: "Qui passe où, et quand : le programme de la semaine, jour par jour.",
-    icone: CalendarClock,
-  },
-  {
-    href: "/contacts",
-    titre: "Contacts",
-    long: "Organismes à contacter",
-    description: "Associations, services et numéros d'urgence, avec leurs coordonnées.",
-    icone: BookUser,
-  },
-  {
-    href: "/commerces",
-    titre: "Commerces",
-    long: "Commerces au grand cœur",
-    description: "Le carnet d'adresses des commerçants qui donnent et accueillent.",
-    icone: Store,
-  },
+  HORAIRES,
+  EVENEMENTS,
+  ECHANGES,
   {
     href: "/signaler",
     titre: "Signaler",
     long: "Signaler un besoin",
     description: "Une personne a besoin d'aide ? Votre structure manque de quelque chose ? Dites-le.",
     icone: Megaphone,
-  },
-  {
-    href: "/echanges",
-    titre: "Échanges",
-    long: "Le canal des acteurs",
-    description: "Associations, maraudeurs, bénévoles et commerçants se parlent et s'organisent.",
-    icone: MessagesSquare,
   },
   {
     href: "/paroisses",
@@ -80,13 +96,32 @@ export const SECTIONS: Section[] = [
     icone: Flame,
   },
   {
-    href: "/noel",
-    titre: "Noël",
-    long: "Le Noël des sans-abris",
-    description: "Chaque hiver, un grand rendez-vous fraternel au cœur de Paris.",
-    icone: Star,
+    href: "/commerces",
+    titre: "Commerces",
+    long: "Commerces au grand cœur",
+    description: "Le carnet d'adresses des commerçants qui donnent et accueillent.",
+    icone: Store,
+  },
+  {
+    href: "/contacts",
+    titre: "Contacts",
+    long: "Organismes à contacter",
+    description: "Associations, services et numéros d'urgence, avec leurs coordonnées.",
+    icone: BookUser,
   },
 ];
+
+/** Les deux portes, en tête du menu « Tout voir ». */
+export const PORTES = {
+  chercher: CHERCHER,
+  aider: {
+    href: "/aider",
+    titre: "Je veux aider",
+    long: "Je veux aider",
+    description: "Maraudes, événements, dons, inscription d’un organisme.",
+    icone: HandHeart,
+  } satisfies Section,
+};
 
 export const ACCUEIL: Section = {
   href: "/",
