@@ -1,5 +1,5 @@
 /**
- * Génère les icônes de l'application à partir du logo vectoriel
+ * Génère les icônes de l'application à partir du logo vectoriel, le C de Cœur
  * (components/brand/Logo.tsx) : PWA, écran d'accueil iOS et favicons.
  * Usage : node scripts/generate-icons.mjs
  */
@@ -11,31 +11,28 @@ import { dirname, join } from "path";
 const racine = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publicDir = join(racine, "public");
 
-// Une seule source pour les formes : le composant du logo.
+// Une seule source pour les formes : le composant du logo (le C de Cœur).
 const source = readFileSync(join(racine, "components/brand/Logo.tsx"), "utf8");
 function trace(nom) {
   const m = source.match(new RegExp(`const ${nom} =\\s*"([^"]+)"`));
   if (!m) throw new Error(`Tracé ${nom} introuvable dans Logo.tsx`);
   return m[1];
 }
-const FORMES = [
-  `<path d="${trace("TOIT_ET_MAINS")}" fill="#EEBA4A"/>`,
-  `<path d="${trace("REFLETS")}" fill="#FEE74B"/>`,
-  `<path d="${trace("COEUR")}" fill="#C9242C"/>`,
-].join("");
+const OR = "#EEBA4A";
+const NUIT = "#15203B";
+const COEUR = "#C9242C";
+const FORMES = `<path d="${trace("TRACE_C")}" fill="none" stroke="${OR}" stroke-width="8.6" stroke-linecap="round"/><path d="${trace("TRACE_COEUR")}" fill="${COEUR}"/>`;
 
-const CREME = "#FFFAF2";
-// Boîte de la marque dans le repère d'origine (voir LogoMarque).
-const MARQUE = { x: 396, y: 592, l: 1218, h: 1160 };
+// Cadre serré du C dans le repère du logo (viewBox « 7.5 7.5 49 49 »).
+const MARQUE = { x: 7.5, y: 7.5, cote: 49 };
 
-/** SVG carré 1000×1000 avec la marque centrée, occupant `echelle` de la largeur. */
-function svg({ fond, rayon = 0, echelle }) {
-  const s = (1000 * echelle) / MARQUE.l;
-  const x = (1000 - MARQUE.l * s) / 2;
-  const y = (1000 - MARQUE.h * s) / 2 + 8;
+/** SVG carré 1000×1000, fond bleu nuit, le C doré centré et occupant `echelle` de la largeur. */
+function svg({ rayon = 0, echelle }) {
+  const s = (1000 * echelle) / MARQUE.cote;
+  const decalage = (1000 - MARQUE.cote * s) / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
-    ${fond ? `<rect width="1000" height="1000" rx="${rayon}" fill="${fond}"/>` : ""}
-    <g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(5)}) translate(${-MARQUE.x} ${-MARQUE.y})">${FORMES}</g>
+    <rect width="1000" height="1000" rx="${rayon}" fill="${NUIT}"/>
+    <g transform="translate(${decalage.toFixed(1)} ${decalage.toFixed(1)}) scale(${s.toFixed(5)}) translate(${-MARQUE.x} ${-MARQUE.y})">${FORMES}</g>
   </svg>`;
 }
 
@@ -44,15 +41,15 @@ async function png(svgTexte, taille) {
 }
 
 const icones = [
-  // Icônes « any » : carré arrondi crème
-  { nom: "icon-192.png", taille: 192, svg: svg({ fond: CREME, rayon: 220, echelle: 0.74 }) },
-  { nom: "icon-512.png", taille: 512, svg: svg({ fond: CREME, rayon: 220, echelle: 0.74 }) },
-  // Icône « maskable » : fond plein, marque dans la zone de sécurité (cercle de 80 %)
-  { nom: "icon-maskable-512.png", taille: 512, svg: svg({ fond: CREME, echelle: 0.58 }) },
+  // Icônes « any » : carré arrondi bleu nuit
+  { nom: "icon-192.png", taille: 192, svg: svg({ rayon: 220, echelle: 0.7 }) },
+  { nom: "icon-512.png", taille: 512, svg: svg({ rayon: 220, echelle: 0.7 }) },
+  // Icône « maskable » : fond plein, le C dans la zone de sécurité (cercle de 80 %)
+  { nom: "icon-maskable-512.png", taille: 512, svg: svg({ echelle: 0.56 }) },
   // iOS arrondit lui-même les angles
-  { nom: "apple-touch-icon.png", taille: 180, svg: svg({ fond: CREME, echelle: 0.72 }) },
-  // Favicon : fond transparent, marque la plus grande possible
-  { nom: "favicon.png", taille: 64, svg: svg({ echelle: 0.98 }) },
+  { nom: "apple-touch-icon.png", taille: 180, svg: svg({ echelle: 0.68 }) },
+  // Favicon : carré arrondi, le C le plus grand possible
+  { nom: "favicon.png", taille: 64, svg: svg({ rayon: 200, echelle: 0.84 }) },
 ];
 
 for (const { nom, taille, svg: s } of icones) {
@@ -62,7 +59,7 @@ for (const { nom, taille, svg: s } of icones) {
 
 // favicon.ico (16, 32 et 48 px, images PNG embarquées)
 const tailles = [16, 32, 48];
-const images = await Promise.all(tailles.map((t) => png(svg({ echelle: 0.98 }), t)));
+const images = await Promise.all(tailles.map((t) => png(svg({ rayon: 200, echelle: 0.84 }), t)));
 const entete = Buffer.alloc(6);
 entete.writeUInt16LE(0, 0);
 entete.writeUInt16LE(1, 2);

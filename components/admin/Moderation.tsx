@@ -166,7 +166,7 @@ export default function Moderation() {
     return (
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-16">
         <Link href="/" className="self-center">
-          <LogoEnLigne />
+          <LogoEnLigne fond="clair" />
         </Link>
         <form
           onSubmit={(e) => {
@@ -214,7 +214,7 @@ export default function Moderation() {
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link href="/">
-          <LogoEnLigne sousTitre={false} />
+          <LogoEnLigne fond="clair" />
         </Link>
         <div className="flex gap-2">
           <button type="button" onClick={() => charger(jeton)} className={BOUTON_PETIT}>

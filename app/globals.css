@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Cœur de Paris — identité visuelle
-   Couleurs relevées sur le logo « Noël des sans-abris » :
-   le doré du toit et des mains, le rouge du cœur, le brun du titre.
+   Cœur de Paris — identité « Veille de nuit »
+   Bleu nuit : barre du haut, haut de l'accueil, pied de page, cartes fortes.
+   Or : le bouton principal et les mots à faire ressortir sur la nuit.
+   Rouge : le cœur, l'urgence, les alertes et les liens. Crème : le fond.
+   Titres en Plus Jakarta Sans, texte en Source Sans 3. Logo : le C de Cœur.
    ══════════════════════════════════════════════════════════════════════════ */
 @theme {
   /* Doré — toit et mains */
@@ -31,13 +33,28 @@
   --color-sable: #f0e3cf;
   --color-sable-fonce: #e1cfb4;
 
-  /* Nuit d'hiver — Noël des sans-abris */
+  /* Bleu nuit — barre du haut, haut de l'accueil, pied de page */
   --color-nuit: #15203b;
   --color-nuit-claire: #22305a;
+  --color-nuit-profonde: #0b1428; /* les toits */
   --color-nuit-pale: #c9d1e8;
+  --color-nuit-texte: #c9cfdd; /* texte secondaire sur la nuit */
+  --color-nuit-doux: #b9c1d3;
+  --color-nuit-lien: #e4e8f1;
+
+  /* Texte courant des fiches */
+  --color-encre-moyenne: #4f4440;
+  --color-or-sombre: #7a5209;
+  --color-coeur-bord: #f3c9cb;
+
+  /* Violet — paroisses */
+  --color-paroisse: #4e4592;
+  --color-paroisse-pale: #efedf7;
+  --color-paroisse-fonce: #2f2869;
 
   /* Vert — pris en charge / résolu */
   --color-sauge: #3f7a52;
+  --color-sauge-fonce: #2c5a3b;
   --color-sauge-pale: #e6f2ea;
 
   --shadow-douce: 0 1px 2px rgb(57 48 46 / 0.05), 0 8px 24px -12px rgb(57 48 46 / 0.18);
@@ -50,7 +67,7 @@
 }
 
 @theme inline {
-  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-display: var(--font-jakarta), var(--font-source), "Segoe UI", system-ui, sans-serif;
   --font-sans: var(--font-source), "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 

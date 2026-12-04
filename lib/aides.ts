@@ -1,9 +1,11 @@
-import { Aide, Maraude } from "@/types/maraude";
+import { Aide, Maraude, ServiceLieu } from "@/types/maraude";
 import { NomIcone } from "@/lib/categories";
 
 /**
  * Les besoins d'une personne, tels qu'on les cherche sur la carte :
  * « je veux parler à quelqu'un », « je veux me doucher »…
+ * Couleurs : un fond pâle et une teinte assez sombre pour être lue dessus
+ * (identité « Veille de nuit »).
  */
 export interface AideInfo {
   libelle: string;
@@ -15,15 +17,15 @@ export interface AideInfo {
 }
 
 export const AIDES: Record<Aide, AideInfo> = {
-  ecoute: { libelle: "Écoute et rencontre", court: "Écoute", icone: "heart-handshake", color: "#A8607F", bg: "#F7ECF1" },
-  repas: { libelle: "Manger", court: "Manger", icone: "soup", color: "#B07F35", bg: "#FAF1E1" },
-  douche: { libelle: "Douche et hygiène", court: "Douche", icone: "shower-head", color: "#4C86A8", bg: "#E8F1F7" },
-  vetements: { libelle: "Vêtements et laverie", court: "Vêtements", icone: "shirt", color: "#5E8C6A", bg: "#EAF3EC" },
-  social: { libelle: "Accompagnement social et démarches", court: "Démarches", icone: "briefcase-business", color: "#56759C", bg: "#EAEFF6" },
-  sante: { libelle: "Santé et soins", court: "Santé", icone: "stethoscope", color: "#3F8C83", bg: "#E5F2F0" },
-  addictions: { libelle: "Addictions, alcool, drogues", court: "Addictions", icone: "pill", color: "#8A6BA8", bg: "#F0EBF6" },
-  abri: { libelle: "Dormir à l’abri", court: "Dormir", icone: "bed-double", color: "#8C6A4A", bg: "#F3ECE4" },
-  numerique: { libelle: "Téléphone, internet, recharge", court: "Internet", icone: "wifi", color: "#6E7F8C", bg: "#EDF0F2" },
+  ecoute: { libelle: "Écoute et rencontre", court: "Écoute", icone: "heart-handshake", color: "#8E2F5C", bg: "#F8E8EF" },
+  repas: { libelle: "Manger", court: "Manger", icone: "soup", color: "#7A5209", bg: "#FBE9C2" },
+  douche: { libelle: "Douche et hygiène", court: "Douche", icone: "shower-head", color: "#2B5F80", bg: "#E6F0F6" },
+  vetements: { libelle: "Vêtements et laverie", court: "Vêtements", icone: "shirt", color: "#2F6B42", bg: "#E6F1E9" },
+  social: { libelle: "Accompagnement social et démarches", court: "Démarches", icone: "briefcase-business", color: "#24577E", bg: "#E5EEF6" },
+  sante: { libelle: "Santé et soins", court: "Santé", icone: "stethoscope", color: "#1F6B5C", bg: "#E3F1EE" },
+  addictions: { libelle: "Addictions, alcool, drogues", court: "Addictions", icone: "pill", color: "#5F4683", bg: "#EFE9F6" },
+  abri: { libelle: "Dormir à l’abri", court: "Dormir", icone: "bed-double", color: "#6E4A2A", bg: "#F1E7DC" },
+  numerique: { libelle: "Téléphone, internet, recharge", court: "Internet", icone: "wifi", color: "#4A4F57", bg: "#ECEDEF" },
 };
 
 export const TOUTES_AIDES = Object.keys(AIDES) as Aide[];
@@ -49,6 +51,11 @@ const DU_TYPE: Record<string, Aide> = {
   Soins: "sante",
   Hébergement: "abri",
 };
+
+/** Le besoin auquel répond un service : celui qu'il déclare, sinon deviné d'après son nom. */
+export function aideDuService(s: ServiceLieu): Aide | undefined {
+  return s.aide ?? TOUTES_AIDES.find((a) => MOTS[a].test(s.nom));
+}
 
 /** Tous les besoins auxquels répond une action ou un lieu. */
 export function aidesAction(m: Maraude): Aide[] {

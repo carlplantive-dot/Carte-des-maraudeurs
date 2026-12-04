@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, House, Map, Megaphone, Menu, MessagesSquare, Phone, X } from "lucide-react";
-import { LogoEnLigne, LogoMarque } from "@/components/brand/Logo";
+import { LogoEnLigne } from "@/components/brand/Logo";
 import { MENU_PRINCIPAL, PORTES, Section, SECTIONS } from "@/components/layout/sections";
 
 function estActif(chemin: string, href: string) {
@@ -40,11 +40,11 @@ export default function Navigation() {
 
   return (
     <>
-      {/* ── En-tête ─────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-[1200] border-b border-sable/80 bg-creme/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
-          <Link href="/" aria-label="Cœur de Paris — accueil" className="rounded-xl">
-            <LogoEnLigne />
+      {/* ── En-tête bleu nuit ───────────────────────────────────────────── */}
+      <header className="sticky top-0 z-[1200] bg-nuit pt-[env(safe-area-inset-top)] text-white">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:gap-6 lg:px-7">
+          <Link href="/" aria-label="Cœur de Paris, accueil" className="flex-shrink-0 rounded-xl">
+            <LogoEnLigne fond="nuit" />
           </Link>
 
           <nav className="ml-auto hidden items-center gap-0.5 lg:flex" aria-label="Navigation principale">
@@ -57,12 +57,11 @@ export default function Navigation() {
                   href={s.href}
                   aria-current={actif ? "page" : undefined}
                   className={[
-                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold transition-colors xl:px-3.5",
-                    actif ? "bg-or-pale text-encre" : "text-encre-douce hover:bg-creme-fonce hover:text-encre",
-                    principal && !actif ? "text-encre" : "",
+                    "inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[15.5px] transition-colors",
+                    actif ? "bg-white/15 font-bold text-white" : "font-semibold text-white hover:bg-white/10",
                   ].join(" ")}
                 >
-                  {principal && <s.icone className="h-4 w-4 text-or-fonce" aria-hidden />}
+                  {principal && <s.icone className="h-5 w-5" aria-hidden />}
                   {s.titre}
                 </Link>
               );
@@ -70,28 +69,27 @@ export default function Navigation() {
             <button
               type="button"
               onClick={() => setMenuOuvert(true)}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold text-encre-douce transition-colors hover:bg-creme-fonce hover:text-encre xl:px-3.5"
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[15.5px] font-semibold text-white transition-colors hover:bg-white/10"
               aria-expanded={menuOuvert}
               aria-controls="menu-principal"
             >
-              <Menu className="h-4 w-4" aria-hidden />
+              <Menu className="h-5 w-5" aria-hidden />
               Tout voir
             </button>
           </nav>
 
           <Link
             href="/signaler"
-            className="ml-auto hidden items-center gap-2 whitespace-nowrap rounded-full bg-coeur px-4 py-2.5 text-sm font-bold text-white shadow-chaude transition-colors hover:bg-coeur-fonce sm:inline-flex lg:ml-2"
+            className="ml-auto hidden h-11 flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-coeur px-[18px] text-[15.5px] font-bold text-white shadow-[0_10px_22px_-14px_rgb(201_36_44/0.7)] transition-colors hover:bg-coeur-fonce sm:inline-flex lg:ml-0"
           >
-            <Megaphone className="h-4 w-4" aria-hidden />
-            <span className="lg:hidden xl:inline">Signaler un besoin</span>
-            <span className="hidden lg:inline xl:hidden">Signaler</span>
+            <Megaphone className="h-5 w-5" aria-hidden />
+            Signaler un besoin
           </Link>
 
           <button
             type="button"
             onClick={() => setMenuOuvert(true)}
-            className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-full border border-sable bg-papier text-encre shadow-douce sm:ml-0 lg:hidden"
+            className="ml-auto inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:bg-white/10 sm:ml-0 lg:hidden"
             aria-expanded={menuOuvert}
             aria-controls="menu-principal"
           >
@@ -103,19 +101,19 @@ export default function Navigation() {
 
       {/* ── Barre d'onglets (mobile) ───────────────────────────────────── */}
       <nav
-        className="safe-bottom fixed inset-x-0 bottom-0 z-[1100] border-t border-sable bg-papier/95 backdrop-blur-md lg:hidden"
+        className="safe-bottom fixed inset-x-0 bottom-0 z-[1100] border-t border-sable bg-papier lg:hidden"
         aria-label="Navigation rapide"
       >
-        <div className="mx-auto grid h-[4.25rem] max-w-md grid-cols-5 items-stretch px-1">
+        <div className="mx-auto grid h-[68px] max-w-md grid-cols-5 items-end px-1 pb-2">
           <Onglet href="/" libelle="Accueil" actif={estActif(chemin, "/")} icone={<House className="h-5 w-5" />} />
           <Onglet href="/carte" libelle="Carte" actif={estActif(chemin, "/carte")} icone={<Map className="h-5 w-5" />} />
           <Link
             href="/signaler"
-            className="group flex flex-col items-center justify-end pb-2 text-[11px] font-bold text-coeur"
+            className="group flex flex-col items-center gap-1 text-[11px] font-bold text-coeur"
             aria-current={estActif(chemin, "/signaler") ? "page" : undefined}
           >
-            <span className="-mt-5 mb-1 flex h-14 w-14 items-center justify-center rounded-full border-4 border-papier bg-coeur text-white shadow-chaude transition-transform group-active:scale-95">
-              <Megaphone className="h-6 w-6" aria-hidden />
+            <span className="-mt-[22px] flex h-[52px] w-[52px] items-center justify-center rounded-full border-4 border-papier bg-coeur text-white shadow-[0_10px_24px_-12px_rgb(201_36_44/0.6)] transition-transform group-active:scale-95">
+              <Megaphone className="h-[22px] w-[22px]" aria-hidden />
             </span>
             Signaler
           </Link>
@@ -128,7 +126,7 @@ export default function Navigation() {
           <button
             type="button"
             onClick={() => setMenuOuvert(true)}
-            className="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-encre-douce"
+            className={`flex flex-col items-center gap-1 text-[11px] ${menuOuvert ? "font-bold text-coeur" : "font-semibold text-encre-douce"}`}
             aria-expanded={menuOuvert}
             aria-controls="menu-principal"
           >
@@ -141,18 +139,15 @@ export default function Navigation() {
       {/* ── Menu complet ───────────────────────────────────────────────── */}
       {menuOuvert && (
         <div className="fixed inset-0 z-[1300]" role="dialog" aria-modal="true" aria-label="Menu" id="menu-principal">
-          <button type="button" className="absolute inset-0 bg-encre/45 backdrop-blur-[2px]" onClick={fermer} aria-label="Fermer le menu" tabIndex={-1} />
+          <button type="button" className="absolute inset-0 bg-nuit/50 backdrop-blur-[2px]" onClick={fermer} aria-label="Fermer le menu" tabIndex={-1} />
           <div className="animate-apparition absolute inset-y-0 right-0 flex w-full max-w-md flex-col overflow-y-auto bg-creme shadow-2xl">
-            <div className="flex items-center justify-between border-b border-sable px-5 py-4">
-              <span className="flex items-center gap-2.5">
-                <LogoMarque className="h-9 w-auto" />
-                <span className="font-display text-xl font-semibold">Cœur de Paris</span>
-              </span>
+            <div className="flex items-center justify-between bg-nuit px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] text-white">
+              <LogoEnLigne fond="nuit" />
               <button
                 ref={boutonFermer}
                 type="button"
                 onClick={fermer}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-sable bg-papier"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white hover:bg-white/10"
               >
                 <X className="h-5 w-5" aria-hidden />
                 <span className="sr-only">Fermer le menu</span>
@@ -194,7 +189,7 @@ export default function Navigation() {
                         <IconeSection className="h-5 w-5" aria-hidden />
                       </span>
                       <span className="min-w-0">
-                        <span className="block font-semibold text-encre">{s.long}</span>
+                        <span className="block font-display font-bold text-encre">{s.long}</span>
                         <span className="block text-sm leading-snug text-encre-douce">{s.description}</span>
                       </span>
                       <ArrowRight className="ml-auto mt-3 h-4 w-4 flex-shrink-0 text-encre-pale" aria-hidden />
@@ -204,24 +199,24 @@ export default function Navigation() {
               })}
             </ul>
 
-            <div className="mt-auto border-t border-sable bg-encre px-5 py-5 text-white">
-              <p className="text-sm font-semibold text-or-clair">Une urgence ?</p>
+            <div className="mt-auto bg-nuit px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 text-white">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-or-vif">Numéros d’urgence</p>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {[
-                  { n: "115", t: "Samu social" },
-                  { n: "15", t: "SAMU" },
-                  { n: "112", t: "Urgences" },
+                  { n: "115", t: "Mise à l’abri" },
+                  { n: "15", t: "Urgence médicale" },
+                  { n: "112", t: "Tout téléphone" },
                 ].map((u) => (
-                  <a key={u.n} href={`tel:${u.n}`} className="rounded-xl bg-white/10 px-2 py-2 text-center hover:bg-white/15">
+                  <a key={u.n} href={`tel:${u.n}`} className="rounded-xl bg-coeur px-2 py-2 text-center hover:bg-coeur-fonce">
                     <span className="flex items-center justify-center gap-1 text-lg font-bold">
                       <Phone className="h-3.5 w-3.5" aria-hidden />
                       {u.n}
                     </span>
-                    <span className="block text-[11px] text-white/70">{u.t}</span>
+                    <span className="block text-[11px] text-white/85">{u.t}</span>
                   </a>
                 ))}
               </div>
-              <div className="mt-4 flex gap-4 text-xs text-white/60">
+              <div className="mt-4 flex gap-4 text-xs text-nuit-doux">
                 <Link href="/charte" onClick={fermer} className="hover:text-white">
                   Charte & confidentialité
                 </Link>
@@ -242,7 +237,7 @@ function Onglet({ href, libelle, actif, icone }: { href: string; libelle: string
     <Link
       href={href}
       aria-current={actif ? "page" : undefined}
-      className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${actif ? "text-coeur" : "text-encre-douce"}`}
+      className={`flex flex-col items-center gap-1 text-[11px] transition-colors ${actif ? "font-bold text-coeur" : "font-semibold text-encre-douce"}`}
     >
       <span aria-hidden>{icone}</span>
       {libelle}

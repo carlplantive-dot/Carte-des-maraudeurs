@@ -231,3 +231,54 @@ export function resumeJours(jours: Jour[]): string {
   if (tries.length === 1) return `Le ${tries[0].toLowerCase()}`;
   return tries.map((j) => ABREGES[j]).join(" ");
 }
+
+/** « 18h », « 13h30 », à partir des minutes écoulées depuis minuit. */
+export function heureDepuisMinutes(minutes: number): string {
+  const h = Math.floor(minutes / 60) % 24;
+  const m = minutes % 60;
+  return `${h}h${m ? String(m).padStart(2, "0") : ""}`;
+}
+
+export interface EtatOuverture {
+  etat: "ouvert" | "bientot" | "ferme" | "ferme-temporairement";
+  libelle: string;
+}
+
+/**
+ * La pastille d'état d'une fiche : « Ouvert maintenant · jusqu'à 18h »,
+ * « Fermé · ouvre demain à 10h »… Les lieux à horaires jour par jour disent
+ * toujours leur état ; les maraudes seulement quand elles sont en cours ou proches.
+ */
+export function etatOuverture(maraude: Maraude, instant: InstantParis = instantParis()): EtatOuverture | null {
+  if (maraude.plages) {
+    if (estFermeTemporairement(maraude, instant)) return { etat: "ferme-temporairement", libelle: "Fermé temporairement" };
+    if (!isEnSaison(maraude, instant.mois)) return null;
+    const maintenant = instant.minutes;
+    const aujourdhui = plagesDuJour(maraude, instant.jour);
+    const enCours = aujourdhui.find(([d, f]) => maintenant >= d && maintenant < f);
+    if (enCours) return { etat: "ouvert", libelle: `Ouvert maintenant · jusqu’à ${heureDepuisMinutes(enCours[1])}` };
+    const suivante = aujourdhui.find(([d]) => d > maintenant);
+    if (suivante) {
+      return suivante[0] - maintenant <= 120
+        ? { etat: "bientot", libelle: `Ouvre bientôt · à ${heureDepuisMinutes(suivante[0])}` }
+        : { etat: "ferme", libelle: `Fermé · ouvre à ${heureDepuisMinutes(suivante[0])}` };
+    }
+    const idx = JOURS.indexOf(instant.jour);
+    for (let i = 1; i <= 7; i++) {
+      const jour = JOURS[(idx + i) % 7];
+      const premiere = plagesDuJour(maraude, jour)[0];
+      if (premiere) {
+        const quand = i === 1 ? "demain" : jour.toLowerCase();
+        return { etat: "ferme", libelle: `Fermé · ouvre ${quand} à ${heureDepuisMinutes(premiere[0])}` };
+      }
+    }
+    return { etat: "ferme", libelle: "Fermé" };
+  }
+  if (isEnCours(maraude, instant)) {
+    return { etat: "ouvert", libelle: maraude.horaire_fin ? `En cours · jusqu’à ${formatHeure(maraude.horaire_fin)}` : "En cours" };
+  }
+  if (commenceBientot(maraude, instant)) {
+    return { etat: "bientot", libelle: `Commence bientôt · à ${formatHeure(maraude.horaire_debut)}` };
+  }
+  return null;
+}

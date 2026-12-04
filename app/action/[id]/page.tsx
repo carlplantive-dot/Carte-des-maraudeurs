@@ -1,34 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import BoutonEngager from "@/components/engagement/BoutonEngager";
-import SourceFiche from "@/components/ui/SourceFiche";
-import SignalerErreur from "@/components/fiches/SignalerErreur";
 import { notFound } from "next/navigation";
-import {
-  Accessibility,
-  ArrowLeft,
-  ArrowRight,
-  Church,
-  Clock,
-  ExternalLink,
-  Globe,
-  Languages,
-  Map,
-  MapPin,
-  Navigation,
-  Phone,
-} from "lucide-react";
-import CarteAction, { PastilleCategorie } from "@/components/ui/CarteAction";
-import { BadgeBientot, BadgeEnCours, BadgeSaison } from "@/components/ui/Badges";
+import { ArrowLeft, ArrowRight, Church, Clock, DoorOpen, Globe, MapPin, Navigation, Phone, Snowflake } from "lucide-react";
+import BoutonEngager from "@/components/engagement/BoutonEngager";
+import BoutonPartager from "@/components/fiches/BoutonPartager";
+import ServicesSurPlace from "@/components/fiches/ServicesSurPlace";
+import SignalerErreur from "@/components/fiches/SignalerErreur";
+import Icone from "@/components/Icone";
 import MoyensContact from "@/components/ui/MoyensContact";
-import { AlerteLieu, HorairesSemaine, InfosPratiques, PastillesAides, ServicesLieu } from "@/components/ui/DetailsLieu";
+import SourceFiche from "@/components/ui/SourceFiche";
+import { AlerteLieu, HorairesSemaine, InfosPratiques, JoursSemaine, PastilleEtat, PourQui, TuilesAides } from "@/components/ui/DetailsLieu";
 import { CATEGORIES, getCategorie } from "@/lib/categories";
 import { descriptionPropre, domaine, lienItineraire } from "@/lib/contact";
 import { capitale } from "@/lib/format";
-import { lienCarteOrganisme } from "@/lib/organismes";
 import { getAction, getActionsCoeur, paroissesAvecActions } from "@/lib/initiatives";
-import { BOUTON_CONTOUR, BOUTON_COEUR, CARTE } from "@/lib/styles";
-import { commenceBientot, instantParis, isEnCours, JOURS, libellePeriode, plageHoraire, resumeJours } from "@/lib/time";
+import { BOUTON_COEUR } from "@/lib/styles";
+import { etatOuverture, instantParis, libellePeriode, plageHoraire, resumeJours } from "@/lib/time";
 import { estLieuVariable } from "@/lib/zone";
 
 export const revalidate = 300;
@@ -45,6 +32,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
+const TITRE_SECTION = "flex items-center gap-2 font-display text-[22px] font-bold tracking-[-0.01em] text-encre";
+const CADRE = "rounded-[20px] border border-sable bg-papier";
+
+/** « 5 rue de Lobau, 75004 Paris (à l'arrière de l'Hôtel de Ville) » : la précision en plus doux. */
+function Adresse({ adresse }: { adresse: string }) {
+  const i = adresse.indexOf(" (");
+  if (i === -1) return <>{adresse}</>;
+  return (
+    <>
+      {adresse.slice(0, i)} <span className="font-semibold text-encre-douce">{adresse.slice(i + 1)}</span>
+    </>
+  );
+}
+
 export default async function PageAction({ params }: Params) {
   const { id } = await params;
   const action = await getAction(Number(id));
@@ -52,231 +53,206 @@ export default async function PageAction({ params }: Params) {
 
   const { actions } = await getActionsCoeur();
   const instant = instantParis();
-  const enCours = isEnCours(action, instant);
-  const bientot = !enCours && commenceBientot(action, instant);
+  const etat = etatOuverture(action, instant);
   const periode = libellePeriode(action);
   const cat = CATEGORIES[getCategorie(action)];
   const description = descriptionPropre(action.description);
   const variable = estLieuVariable(action);
-  const autres = actions.filter((a) => a.association === action.association && a.id !== action.id).slice(0, 4);
   const paroisse = paroissesAvecActions(actions).find((p) => p.actionsLiees.some((a) => a.id === action.id));
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-      <Link href="/carte" className="inline-flex items-center gap-1.5 text-sm font-semibold text-encre-douce hover:text-coeur">
-        <ArrowLeft className="h-4 w-4" aria-hidden />
-        La carte des initiatives
-      </Link>
+    <article className="mx-auto w-full max-w-5xl pb-10 sm:pb-14">
+      <div className="flex items-center justify-between pl-1.5 pr-2 pt-2 sm:px-4 sm:pt-6">
+        <Link
+          href="/carte"
+          className="inline-flex h-11 items-center gap-1.5 rounded-full px-2.5 text-[15px] font-semibold text-encre-douce transition-colors hover:text-coeur"
+        >
+          <ArrowLeft className="h-[18px] w-[18px]" aria-hidden />
+          La carte des initiatives
+        </Link>
+        <BoutonPartager titre={action.nom} />
+      </div>
 
-      <header className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start">
-        <PastilleCategorie action={action} className="h-16 w-16 rounded-2xl" />
-        <div className="min-w-0">
-          <p className="text-sm font-bold uppercase tracking-[0.12em]" style={{ color: action.lieu_cle ? "#2F6F66" : cat.color }}>
+      <div className="grid grid-cols-1 gap-x-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <header className="flex flex-col gap-3 pt-2 lg:col-span-2 lg:pt-4">
+          <p
+            className="flex items-center gap-[7px] text-xs font-bold uppercase tracking-[0.12em] sm:text-[13px]"
+            style={{ color: action.lieu_cle ? "#2C5A3B" : cat.color }}
+          >
+            {action.lieu_cle ? <DoorOpen className="h-4 w-4" aria-hidden /> : <Icone nom={cat.icone} className="h-4 w-4" />}
             {action.lieu_cle ? "Lieu d’accueil clé du quartier" : cat.label}
           </p>
-          <h1 className="mt-1 text-balance font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{action.nom}</h1>
-          <p className="mt-2 text-lg text-encre-douce">{action.association}</p>
-          {(enCours || bientot || periode) && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {enCours && <BadgeEnCours />}
-              {bientot && <BadgeBientot libelle="Commence bientôt" />}
-              {periode && <BadgeSaison libelle={capitale(periode)} />}
+          <h1 className="text-balance font-display text-[29px] font-extrabold leading-[1.08] tracking-[-0.02em] text-encre sm:text-[40px]">
+            {action.nom}
+          </h1>
+          <p className="-mt-1 text-base text-encre-douce sm:text-lg">{action.association}</p>
+          {(etat || periode) && (
+            <p className="flex flex-wrap items-center gap-2">
+              {etat && <PastilleEtat etat={etat} />}
+              {periode && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF1F8] px-3 py-1.5 text-[15px] font-bold leading-tight text-[#2F6E9E]">
+                  <Snowflake className="h-4 w-4" aria-hidden />
+                  {capitale(periode)}
+                </span>
+              )}
+            </p>
+          )}
+          <AlerteLieu action={action} className="lg:max-w-3xl" />
+          <TuilesAides action={action} className="mb-0.5 mt-1 sm:max-w-md" />
+          {(!variable || action.site_web) && (
+            <div className="mt-1 flex gap-2 sm:gap-3">
+              {!variable && (
+                <a
+                  href={lienItineraire(action.lat, action.lng)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-12 flex-1 items-center justify-center gap-[7px] rounded-full bg-or px-6 text-[15px] font-bold text-encre transition-colors hover:bg-or-vif sm:flex-none"
+                >
+                  <Navigation className="h-[18px] w-[18px]" aria-hidden />
+                  Itinéraire
+                </a>
+              )}
+              {action.site_web && (
+                <a
+                  href={action.site_web}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-12 flex-1 items-center justify-center gap-[7px] rounded-full border border-sable-fonce bg-papier px-6 text-[15px] font-bold text-encre transition-colors hover:border-or hover:bg-or-pale sm:flex-none"
+                >
+                  <Globe className="h-[18px] w-[18px]" aria-hidden />
+                  Site
+                </a>
+              )}
             </div>
           )}
-        </div>
-      </header>
+        </header>
 
-      <AlerteLieu action={action} className="mt-6 text-base" />
-      <PastillesAides action={action} className="mt-5" />
+        <div className="flex min-w-0 flex-col">
+          <PourQui action={action} className="mt-4" />
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div className="flex flex-col gap-6">
-          <section className={`${CARTE} p-6`} aria-labelledby="titre-quand">
-            <h2 id="titre-quand" className="flex items-center gap-2 font-display text-xl font-semibold">
+          <section className="pt-7" aria-labelledby="titre-quand">
+            <h2 id="titre-quand" className={`${TITRE_SECTION} mb-3`}>
               <Clock className="h-5 w-5 text-or-fonce" aria-hidden />
               Quand ?
             </h2>
             {action.plages ? (
-              <p className="mt-3 text-lg font-semibold">{action.horaire}</p>
+              <HorairesSemaine action={action} instant={instant} />
             ) : (
-              <>
-                <p className="mt-3 text-lg font-semibold">
+              <div className={`${CADRE} flex flex-col gap-3 p-4`}>
+                <p className="text-[17px] font-bold leading-snug text-encre">
                   {resumeJours(action.jours)} · {plageHoraire(action)}
                 </p>
-                {action.horaire && action.horaire !== plageHoraire(action) && <p className="mt-1 text-encre-douce">{action.horaire}</p>}
-              </>
-            )}
-            {action.plages ? (
-              <div className="mt-4">
-                <HorairesSemaine action={action} instant={instant} />
+                {action.horaire && action.horaire !== plageHoraire(action) && (
+                  <p className="-mt-2 text-[15px] leading-snug text-encre-douce">{action.horaire}</p>
+                )}
+                <JoursSemaine action={action} instant={instant} />
               </div>
-            ) : (
-              <ul className="mt-4 grid grid-cols-7 gap-1.5" aria-label="Jours de la semaine">
-                {JOURS.map((j) => {
-                  const actif = action.jours.includes(j);
-                  return (
-                    <li
-                      key={j}
-                      className={`rounded-xl py-2 text-center text-xs font-bold ${
-                        actif ? "bg-encre text-white" : "bg-creme-fonce text-encre-pale"
-                      } ${instant.jour === j ? "ring-2 ring-or ring-offset-2 ring-offset-papier" : ""}`}
-                      aria-label={`${j} : ${actif ? "oui" : "non"}`}
-                    >
-                      {j.slice(0, 3)}
-                    </li>
-                  );
-                })}
-              </ul>
             )}
             {periode && <p className="mt-3 text-sm text-encre-douce">Action saisonnière, {periode}.</p>}
           </section>
 
           {action.services?.length ? (
-            <section className={`${CARTE} p-6`} aria-labelledby="titre-services">
-              <h2 id="titre-services" className="font-display text-xl font-semibold">
-                Ce que l’on trouve sur place
+            <section className="pt-8" aria-labelledby="titre-services">
+              <h2 id="titre-services" className={`${TITRE_SECTION} mb-3`}>
+                <DoorOpen className="h-5 w-5 text-or-fonce" aria-hidden />
+                Sur place
               </h2>
-              <div className="mt-4">
-                <ServicesLieu action={action} />
-              </div>
+              <ServicesSurPlace services={action.services} />
             </section>
           ) : null}
 
           {description && (
-            <section className={`${CARTE} p-6`} aria-labelledby="titre-description">
-              <h2 id="titre-description" className="font-display text-xl font-semibold">
+            <section className="pt-8" aria-labelledby="titre-description">
+              <h2 id="titre-description" className={`${TITRE_SECTION} mb-2.5`}>
                 En quelques mots
               </h2>
-              <p className="mt-3 leading-relaxed text-encre-douce">{description}</p>
-              {(action.types_aide?.length || action.pmr || action.langues?.length) && (
-                <div className="mt-4 flex flex-wrap gap-2 text-sm">
-                  {action.types_aide?.map((t) => (
-                    <span key={t} className="rounded-full bg-creme-fonce px-3 py-1 font-semibold text-encre-douce">
-                      {t}
-                    </span>
-                  ))}
-                  {action.pmr && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#E5F0F8] px-3 py-1 font-semibold text-[#2F6E9E]">
-                      <Accessibility className="h-3.5 w-3.5" aria-hidden />
-                      Accessible PMR
-                    </span>
-                  )}
-                  {action.langues?.length ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-creme-fonce px-3 py-1 font-semibold text-encre-douce">
-                      <Languages className="h-3.5 w-3.5" aria-hidden />
-                      {action.langues.join(", ")}
-                    </span>
-                  ) : null}
-                </div>
-              )}
-            </section>
-          )}
-
-          {autres.length > 0 && (
-            <section aria-labelledby="titre-autres">
-              <h2 id="titre-autres" className="font-display text-xl font-semibold">
-                Autres actions de {action.association}
-              </h2>
-              <ul className="mt-4 flex flex-col gap-3">
-                {autres.map((a) => (
-                  <li key={a.id}>
-                    <CarteAction action={a} />
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href={lienCarteOrganisme(action.association)}
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-coeur hover:underline"
-              >
-                Toutes les actions de {action.association} sur la carte
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
+              <p className="text-base leading-[1.6] text-encre-moyenne">{description}</p>
             </section>
           )}
         </div>
 
-        <aside className="flex flex-col gap-6">
-          <section className={`${CARTE} p-6`} aria-labelledby="titre-ou">
-            <h2 id="titre-ou" className="flex items-center gap-2 font-display text-xl font-semibold">
+        <aside className="flex min-w-0 flex-col">
+          <section className="pt-8 lg:pt-4" aria-labelledby="titre-ou">
+            <h2 id="titre-ou" className={`${TITRE_SECTION} mb-3`}>
               <MapPin className="h-5 w-5 text-or-fonce" aria-hidden />
               Où ?
             </h2>
-            <p className="mt-3 font-semibold">{action.adresse}</p>
-            {action.secteur && <p className="mt-1 text-sm text-encre-douce">{action.secteur}</p>}
-            {(action.public || action.acces || action.transports) && (
-              <div className="mt-4">
-                <InfosPratiques action={action} />
+            <div className={`${CADRE} flex flex-col gap-4 p-4`}>
+              <div>
+                <p className="text-[17px] font-bold leading-[1.35] text-encre">
+                  <Adresse adresse={action.adresse} />
+                </p>
+                {action.secteur && <p className="mt-1 text-[14.5px] text-encre-douce">{action.secteur}</p>}
               </div>
-            )}
-            {!variable && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Link href={`/carte?action=${action.id}`} className={`${BOUTON_CONTOUR} px-4 py-2 text-sm`}>
-                  <Map className="h-4 w-4" aria-hidden />
-                  Sur la carte
-                </Link>
-                <a href={lienItineraire(action.lat, action.lng)} target="_blank" rel="noopener noreferrer" className={`${BOUTON_CONTOUR} px-4 py-2 text-sm`}>
-                  <Navigation className="h-4 w-4" aria-hidden />
-                  Itinéraire
-                  <ExternalLink className="h-3 w-3" aria-hidden />
-                </a>
-              </div>
-            )}
+              <InfosPratiques action={action} />
+            </div>
           </section>
 
-          <section className={`${CARTE} p-6`} aria-labelledby="titre-contact">
-            <h2 id="titre-contact" className="flex items-center gap-2 font-display text-xl font-semibold">
+          <section className="pt-8" aria-labelledby="titre-contact">
+            <h2 id="titre-contact" className={`${TITRE_SECTION} mb-3`}>
               <Phone className="h-5 w-5 text-or-fonce" aria-hidden />
               Contact
             </h2>
-            <MoyensContact contact={action.contact} className="mt-3" />
-            {!action.contact && action.source_url && (
-              <p className="mt-3 text-sm text-encre-douce">
-                Téléphone et e-mail : à retrouver sur{" "}
-                <a href={action.source_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-encre underline-offset-2 hover:underline">
-                  {domaine(action.source_url)}
+            <div className={`${CADRE} flex flex-col gap-3 p-4`}>
+              <MoyensContact contact={action.contact} />
+              {!action.contact && action.source_url && (
+                <p className="text-[15px] leading-normal text-encre-moyenne">
+                  Téléphone et e-mail : à retrouver sur{" "}
+                  <a
+                    href={action.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-encre underline underline-offset-2 hover:text-coeur"
+                  >
+                    {domaine(action.source_url)}
+                  </a>
+                  , ou sur place.
+                </p>
+              )}
+              {!action.contact && !action.source_url && <p className="text-[15px] text-encre-douce">Pas de contact renseigné.</p>}
+              {action.site_web && (
+                <a
+                  href={action.site_web}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 self-start text-[15px] font-bold text-encre hover:text-coeur"
+                >
+                  <Globe className="h-[17px] w-[17px] text-encre-douce" aria-hidden />
+                  {domaine(action.site_web)}
                 </a>
-                , ou sur place.
-              </p>
-            )}
-            {!action.contact && !action.source_url && <p className="mt-3 text-sm text-encre-douce">Pas de contact renseigné.</p>}
-            {action.site_web && (
-              <a
-                href={action.site_web}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-encre-douce hover:text-coeur"
-              >
-                <Globe className="h-4 w-4" aria-hidden />
-                {domaine(action.site_web)}
-              </a>
-            )}
-            {action.benevole_url && (
-              <BoutonEngager
-                action={{ id: action.id, nom: action.nom, association: action.association, benevole_url: action.benevole_url }}
-                libelle="Devenir bénévole"
-                className={`${BOUTON_COEUR} mt-5 w-full`}
-              />
-            )}
+              )}
+              {action.benevole_url && (
+                <BoutonEngager
+                  action={{ id: action.id, nom: action.nom, association: action.association, benevole_url: action.benevole_url }}
+                  libelle="Devenir bénévole"
+                  className={`${BOUTON_COEUR} mt-1 w-full`}
+                />
+              )}
+            </div>
           </section>
 
           {paroisse && (
-            <Link href={`/paroisses#${paroisse.id}`} className={`${CARTE} group flex items-center gap-3 p-5 hover:border-or/70`}>
-              <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-[#ECEAF7] text-[#4E4592]">
+            <Link
+              href={`/paroisses#${paroisse.id}`}
+              className={`${CADRE} group mt-4 flex items-center gap-3 p-4 transition-colors hover:border-paroisse/40`}
+            >
+              <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-paroisse-pale text-paroisse">
                 <Church className="h-5 w-5" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-xs font-bold uppercase tracking-[0.12em] text-[#4E4592]">Paroisse</span>
-                <span className="block font-semibold group-hover:text-coeur">{paroisse.nom}</span>
+                <span className="block text-xs font-bold uppercase tracking-[0.12em] text-paroisse">Paroisse</span>
+                <span className="block font-bold text-encre group-hover:text-coeur">{paroisse.nom}</span>
               </span>
               <ArrowRight className="h-4 w-4 text-encre-pale" aria-hidden />
             </Link>
           )}
 
-          <SignalerErreur actionId={action.id} className="self-start" />
+          <div className="flex flex-col gap-3.5 pt-8">
+            <SignalerErreur actionId={action.id} className="self-start" />
+            <SourceFiche action={action} />
+          </div>
         </aside>
       </div>
-
-      <SourceFiche action={action} className="mt-8" />
-    </div>
+    </article>
   );
 }

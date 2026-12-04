@@ -29,8 +29,12 @@ export default function SignalerErreur({ actionId, className = "" }: { actionId:
 
   if (!ouvert) {
     return (
-      <button type="button" onClick={() => setOuvert(true)} className={`${BOUTON_PETIT} ${className}`}>
-        <Flag className="h-3.5 w-3.5" aria-hidden />
+      <button
+        type="button"
+        onClick={() => setOuvert(true)}
+        className={`inline-flex h-11 items-center gap-2 rounded-full border border-sable-fonce bg-papier px-4 text-[15px] font-bold text-encre-douce transition-colors hover:border-or hover:text-encre ${className}`}
+      >
+        <Flag className="h-4 w-4" aria-hidden />
         Signaler une erreur
       </button>
     );

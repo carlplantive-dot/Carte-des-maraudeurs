@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { Plus_Jakarta_Sans, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import Navigation from "@/components/layout/Navigation";
 import PiedDePage from "@/components/layout/PiedDePage";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import InstallPrompt from "@/components/InstallPrompt";
 
-const fraunces = Fraunces({
+// Identité « Veille de nuit » : titres en Plus Jakarta Sans, texte en Source Sans 3.
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-fraunces",
-  style: ["normal", "italic"],
-  axes: ["SOFT", "opsz"],
+  variable: "--font-jakarta",
+  weight: ["700", "800"],
   display: "swap",
 });
 
@@ -24,7 +24,7 @@ const urlDuSite =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 const DESCRIPTION =
-  "Au cœur de Paris, des portes ouvertes, des mains tendues, des cœurs qui veillent. Maraudes, repas, accueils, commerces solidaires, paroisses et voisins du Châtelet et des alentours, réunis en un seul lieu.";
+  "Sous les pierres du vieux Paris bat un cœur fraternel. Ensemble, veillons sur ceux qui vivent dans nos rues : maraudes, repas, accueils, commerces solidaires, paroisses et voisins du Châtelet et des alentours, réunis en un seul lieu.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(urlDuSite),
@@ -36,7 +36,8 @@ export const metadata: Metadata = {
   applicationName: "Cœur de Paris",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    // La barre du haut est bleu nuit : le texte de la barre d'état passe en blanc.
+    statusBarStyle: "black-translucent",
     title: "Cœur de Paris",
   },
   formatDetection: { telephone: false },
@@ -59,7 +60,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFFAF2",
+  themeColor: "#15203B",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -67,7 +68,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${fraunces.variable} ${sourceSans.variable} antialiased`}>
+    <html lang="fr" className={`${jakarta.variable} ${sourceSans.variable} antialiased`}>
       <head>
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="icon" type="image/png" href="/favicon.png" />

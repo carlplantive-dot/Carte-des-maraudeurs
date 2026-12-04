@@ -29,13 +29,13 @@ interface SourceInfoProps {
 export function SourceInfo({ source, url, verifieLe, mise_en_garde, className = "" }: SourceInfoProps) {
   const ancienne = verifieLe ? estAncienne(verifieLe) : false;
   return (
-    <footer className={`flex flex-col gap-1.5 border-t border-sable pt-3 text-xs leading-relaxed text-encre-pale ${className}`}>
+    <footer className={`flex flex-col gap-1.5 border-t border-sable pt-3.5 text-[13px] leading-relaxed text-encre-douce ${className}`}>
       <p>
-        <span className="font-bold uppercase tracking-[0.12em] text-encre-douce">Source</span>
+        <span className="font-bold uppercase tracking-[0.12em]">Source</span>
         {" · "}
         {source ? (
           url ? (
-            <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-encre-douce underline underline-offset-2 hover:text-coeur">
+            <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2 hover:text-coeur">
               {source}
             </a>
           ) : (
@@ -46,9 +46,9 @@ export function SourceInfo({ source, url, verifieLe, mise_en_garde, className = 
         )}
       </p>
       {verifieLe && !ancienne && (
-        <p className="flex items-center gap-1.5">
-          <BadgeCheck className="h-3.5 w-3.5 flex-shrink-0 text-sauge" aria-hidden />
-          <span className="font-semibold text-sauge">Vérifiée le {dateDuJour(verifieLe)}</span>
+        <p className="flex items-center gap-1.5 font-bold text-sauge-fonce">
+          <BadgeCheck className="h-[15px] w-[15px] flex-shrink-0" aria-hidden />
+          Vérifiée le {dateDuJour(verifieLe)}
         </p>
       )}
       {(!verifieLe || ancienne || mise_en_garde) && (

@@ -7,16 +7,17 @@ import Icone from "@/components/Icone";
 import MoyensContact from "@/components/ui/MoyensContact";
 import SourceFiche, { SourceInfo } from "@/components/ui/SourceFiche";
 import SignalerErreur from "@/components/fiches/SignalerErreur";
-import { BadgeBientot, BadgeEnCours, BadgeExemple, BadgeSaison } from "@/components/ui/Badges";
+import { BadgeExemple, BadgeSaison } from "@/components/ui/Badges";
+import ServicesSurPlace from "@/components/fiches/ServicesSurPlace";
 import { estAction, Lieu } from "@/components/carte/lieux";
-import { AlerteLieu, HorairesSemaine, InfosPratiques, PastillesAides, ServicesLieu } from "@/components/ui/DetailsLieu";
+import { AlerteLieu, HorairesSemaine, InfosPratiques, PastilleEtat, PourQui, TuilesAides } from "@/components/ui/DetailsLieu";
 import { STATUTS_BESOIN, TYPES_BESOIN } from "@/data/besoins";
 import { OFFRES_COMMERCE } from "@/data/commerces";
 import { SOURCE_PAROISSES } from "@/data/paroisses";
 import { CATEGORIES } from "@/lib/categories";
 import { descriptionPropre, domaine, formatTelephone, lienItineraire } from "@/lib/contact";
 import { capitale, ilYA } from "@/lib/format";
-import { commenceBientot, instantParis, isEnCours, libellePeriode, plageHoraire, resumeJours } from "@/lib/time";
+import { etatOuverture, instantParis, libellePeriode, plageHoraire, resumeJours } from "@/lib/time";
 import { BOUTON_PETIT } from "@/lib/styles";
 import { Maraude } from "@/types/maraude";
 
@@ -65,7 +66,7 @@ export default function FicheLieu({ lieu, maintenant, distance, onFermer, retour
                   ? "Commerce solidaire"
                   : "Besoin signalé"}
           </p>
-          <h2 className="mt-0.5 font-display text-xl font-semibold leading-tight text-encre">{lieu.titre}</h2>
+          <h2 className="mt-0.5 font-display text-xl font-extrabold leading-tight tracking-[-0.01em] text-encre">{lieu.titre}</h2>
           <p className="mt-0.5 text-sm text-encre-douce">
             {lieu.sousTitre}
             {distance && <span className="text-encre-pale"> · {distance}</span>}
@@ -228,23 +229,23 @@ export default function FicheLieu({ lieu, maintenant, distance, onFermer, retour
 }
 
 function ContenuAction({ action, instantStatut }: { action: Maraude; instantStatut: ReturnType<typeof instantParis> }) {
-  const enCours = isEnCours(action, instantStatut);
-  const bientot = !enCours && commenceBientot(action, instantStatut);
+  const etat = etatOuverture(action, instantStatut);
   const periode = libellePeriode(action);
   const description = descriptionPropre(action.description);
   return (
     <div className="flex flex-col gap-3">
-      {(enCours || bientot || periode) && (
-        <div className="flex flex-wrap gap-2">
-          {enCours && <BadgeEnCours />}
-          {bientot && <BadgeBientot libelle="Commence bientôt" />}
+      {(etat || periode) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {etat && <PastilleEtat etat={etat} className="text-sm" />}
           {periode && <BadgeSaison libelle={capitale(periode)} />}
         </div>
       )}
       <AlerteLieu action={action} />
+      <TuilesAides action={action} />
+      <PourQui action={action} />
       {action.plages ? (
         <div>
-          <p className="mb-1.5 flex items-center gap-2 text-sm font-bold text-encre">
+          <p className="mb-2 flex items-center gap-2 text-sm font-bold text-encre">
             <Clock className="h-4 w-4 text-or-fonce" aria-hidden />
             Horaires d’ouverture
           </p>
@@ -259,13 +260,12 @@ function ContenuAction({ action, instantStatut }: { action: Maraude; instantStat
         </Ligne>
       )}
       <Ligne icone={MapPin}>{action.adresse}</Ligne>
-      <PastillesAides action={action} />
       {description && <p className="text-[15px] leading-relaxed text-encre-douce">{description}</p>}
       <InfosPratiques action={action} />
       {action.services?.length ? (
         <div>
           <p className="mb-2 text-sm font-bold text-encre">Sur place</p>
-          <ServicesLieu action={action} compact />
+          <ServicesSurPlace services={action.services} />
         </div>
       ) : null}
       <MoyensContact contact={action.contact} />

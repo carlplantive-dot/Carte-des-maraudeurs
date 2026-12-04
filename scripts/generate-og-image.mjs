@@ -22,51 +22,50 @@ function trace(nom) {
   return m[1];
 }
 
+// Les toits du quartier (tour Saint-Jacques, Notre-Dame, fenêtres allumées), comme en bas de l'accueil.
+const TOITS = `<g fill="#0B1428"><polygon points="0,70 0,40 8,32 56,32 64,40 64,70"/><rect x="14" y="23" width="6" height="10"/><rect x="44" y="25" width="5" height="8"/><rect x="72" y="12" width="18" height="58"/><rect x="72" y="6" width="3" height="7"/><rect x="87" y="6" width="3" height="7"/><rect x="79.5" y="2" width="3" height="11"/><polygon points="92,70 92,36 100,28 162,28 170,36 170,70"/><rect x="108" y="19" width="6" height="10"/><rect x="140" y="21" width="7" height="8"/><polygon points="170,70 170,46 176,40 208,40 214,46 214,70"/><rect x="190" y="33" width="5" height="8"/><polygon points="214,70 214,34 222,26 272,26 280,34 280,70"/><rect x="228" y="17" width="6" height="10"/><rect x="258" y="19" width="6" height="8"/><rect x="287" y="14" width="19" height="56"/><rect x="318" y="14" width="19" height="56"/><rect x="306" y="30" width="12" height="40"/><polygon points="309.5,30 312,8 314.5,30"/><polygon points="337,70 337,38 345,30 390,30 390,70"/><rect x="356" y="21" width="6" height="10"/></g><g fill="#F3C862"><rect x="16" y="46" width="5" height="7" opacity="0.9"/><rect x="40" y="56" width="5" height="7" opacity="0.7"/><rect x="104" y="42" width="5" height="7" opacity="0.85"/><rect x="146" y="54" width="5" height="7" opacity="0.9"/><rect x="190" y="52" width="5" height="7" opacity="0.6"/><rect x="228" y="40" width="5" height="7" opacity="0.9"/><rect x="262" y="54" width="5" height="7" opacity="0.75"/><rect x="294" y="30" width="5" height="9" rx="2.5" opacity="0.55"/><rect x="325" y="30" width="5" height="9" rx="2.5" opacity="0.55"/><rect x="350" y="44" width="5" height="7" opacity="0.85"/><rect x="372" y="56" width="5" height="7" opacity="0.7"/></g>`;
+
 const html = `<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Source+Sans+3:wght@600;700&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&family=Source+Sans+3:wght@600;700&display=block" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; }
   body {
     width: 1200px; height: 630px; overflow: hidden; position: relative;
-    background: #fffaf2; color: #39302e; font-family: "Source Sans 3", sans-serif;
+    background: #15203b; color: #ffffff; font-family: "Source Sans 3", sans-serif;
   }
-  .halo {
-    position: absolute; inset: 0;
-    background:
-      radial-gradient(42% 60% at 24% 46%, #fbe9c2, transparent 72%),
-      radial-gradient(38% 50% at 92% 100%, #fcebea, transparent 70%);
-  }
-  .contenu { position: relative; display: flex; align-items: center; gap: 64px; height: 100%; padding: 0 84px 0 76px; }
-  svg { flex-shrink: 0; }
-  .surtitre { font-weight: 700; font-size: 21px; letter-spacing: 0.2em; text-transform: uppercase; color: #94650c; }
-  h1 { margin-top: 14px; font-family: "Fraunces", serif; font-weight: 600; font-size: 92px; line-height: 1; letter-spacing: -0.02em; }
-  .formule { margin-top: 26px; font-family: "Fraunces", serif; font-weight: 600; font-size: 40px; line-height: 1.18; letter-spacing: -0.01em; }
-  .formule em { font-style: italic; font-weight: 500; color: #c9242c; white-space: nowrap; }
-  .liste { margin-top: 30px; font-weight: 600; font-size: 22px; color: #6d5f58; }
-  .bande { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: linear-gradient(90deg, #eeba4a, #c9242c); }
+  .contenu { position: relative; display: flex; align-items: center; gap: 60px; height: 500px; padding: 0 80px 0 84px; }
+  .marque { flex-shrink: 0; }
+  .surtitre { font-weight: 700; font-size: 21px; letter-spacing: 0.18em; text-transform: uppercase; color: #f3c862; }
+  h1 { margin-top: 14px; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 84px; line-height: 1; letter-spacing: -0.025em; }
+  .formule { margin-top: 24px; font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 38px; line-height: 1.15; letter-spacing: -0.02em; }
+  .formule span { color: #f3c862; }
+  .envoi { margin-top: 18px; font-weight: 600; font-size: 25px; color: #c9cfdd; }
+  .toits { position: absolute; left: 0; right: 0; bottom: 0; display: flex; }
+  .toits svg { display: block; width: 600px; height: 108px; }
 </style>
 </head>
 <body>
-  <div class="halo"></div>
   <div class="contenu">
-    <svg viewBox="396 592 1218 1160" width="372" height="354" aria-hidden="true">
-      <path d="${trace("TOIT_ET_MAINS")}" fill="#EEBA4A"/>
-      <path d="${trace("REFLETS")}" fill="#FEE74B"/>
-      <path d="${trace("COEUR")}" fill="#C9242C"/>
+    <svg class="marque" viewBox="7.5 7.5 49 49" width="300" height="300" aria-hidden="true">
+      <path d="${trace("TRACE_C")}" fill="none" stroke="#EEBA4A" stroke-width="8.6" stroke-linecap="round"/>
+      <path d="${trace("TRACE_COEUR")}" fill="#C9242C"/>
     </svg>
     <div>
-      <p class="surtitre">Solidarité · Châtelet &amp; alentours</p>
+      <p class="surtitre">Châtelet · Les Halles · Le Marais · Les îles</p>
       <h1>Cœur de Paris</h1>
-      <p class="formule">Des portes ouvertes,<br>des mains tendues,<br><em>des cœurs qui veillent.</em></p>
-      <p class="liste">Maraudes · repas · commerces · paroisses · prières</p>
+      <p class="formule">Sous les pierres du vieux Paris<br><span>bat un cœur fraternel.</span></p>
+      <p class="envoi">Ensemble, veillons sur ceux qui vivent dans nos rues.</p>
     </div>
   </div>
-  <div class="bande"></div>
+  <div class="toits">
+    <svg viewBox="0 0 390 70" preserveAspectRatio="none" aria-hidden="true">${TOITS}</svg>
+    <svg viewBox="0 0 390 70" preserveAspectRatio="none" aria-hidden="true">${TOITS}</svg>
+  </div>
 </body>
 </html>`;
 
@@ -75,9 +74,9 @@ const page = await navigateur.newPage({ viewport: { width: 1200, height: 630 }, 
 await page.setContent(html, { waitUntil: "networkidle" });
 await page.evaluate(async () => {
   await Promise.all([
-    document.fonts.load('600 92px "Fraunces"'),
-    document.fonts.load('italic 500 40px "Fraunces"'),
+    document.fonts.load('800 84px "Plus Jakarta Sans"'),
     document.fonts.load('700 21px "Source Sans 3"'),
+    document.fonts.load('600 25px "Source Sans 3"'),
   ]);
   await document.fonts.ready;
 });

@@ -7,7 +7,7 @@
  *                                    sauf la liste des actions (Network First)
  */
 
-const CACHE_NAME = "cdp-v1";
+const CACHE_NAME = "cdp-v2"; // v2 : identité « Veille de nuit », nouvelles icônes
 const OFFLINE_URL = "/offline";
 
 const PRECACHE_URLS = [

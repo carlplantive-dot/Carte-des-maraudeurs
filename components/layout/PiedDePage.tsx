@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Phone } from "lucide-react";
 import { LogoMarque } from "@/components/brand/Logo";
+import Toits from "@/components/brand/Toits";
 
 const COLONNES = [
   {
@@ -37,67 +37,63 @@ const COLONNES = [
 
 export default function PiedDePage() {
   const chemin = usePathname() ?? "/";
-  if (chemin.startsWith("/carte") || chemin.startsWith("/admin")) return null;
+  // La carte et la messagerie occupent tout l'écran ; la modération a sa propre mise en page.
+  if (chemin.startsWith("/carte") || chemin.startsWith("/admin") || chemin.startsWith("/echanges")) return null;
 
   return (
-    <footer className="border-t border-sable bg-creme-fonce">
-      <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.3fr_2fr]">
-        <div>
-          <Link href="/" className="inline-flex items-center gap-3">
-            <LogoMarque className="h-12 w-auto" />
-            <span className="font-display text-2xl font-semibold">Cœur de Paris</span>
-          </Link>
-          <p className="mt-4 max-w-sm font-display text-lg italic leading-snug text-encre">
-            « Des portes ouvertes, des mains tendues, des cœurs qui veillent. »
-          </p>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-encre-douce">
-            Associations, maraudeurs, commerçants, paroisses et voisins du Châtelet, des Halles, du Marais et des îles,
-            réunis pour que personne ne reste seul dans la rue.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            {["115", "15", "112"].map((n) => (
-              <a
-                key={n}
-                href={`tel:${n}`}
-                className="inline-flex items-center gap-1.5 rounded-full bg-coeur px-3 py-1.5 text-sm font-bold text-white hover:bg-coeur-fonce"
-              >
-                <Phone className="h-3.5 w-3.5" aria-hidden />
-                {n}
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <nav className="grid grid-cols-2 gap-8 sm:grid-cols-3" aria-label="Plan du site">
-          {COLONNES.map((c) => (
-            <div key={c.titre}>
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-or-fonce">{c.titre}</p>
-              <ul className="mt-3 space-y-2">
-                {c.liens.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href} className="text-[15px] text-encre-douce hover:text-coeur">
-                      {l.libelle}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+    <div className="mt-2">
+      <Toits couleur="#15203B" />
+      <footer className="bg-nuit text-white">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 pb-8 pt-2.5 sm:px-6 lg:grid-cols-[1.1fr_2fr] lg:gap-10 lg:pb-12">
+          <div>
+            <Link href="/" aria-label="Cœur de Paris, accueil" className="inline-flex items-center gap-2.5">
+              <LogoMarque className="h-[34px] w-[34px]" fond="nuit" />
+              <span className="font-display text-xl font-bold tracking-[-0.01em]">Cœur de Paris</span>
+            </Link>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {["115", "15", "112"].map((n) => (
+                <a
+                  key={n}
+                  href={`tel:${n}`}
+                  className="inline-flex h-[34px] items-center rounded-full bg-coeur px-3.5 text-sm font-bold text-white hover:bg-coeur-fonce"
+                  aria-label={`Appeler le ${n}`}
+                >
+                  {n}
+                </a>
+              ))}
             </div>
-          ))}
-        </nav>
-      </div>
-      <div className="border-t border-sable">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs leading-relaxed text-encre-pale sm:flex-row sm:justify-between sm:px-6">
-          <p>
-            Chaque hiver, Cœur de Paris organise le <Link href="/noel" className="font-semibold text-or-fonce hover:underline">Noël des sans-abris</Link>.
-          </p>
-          <p>
-            Données : diocèse de Paris et associations · Fond de carte © contributeurs OpenStreetMap ·{" "}
-            <Link href="/admin" className="hover:text-encre">
+          </div>
+
+          <nav className="grid grid-cols-2 gap-x-4 gap-y-[22px] sm:grid-cols-3" aria-label="Plan du site">
+            {COLONNES.map((c) => (
+              <div key={c.titre} className="flex flex-col gap-2.5">
+                <p className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-or-vif">{c.titre}</p>
+                <ul className="flex flex-col gap-2.5">
+                  {c.liens.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="text-[15px] text-nuit-lien hover:text-white hover:underline">
+                        {l.libelle}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+
+          <p className="border-t border-white/15 pt-4 text-[13px] leading-relaxed text-nuit-doux lg:col-span-2">
+            Chaque hiver, Cœur de Paris organise le{" "}
+            <Link href="/noel" className="font-bold text-or-vif hover:underline">
+              Noël des sans-abris
+            </Link>
+            .<br />
+            Données : diocèse de Paris, Soliguide et associations · Fond de carte © contributeurs OpenStreetMap ·{" "}
+            <Link href="/admin" className="hover:text-white hover:underline">
               Modération
             </Link>
           </p>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </div>
   );
 }

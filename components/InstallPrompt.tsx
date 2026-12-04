@@ -69,7 +69,9 @@ export default function InstallPrompt() {
   return (
     <div className="animate-apparition fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[1150] mx-auto max-w-md lg:bottom-6">
       <div className="flex items-start gap-3 rounded-3xl border border-sable bg-papier p-4 shadow-2xl">
-        <LogoMarque className="h-10 w-auto flex-shrink-0" />
+        <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-nuit">
+          <LogoMarque className="h-7 w-7" fond="nuit" />
+        </span>
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-encre">Cœur de Paris sur votre téléphone</p>
           {invite ? (
