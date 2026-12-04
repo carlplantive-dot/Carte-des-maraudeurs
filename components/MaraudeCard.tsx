@@ -61,7 +61,7 @@ export default function MaraudeCard({ maraude, onClose }: MaraudeCardProps) {
         <div className="px-5 py-4 space-y-3.5 overflow-y-auto max-h-[55vh] sm:max-h-[60vh]">
 
           {maraude.description && (
-            <p className="text-xs text-warm-mid italic leading-relaxed border-l-2 pl-3" style={{ borderColor: color }}>
+            <p className="text-xs text-warm-mid italic leading-relaxed border-l-2 pl-3 whitespace-pre-line" style={{ borderColor: color }}>
               {maraude.description}
             </p>
           )}

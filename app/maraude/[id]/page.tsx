@@ -96,7 +96,7 @@ export default async function Page({
         {maraude.description && (
           <div className="bg-white rounded-2xl p-4 border border-warm-border">
             <p
-              className="text-sm text-warm-mid leading-relaxed italic border-l-2 pl-3"
+              className="text-sm text-warm-mid leading-relaxed italic border-l-2 pl-3 whitespace-pre-line"
               style={{ borderColor: color }}
             >
               {maraude.description}
