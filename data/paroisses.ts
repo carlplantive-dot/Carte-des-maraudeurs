@@ -24,6 +24,13 @@ export interface Paroisse {
   site_web?: string;
 }
 
+/** D'où viennent les fiches des paroisses (affiché au pied de chacune). */
+export const SOURCE_PAROISSES = {
+  source: "Diocèse de Paris, fiches des paroisses",
+  url: "https://dioceseparis.fr",
+  verifieLe: "2026-12-04",
+};
+
 export const paroisses: Paroisse[] = [
   {
     id: "saint-germain-l-auxerrois",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Clock, MapPin, Store } from "lucide-react";
 import MoyensContact from "@/components/ui/MoyensContact";
 import { BadgeExemple } from "@/components/ui/Badges";
+import { SourceInfo } from "@/components/ui/SourceFiche";
 import { OFFRES_COMMERCE, TYPES_COMMERCE } from "@/data/commerces";
 import { puce } from "@/lib/styles";
 import { Commerce, OffreCommerce } from "@/types/communaute";
@@ -78,6 +79,11 @@ export default function CarnetCommerces({ commerces }: { commerces: Commerce[] }
                 Voir sur la carte
               </Link>
             )}
+            <SourceInfo
+              className="mt-4"
+              source={c.exemple ? "Fiche d’illustration, écrite par l’équipe" : "Inscription du commerçant, relue par l’équipe"}
+              mise_en_garde={c.exemple ? "Ce commerce est un exemple : il n’existe pas." : "Les offres sont déclarées par le commerçant : demandez sur place."}
+            />
           </li>
         ))}
       </ul>

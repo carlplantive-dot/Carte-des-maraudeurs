@@ -5,6 +5,8 @@ import { Bougie } from "@/components/Icone";
 import Canal from "@/components/communaute/Canal";
 import AvisDemo from "@/components/ui/AvisDemo";
 import EnTete from "@/components/ui/EnTete";
+import { SourceInfo } from "@/components/ui/SourceFiche";
+import { SOURCE_PAROISSES } from "@/data/paroisses";
 import { CANAUX } from "@/data/canaux";
 import { listerMessages } from "@/lib/communaute";
 import { domaine, formatTelephone } from "@/lib/contact";
@@ -121,6 +123,7 @@ export default async function PageParoisses() {
                     </p>
                   )}
                 </div>
+                <SourceInfo {...SOURCE_PAROISSES} className="mt-4" />
               </li>
             ))}
           </ul>

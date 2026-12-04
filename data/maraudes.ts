@@ -19,6 +19,8 @@ export const maraudes: Maraude[] = [
     benevole_url: "https://www.emmaus-solidarite.org/benevoles",
     types_aide: ["Repas", "Vêtements", "Écoute"],
     langues: ["Français", "Anglais", "Arabe"],
+    source: "Saisie initiale de l’équipe (avril 2026) ; la page « Les maraudes » d’Emmaüs Solidarité ne donne pas les horaires",
+    source_url: "https://www.emmaus-solidarite.org/sur-le-terrain/les-maraudes",
   },
   {
     id: 2,
@@ -37,6 +39,8 @@ export const maraudes: Maraude[] = [
     benevole_url: "https://www.emmaus-solidarite.org/benevoles",
     types_aide: ["Repas", "Accompagnement"],
     langues: ["Français", "Anglais"],
+    source: "Saisie initiale de l’équipe (avril 2026) ; la page « Les maraudes » d’Emmaüs Solidarité ne donne pas les horaires",
+    source_url: "https://www.emmaus-solidarite.org/sur-le-terrain/les-maraudes",
   },
   {
     id: 3,
@@ -55,6 +59,8 @@ export const maraudes: Maraude[] = [
     benevole_url: "https://www.emmaus-solidarite.org/benevoles",
     types_aide: ["Repas", "Vêtements"],
     langues: ["Français"],
+    source: "Saisie initiale de l’équipe (avril 2026) ; la page « Les maraudes » d’Emmaüs Solidarité ne donne pas les horaires",
+    source_url: "https://www.emmaus-solidarite.org/sur-le-terrain/les-maraudes",
   },
 
   // ─── La Chorba ───────────────────────────────────────────────────────────
@@ -153,6 +159,8 @@ export const maraudes: Maraude[] = [
     pmr: true,
     langues: ["Français", "Anglais", "Arabe", "Espagnol"],
     description: "Appel d'urgence sociale 24h/24 : 115.",
+    source: "Saisie initiale de l’équipe (avril 2026) ; le Samu Social confirme ses équipes de nuit, pas les horaires de ce secteur",
+    source_url: "https://www.samusocial.paris/nos-missions/aller-vers/equipes-mobiles-ema-emeos/",
   },
   {
     id: 9,
@@ -249,6 +257,7 @@ export const maraudes: Maraude[] = [
     benevole_url: "https://www.caritasparis.fr/benevoles",
     types_aide: ["Repas", "Vêtements"],
     langues: ["Français"],
+    source: "Recherche sur les maraudes du diocèse de Paris (avril 2026), non revérifiée",
   },
   {
     id: 14,
@@ -461,6 +470,8 @@ export const maraudes: Maraude[] = [
     types_aide: ["Repas", "Vêtements", "Écoute"],
     langues: ["Français"],
     description: "Maraude conviviale 2 fois par mois dans plusieurs quartiers de Paris. Fondée en 2015, l'association déconstruit les stéréotypes sur la précarité et crée des liens entre sans-abri et bénévoles.",
+    source: "Site de La Rue Tourne : fréquence confirmée le 4 décembre 2026, jour et point de départ à confirmer",
+    source_url: "https://www.laruetourne.org/",
   },
 
   // ─── Li'llah ──────────────────────────────────────────────────────────────
@@ -480,6 +491,8 @@ export const maraudes: Maraude[] = [
     types_aide: ["Repas", "Vêtements", "Écoute"],
     langues: ["Français", "Arabe"],
     description: "Association fondée en 2020 : solidarité et inclusion sociale auprès des personnes sans-abri. Maraudes plusieurs fois par semaine à Paris. Programme publié sur les réseaux sociaux.",
+    source: "Page HelloAsso de Li’llah : fréquence confirmée le 4 décembre 2026, lieux annoncés sur Instagram",
+    source_url: "https://www.helloasso.com/associations/li-llah",
   },
 
   // ─── Communauté Sant'Egidio ───────────────────────────────────────────────
@@ -716,6 +729,8 @@ export const maraudes: Maraude[] = [
     types_aide: ["Écoute", "Accompagnement"],
     langues: ["Français"],
     description: "Maraude référencée par le Diocèse de Paris. Contacter le Pôle Solidarité (polesolidarite@diocese-paris.net) pour les horaires et le lieu de rendez-vous précis.",
+    source: "Diocèse de Paris, Pôle solidarité : seul le contact est confirmé (4 décembre 2026), la maraude reste à confirmer",
+    source_url: "https://dioceseparis.fr/paroisses-en-maraude.html",
   },
   {
     id: 38,
@@ -826,6 +841,8 @@ export const maraudes: Maraude[] = [
     types_aide: ["Repas", "Vêtements", "Écoute"],
     langues: ["Français"],
     description: "Maraudes trois soirs par semaine dans le 5e arrondissement. Contacter l'unité locale pour le point de rendez-vous.",
+    source: "Recherche web (avril 2026) sur la page de l’unité locale, non revérifiée",
+    source_url: "https://paris.croix-rouge.fr/paris-5e/",
   },
   {
     id: 44,
@@ -843,6 +860,8 @@ export const maraudes: Maraude[] = [
     types_aide: ["Repas", "Vêtements", "Écoute"],
     langues: ["Français"],
     description: "Maraude pédestre ou véhiculée le mardi soir et un dimanche sur deux dans le 6e arrondissement.",
+    source: "Recherche web (avril 2026) sur la page de l’unité locale, non revérifiée",
+    source_url: "https://paris.croix-rouge.fr/paris-6e/",
   },
   {
     id: 45,
@@ -1022,6 +1041,8 @@ export const maraudes: Maraude[] = [
     types_aide: ["Repas", "Écoute"],
     langues: ["Français"],
     description: "Maraudes sociales dans les 10e et 13e arrondissements : un café, une soupe \" zéro gaspi \" et surtout une conversation. Lien humain et lutte contre l'isolement.",
+    source: "Dans Ma Rue, antenne Maraude Paris 10e : jour et adresse confirmés le 4 décembre 2026",
+    source_url: "https://www.dansmarue.net/antenne/maraude-paris-10e",
   },
 
   // ─── Robins des Rues ──────────────────────────────────────────────────────
@@ -1327,6 +1348,7 @@ export const maraudes: Maraude[] = [
     types_aide: ["Repas", "Écoute"],
     langues: ["Français"],
     description: "Maraude solidaire organisée par l'UCPH, trois soirs par semaine.",
+    source: "Recherche web (avril 2026), non revérifiée",
   },
 
   // ─── Paris Solidaires ─────────────────────────────────────────────────────
@@ -1347,6 +1369,8 @@ export const maraudes: Maraude[] = [
     types_aide: ["Repas", "Écoute"],
     langues: ["Français", "Anglais"],
     description: "Association étudiante de Sciences Po Paris organisant des maraudes solidaires plusieurs soirs par semaine.",
+    source: "Recherche web (avril 2026) ; site de l’association inaccessible le 4 décembre 2026",
+    source_url: "https://www.parissolidaires.fr",
   },
 
   // ─── Une Chorba Pour Tous ─────────────────────────────────────────────────
@@ -1405,6 +1429,8 @@ export const maraudes: Maraude[] = [
     types_aide: ["Repas"],
     langues: ["Français"],
     description: "Soupe de nuit 7j/7 dans le 10e arrondissement.",
+    source: "Armée du Salut, page « Soupes de nuit » : horaires 7j/7 confirmés le 4 décembre 2026, adresse à confirmer",
+    source_url: "https://www.armeedusalut.fr/champs-action/actions-rue-premier-accueil/soupes-nuit/",
   },
 
   // ─── Macadam Café – Saint-Nicolas des Champs ──────────────────────────────
@@ -1566,6 +1592,7 @@ export const maraudes: Maraude[] = [
     types_aide: ["Repas", "Vêtements", "Écoute"],
     langues: ["Français"],
     description: "Distribution de repas et de vêtements à Paris plusieurs soirs par semaine.",
+    source: "Recherche web (avril 2026), non revérifiée",
   },
 
   // ─── Association Miséricorde ──────────────────────────────────────────────

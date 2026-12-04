@@ -5,13 +5,14 @@ import BoutonEngager from "@/components/engagement/BoutonEngager";
 import { ArrowLeft, ArrowRight, Clock, ExternalLink, Globe, HandHeart, Mail, MapPin, Navigation, Phone, Users, X } from "lucide-react";
 import Icone from "@/components/Icone";
 import MoyensContact from "@/components/ui/MoyensContact";
-import SourceFiche from "@/components/ui/SourceFiche";
+import SourceFiche, { SourceInfo } from "@/components/ui/SourceFiche";
 import SignalerErreur from "@/components/fiches/SignalerErreur";
 import { BadgeBientot, BadgeEnCours, BadgeExemple, BadgeSaison } from "@/components/ui/Badges";
 import { estAction, Lieu } from "@/components/carte/lieux";
 import { AlerteLieu, HorairesSemaine, InfosPratiques, PastillesAides, ServicesLieu } from "@/components/ui/DetailsLieu";
 import { STATUTS_BESOIN, TYPES_BESOIN } from "@/data/besoins";
 import { OFFRES_COMMERCE } from "@/data/commerces";
+import { SOURCE_PAROISSES } from "@/data/paroisses";
 import { CATEGORIES } from "@/lib/categories";
 import { descriptionPropre, domaine, formatTelephone, lienItineraire } from "@/lib/contact";
 import { capitale, ilYA } from "@/lib/format";
@@ -212,6 +213,16 @@ export default function FicheLieu({ lieu, maintenant, distance, onFermer, retour
           <ExternalLink className="h-3 w-3" aria-hidden />
         </a>
       )}
+
+      {estAction(lieu) && <SourceFiche action={lieu.action} />}
+      {lieu.type === "paroisse" && <SourceInfo {...SOURCE_PAROISSES} />}
+      {lieu.type === "commerce" &&
+        (lieu.commerce.exemple ? (
+          <SourceInfo source="Fiche d’illustration, écrite par l’équipe" mise_en_garde="Ce commerce est un exemple : il n’existe pas." />
+        ) : (
+          <SourceInfo source="Inscription du commerçant, relue par l’équipe" mise_en_garde="Les offres sont déclarées par le commerçant : demandez sur place." />
+        ))}
+      {lieu.type === "besoin" && <SourceInfo source="Signalement d’un habitant ou d’une structure du quartier" mise_en_garde="Information donnée par un tiers, non vérifiée sur place." />}
     </article>
   );
 }
@@ -262,12 +273,11 @@ function ContenuAction({ action, instantStatut }: { action: Maraude; instantStat
         <p className="text-sm text-encre-douce">
           Téléphone et e-mail : à retrouver sur{" "}
           <a href={action.source_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-encre underline-offset-2 hover:underline">
-            {action.source ?? "source"}
+            {domaine(action.source_url)}
           </a>
           , ou sur place.
         </p>
       )}
-      <SourceFiche action={action} />
       <div className="flex flex-wrap gap-2">
         <Link href={`/action/${action.id}`} className={BOUTON_PETIT}>
           Fiche complète

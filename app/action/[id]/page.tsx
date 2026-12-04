@@ -233,7 +233,7 @@ export default async function PageAction({ params }: Params) {
               <p className="mt-3 text-sm text-encre-douce">
                 Téléphone et e-mail : à retrouver sur{" "}
                 <a href={action.source_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-encre underline-offset-2 hover:underline">
-                  {action.source ?? "source"}
+                  {domaine(action.source_url)}
                 </a>
                 , ou sur place.
               </p>
@@ -272,12 +272,11 @@ export default async function PageAction({ params }: Params) {
             </Link>
           )}
 
-          <div className="flex flex-col gap-3 px-1">
-            <SourceFiche action={action} />
-            <SignalerErreur actionId={action.id} className="self-start" />
-          </div>
+          <SignalerErreur actionId={action.id} className="self-start" />
         </aside>
       </div>
+
+      <SourceFiche action={action} className="mt-8" />
     </div>
   );
 }
