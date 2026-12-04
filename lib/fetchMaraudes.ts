@@ -41,6 +41,9 @@
  *   description    Description longue (peut contenir des virgules si le champ est entre guillemets)
  *   site_web       URL complète
  *   benevole_url   URL page bénévolat
+ *   source         Origine de l'information (ex. Diocèse de Paris, Soliguide)
+ *   source_url     Page de la source
+ *   verifie_le     Date de dernière vérification (AAAA-MM-JJ)
  *
  * ── Partage du sheet ─────────────────────────────────────────────────────────
  * Fichier > Partager > Accès général > "Tout le monde avec le lien" > Lecteur
@@ -153,6 +156,9 @@ function sheetToMaraudes(csv: string): Maraude[] {
       description: opt("description"),
       site_web: opt("site_web"),
       benevole_url: opt("benevole_url"),
+      source: opt("source"),
+      source_url: opt("source_url"),
+      verifie_le: opt("verifie_le"),
     };
     return [m];
   });

@@ -151,7 +151,10 @@ export const NOMS_MOIS = [
 /** « de novembre à mars » */
 export function libellePeriode(maraude: Maraude): string | null {
   if (!maraude.periode) return null;
-  return `de ${NOMS_MOIS[maraude.periode.mois_debut]} à ${NOMS_MOIS[maraude.periode.mois_fin]}`;
+  const debut = NOMS_MOIS[maraude.periode.mois_debut];
+  // Élision devant une voyelle : « d’avril », « d’août », « d’octobre ».
+  const de = /^[aeiouâéèêîôûy]/i.test(debut) ? "d’" : "de ";
+  return `${de}${debut} à ${NOMS_MOIS[maraude.periode.mois_fin]}`;
 }
 
 /** Hiver solidaire : de novembre à février. */

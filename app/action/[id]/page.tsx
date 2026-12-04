@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BoutonEngager from "@/components/engagement/BoutonEngager";
+import SourceFiche from "@/components/ui/SourceFiche";
 import { notFound } from "next/navigation";
 import {
   Accessibility,
@@ -221,6 +222,8 @@ export default async function PageAction({ params }: Params) {
               <ArrowRight className="h-4 w-4 text-encre-pale" aria-hidden />
             </Link>
           )}
+
+          <SourceFiche action={action} className="px-1" />
 
           <Link
             href="/echanges"

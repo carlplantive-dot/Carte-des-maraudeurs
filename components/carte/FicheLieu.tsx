@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import BoutonEngager from "@/components/engagement/BoutonEngager";
-import { ArrowLeft, ArrowRight, Clock, ExternalLink, Globe, HandHeart, MapPin, Navigation, Phone, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, ExternalLink, Globe, HandHeart, Mail, MapPin, Navigation, Phone, Users, X } from "lucide-react";
 import Icone from "@/components/Icone";
 import MoyensContact from "@/components/ui/MoyensContact";
+import SourceFiche from "@/components/ui/SourceFiche";
 import { BadgeBientot, BadgeEnCours, BadgeExemple, BadgeSaison } from "@/components/ui/Badges";
 import { Lieu } from "@/components/carte/lieux";
 import { STATUTS_BESOIN, TYPES_BESOIN } from "@/data/besoins";
@@ -85,6 +86,13 @@ export default function FicheLieu({ lieu, maintenant, distance, onFermer, retour
             <Ligne icone={Phone}>
               <a href={`tel:${lieu.paroisse.telephone.replace(/\s/g, "")}`} className="font-semibold hover:text-coeur">
                 {formatTelephone(lieu.paroisse.telephone)}
+              </a>
+            </Ligne>
+          )}
+          {lieu.paroisse.email && (
+            <Ligne icone={Mail}>
+              <a href={`mailto:${lieu.paroisse.email}`} className="break-all font-semibold hover:text-coeur">
+                {lieu.paroisse.email}
               </a>
             </Ligne>
           )}
@@ -227,6 +235,7 @@ function ContenuAction({ action, instantStatut }: { action: Maraude; instantStat
       <Ligne icone={MapPin}>{action.adresse}</Ligne>
       {description && <p className="text-[15px] leading-relaxed text-encre-douce">{description}</p>}
       <MoyensContact contact={action.contact} />
+      <SourceFiche action={action} />
       <div className="flex flex-wrap gap-2">
         <Link href={`/action/${action.id}`} className={BOUTON_PETIT}>
           Fiche complète

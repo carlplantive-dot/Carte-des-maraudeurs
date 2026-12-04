@@ -1,8 +1,8 @@
 /**
  * Les paroisses du cœur de Paris.
  *
- * Coordonnées et contacts repris des fiches « solidarité » du diocèse de Paris
- * déjà présentes dans data/maraudes.ts. Les actions de chaque paroisse sont
+ * Coordonnées et contacts : fiches paroisses du site du diocèse de Paris
+ * (dioceseparis.fr), vérifiées le 4 décembre 2026. Les actions de chaque paroisse sont
  * rattachées automatiquement (par nom d'association ou par identifiant).
  */
 
@@ -20,6 +20,7 @@ export interface Paroisse {
   /** Actions rattachées explicitement (portées par une autre structure dans les murs de la paroisse). */
   actions?: number[];
   telephone?: string;
+  email?: string;
   site_web?: string;
 }
 
@@ -31,8 +32,9 @@ export const paroisses: Paroisse[] = [
     quartier: "Louvre",
     lat: 48.8594,
     lng: 2.3411,
-    presentation: "Face à la colonnade du Louvre, l’ancienne paroisse des rois de France, à quelques pas du Châtelet.",
+    presentation: "Face à la colonnade du Louvre, l’ancienne paroisse des rois de France, confiée au Séminaire de Paris depuis décembre 2025.",
     associations: [],
+    site_web: "https://www.saintgermainlauxerrois.fr",
   },
   {
     id: "saint-eustache",
@@ -44,6 +46,9 @@ export const paroisses: Paroisse[] = [
     presentation: "La grande église des Halles. Chaque hiver, la Soupe Saint-Eustache sert des repas chauds sur son parvis.",
     associations: ["Paroisse Saint-Eustache"],
     actions: [89],
+    telephone: "01 42 36 31 05",
+    email: "accueil@saint-eustache.org",
+    site_web: "https://www.saint-eustache.org",
   },
   {
     id: "saint-leu-saint-gilles",
@@ -54,7 +59,8 @@ export const paroisses: Paroisse[] = [
     lng: 2.3496,
     presentation: "Rue Saint-Denis, à deux pas du Châtelet : petits-déjeuners pour les personnes de la rue de la Toussaint au 1er mai.",
     associations: ["Paroisse Saint-Leu - Saint-Gilles"],
-    telephone: "0142335022",
+    telephone: "01 42 33 50 22",
+    email: "saintleu.eglise@gmail.com",
     site_web: "https://saintleusaintgilles.fr",
   },
   {
@@ -66,7 +72,8 @@ export const paroisses: Paroisse[] = [
     lng: 2.3328,
     presentation: "Rue Saint-Honoré : visites aux personnes isolées, repas mensuel pour les personnes de la rue, colis et réveillon de Noël.",
     associations: ["Paroisse Saint-Roch"],
-    telephone: "0142441320",
+    telephone: "01 42 44 13 20",
+    email: "secretariat@paroissesaintroch.fr",
     site_web: "https://www.paroissesaintroch.fr",
   },
   {
@@ -78,28 +85,35 @@ export const paroisses: Paroisse[] = [
     lng: 2.341,
     presentation: "Basilique du quartier de la Bourse, lieu de prière et de pèlerinage ouvert à tous.",
     associations: [],
+    telephone: "01 42 60 90 47",
+    email: "basilique@notredamedesvictoires.com",
+    site_web: "http://www.notredamedesvictoires.com",
   },
   {
     id: "notre-dame-de-bonne-nouvelle",
     nom: "Notre-Dame-de-Bonne-Nouvelle",
-    adresse: "25 bis rue de la Lune, 75002 Paris",
+    adresse: "25 rue de la Lune, 75002 Paris",
     quartier: "Bonne-Nouvelle",
     lat: 48.8704,
     lng: 2.3492,
     presentation: "L’église du quartier Bonne-Nouvelle, au nord du Sentier.",
     associations: [],
+    telephone: "01 42 33 65 74",
+    email: "accueil@ndbn.fr",
+    site_web: "https://www.ndbn.fr",
   },
   {
     id: "saint-nicolas-des-champs",
     nom: "Saint-Nicolas-des-Champs",
     adresse: "254 rue Saint-Martin, 75003 Paris",
     quartier: "Arts-et-Métiers",
-    lat: 48.8665,
-    lng: 2.3547,
+    lat: 48.86581,
+    lng: 2.35382,
     presentation: "Rue Saint-Martin : le Café Ozanam sert des petits-déjeuners trois fois par semaine, et Macadam Café accueille le vendredi soir.",
     associations: ["Paroisse Saint-Nicolas des Champs"],
     actions: [73],
-    telephone: "0142729254",
+    telephone: "01 42 72 92 54",
+    email: "secretariat@asaintnicolas.com",
     site_web: "https://www.asaintnicolas.com",
   },
   {
@@ -111,30 +125,35 @@ export const paroisses: Paroisse[] = [
     lng: 2.3609,
     presentation: "Rue du Temple : petits-déjeuners du samedi matin avec les jeunes de l’Ordre de Malte, d’octobre à mai.",
     associations: ["Paroisse Sainte-Élisabeth de Hongrie"],
+    telephone: "01 49 96 49 10",
+    email: "secretariat@sainteelisabethdehongrie.fr",
+    site_web: "http://www.sainteelisabethdehongrie.com",
   },
   {
     id: "saint-denys-du-saint-sacrement",
     nom: "Saint-Denys-du-Saint-Sacrement",
-    adresse: "68 bis rue de Turenne, 75003 Paris",
+    adresse: "68 ter rue de Turenne, 75003 Paris",
     quartier: "Haut Marais",
     lat: 48.8601,
     lng: 2.3651,
     presentation: "Dans le haut Marais, le Club Saint-Denys accueille les personnes seules ou âgées du quartier.",
     associations: ["Paroisse Saint-Denys du Saint-Sacrement"],
-    telephone: "0144543588",
+    telephone: "01 44 54 35 88",
+    email: "contact@saintdenys.fr",
     site_web: "https://www.saintdenys.net",
   },
   {
     id: "saint-merry",
     nom: "Saint-Merry",
-    adresse: "76 rue de la Verrerie, 75004 Paris",
+    adresse: "78 rue Saint-Martin, 75004 Paris",
     quartier: "Beaubourg",
     lat: 48.8592,
     lng: 2.3508,
-    presentation: "Église confiée à la Communauté de Sant’Egidio : maraude des étudiants, jeunes pour la paix et repas du dimanche.",
+    presentation: "Face à Beaubourg. Son oratoire, au 76 rue de la Verrerie, accueille la Communauté de Sant’Egidio : maraude des étudiants, Jeunes pour la Paix et repas du dimanche.",
     associations: ["Communauté Sant'Egidio"],
-    telephone: "0142031141",
-    site_web: "https://www.santegidio.fr",
+    telephone: "01 42 71 93 93",
+    email: "secretariat@saintmerry.org",
+    site_web: "http://www.saintmerry.org",
   },
   {
     id: "notre-dame-des-blancs-manteaux",
@@ -145,7 +164,8 @@ export const paroisses: Paroisse[] = [
     lng: 2.3558,
     presentation: "Au cœur du Marais : repas partagé chaque dimanche midi et conférence Saint-Vincent-de-Paul.",
     associations: ["Paroisse Notre-Dame des Blancs-Manteaux"],
-    telephone: "0142720937",
+    telephone: "01 42 72 09 37",
+    email: "paroisse@ndbm.fr",
     site_web: "https://www.ndbm.fr",
   },
   {
@@ -157,6 +177,8 @@ export const paroisses: Paroisse[] = [
     lng: 2.3541,
     presentation: "Derrière l’Hôtel de Ville, l’église confiée aux Fraternités monastiques de Jérusalem.",
     associations: [],
+    telephone: "01 48 87 32 02",
+    site_web: "https://paris.fraternites-jerusalem.org/",
   },
   {
     id: "saint-paul-saint-louis",
@@ -168,8 +190,9 @@ export const paroisses: Paroisse[] = [
     presentation: "Rue Saint-Antoine : visites aux malades et aux familles en difficulté, maraude des jeunes Saint-Benoît-Labre.",
     associations: ["Paroisse Saint-Paul - Saint-Louis"],
     actions: [74],
-    telephone: "0142723032",
-    site_web: "https://www.spsl.fr",
+    telephone: "01 42 72 30 32",
+    email: "contact@spsl.fr",
+    site_web: "https://spsl.fr",
   },
   {
     id: "saint-louis-en-l-ile",
@@ -180,7 +203,8 @@ export const paroisses: Paroisse[] = [
     lng: 2.3577,
     presentation: "Sur l’île Saint-Louis : soutien scolaire, alphabétisation et déjeuners pour les aînés.",
     associations: ["Paroisse Saint-Louis en l’Île", "Club Saint Vincent des Isles"],
-    telephone: "0143543408",
+    telephone: "01 46 34 11 60",
+    email: "secretariat@saintlouisenlile.fr",
     site_web: "https://www.saintlouisenlile.catholique.fr",
   },
   {
@@ -193,18 +217,21 @@ export const paroisses: Paroisse[] = [
     presentation: "La cathédrale, rouverte en décembre 2024 : petits-déjeuners du dimanche avec l’Ordre de Malte, de la Toussaint à Pâques.",
     associations: [],
     actions: [98],
+    telephone: "01 42 34 56 10",
+    email: "secretariat@notredamedeparis.fr",
     site_web: "https://www.notredamedeparis.fr",
   },
   {
     id: "saint-severin",
     nom: "Saint-Séverin–Saint-Nicolas",
-    adresse: "3 rue des Prêtres-Saint-Séverin, 75005 Paris",
+    adresse: "1 rue des Prêtres-Saint-Séverin, 75005 Paris",
     quartier: "Quartier latin",
     lat: 48.8522,
     lng: 2.3447,
     presentation: "Au Quartier latin : accueil des amis de la rue le vendredi matin et accueil des migrants le mercredi.",
     associations: ["Paroisse Saint-Séverin - Saint-Nicolas"],
-    telephone: "0142349350",
+    telephone: "01 42 34 93 50",
+    email: "paroisse@saint-severin.com",
     site_web: "https://www.saint-severin.com",
   },
   {
@@ -216,19 +243,24 @@ export const paroisses: Paroisse[] = [
     lng: 2.3342,
     presentation: "L’une des plus anciennes églises de Paris : conférence Saint-Vincent-de-Paul et solidarité internationale.",
     associations: ["Paroisse Saint-Germain des Prés"],
-    telephone: "0155428133",
+    actions: [1004],
+    telephone: "01 55 42 81 33",
+    email: "secretariat1@eglise-sgp.org",
     site_web: "https://www.eglise-saintgermaindespres.fr",
   },
   {
     id: "saint-sulpice",
     nom: "Saint-Sulpice",
-    adresse: "2 rue Palatine, 75006 Paris",
+    adresse: "Place Saint-Sulpice, 75006 Paris",
     quartier: "Saint-Sulpice",
     lat: 48.851,
     lng: 2.3347,
     presentation: "Place Saint-Sulpice : maraude des jeunes au départ de la crypte du Puits, le lundi soir.",
     associations: ["Paroisse Saint-Sulpice"],
     actions: [20],
+    telephone: "01 46 33 21 78",
+    email: "accueil@paroissesaintsulpice.paris",
+    site_web: "https://www.paroissesaintsulpice.paris",
   },
   {
     id: "saint-etienne-du-mont",
@@ -240,7 +272,8 @@ export const paroisses: Paroisse[] = [
     presentation: "Sur la montagne Sainte-Geneviève : maraude des jeunes Frédéric-Ozanam le mercredi soir et le samedi matin.",
     associations: ["Paroisse Saint-Étienne du Mont"],
     actions: [75],
-    telephone: "0143541179",
+    telephone: "01 43 54 11 79",
+    email: "paroisse@saintetiennedumont.fr",
     site_web: "https://www.saintetiennedumont.fr",
   },
 ];

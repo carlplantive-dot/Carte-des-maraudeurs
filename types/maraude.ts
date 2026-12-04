@@ -48,4 +48,10 @@ export interface Maraude {
   pmr?: boolean;       // Accessible PMR
   langues?: string[];  // Langues parlées
   description?: string;
+  /** D'où vient l'information (ex. « Diocèse de Paris », « Soliguide »). */
+  source?: string;
+  /** La page de la source où l'information a été lue. */
+  source_url?: string;
+  /** Date de la dernière vérification de la fiche, au format AAAA-MM-JJ. */
+  verifie_le?: string;
 }

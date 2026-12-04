@@ -60,3 +60,10 @@ export function capitale(t: string): string {
 export function normaliser(t: string): string {
   return t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
+
+/** « 2026-12-04 » → « 4 décembre 2026 ». */
+export function dateDuJour(aaaammjj: string): string {
+  const [a, m, j] = aaaammjj.split("-").map(Number);
+  if (!a || !m || !j) return aaaammjj;
+  return new Date(Date.UTC(a, m - 1, j)).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}

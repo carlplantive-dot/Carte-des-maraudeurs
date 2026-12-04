@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Church, Globe, MapPin, MessagesSquare, Phone } from "lucide-react";
+import { ArrowRight, Church, Globe, Mail, MapPin, MessagesSquare, Phone } from "lucide-react";
 import { Bougie } from "@/components/Icone";
 import Canal from "@/components/communaute/Canal";
 import AvisDemo from "@/components/ui/AvisDemo";
@@ -101,6 +101,14 @@ export default async function PageParoisses() {
                       <Phone className="h-3.5 w-3.5 text-or-fonce" aria-hidden />
                       <a href={`tel:${p.telephone.replace(/\s/g, "")}`} className="font-semibold hover:text-coeur">
                         {formatTelephone(p.telephone)}
+                      </a>
+                    </p>
+                  )}
+                  {p.email && (
+                    <p className="flex items-center gap-2">
+                      <Mail className="h-3.5 w-3.5 flex-shrink-0 text-or-fonce" aria-hidden />
+                      <a href={`mailto:${p.email}`} className="break-all font-semibold hover:text-coeur">
+                        {p.email}
                       </a>
                     </p>
                   )}
