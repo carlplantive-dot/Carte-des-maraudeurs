@@ -16,6 +16,9 @@
  * Ligne 1 = en-têtes (noms exacts, casse indifférente).
  * Colonnes supportées :
  *
+ *   RECOMMANDÉE
+ *   id             Identifiant numérique unique et stable (sans lui : numéro de ligne)
+ *
  *   OBLIGATOIRES
  *   nom            Nom de la maraude
  *   association    Nom de l'association (regroupe les actions par organisme ; voir aussi le rattachement aux paroisses dans data/paroisses.ts)
@@ -127,8 +130,11 @@ function sheetToMaraudes(csv: string): Maraude[] {
 
     const opt = (name: string) => get(row, name) || undefined;
 
+    // Un identifiant stable (colonne « id ») garde les liens /action/<id> et les
+    // rattachements aux paroisses valables même si l'on trie ou insère des lignes.
+    const idSaisi = parseInt(get(row, "id"));
     const m: Maraude = {
-      id: i + 1,
+      id: Number.isInteger(idSaisi) && idSaisi > 0 ? idSaisi : i + 1,
       nom,
       association: get(row, "association"),
       adresse: get(row, "adresse"),
