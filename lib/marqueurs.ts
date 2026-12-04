@@ -27,6 +27,12 @@ const TRACES: Record<NomIcone, string> = {
     '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/>',
   "hand-heart":
     '<path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95"/><path d="m2 15 6 6"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91"/>',
+  "shower-head":
+    '<path d="m4 4 2.5 2.5"/><path d="M13.5 6.5a4.95 4.95 0 0 0-7 7"/><path d="M15 5 5 15"/><path d="M14 17v.01"/><path d="M10 16v.01"/><path d="M13 13v.01"/><path d="M16 10v.01"/><path d="M11 20v.01"/><path d="M17 14v.01"/><path d="M20 11v.01"/>',
+  pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+  wifi: '<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/>',
+  "door-open":
+    '<path d="M11 20H2"/><path d="M11 4.562v16.157a1 1 0 0 0 1.242.97L19 20V5.562a2 2 0 0 0-1.515-1.94l-4-1A2 2 0 0 0 11 4.561z"/><path d="M11 4H8a2 2 0 0 0-2 2v14"/><path d="M14 12h.01"/><path d="M22 20h-3"/>',
 };
 
 interface OptionsMarqueur {
@@ -36,17 +42,21 @@ interface OptionsMarqueur {
   attenue?: boolean;
   /** Couleur de l'icône (blanc par défaut). */
   couleurIcone?: string;
+  /** Largeur de l'épingle en pixels. */
+  taille?: number;
+  /** Couleur du contour (blanc par défaut). */
+  contour?: string;
 }
 
 /** HTML d'une épingle colorée avec son icône. */
-export function htmlEpingle({ couleur, icone, selectionne, attenue, couleurIcone = "#fff" }: OptionsMarqueur): string {
-  const taille = selectionne ? 44 : 36;
+export function htmlEpingle({ couleur, icone, selectionne, attenue, couleurIcone = "#fff", taille: tailleVoulue, contour = "white" }: OptionsMarqueur): string {
+  const taille = tailleVoulue ?? (selectionne ? 44 : 36);
   const opacite = attenue ? 0.35 : 1;
   const ombre = selectionne
     ? `drop-shadow(0 0 0 white) drop-shadow(0 6px 10px ${couleur}99)`
-    : "drop-shadow(0 2px 3px rgba(57,48,46,.35))";
+    : "drop-shadow(0 2px 2px rgba(57,48,46,.22))";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${taille}" height="${Math.round(taille * 1.22)}" viewBox="0 0 36 44" style="filter:${ombre};opacity:${opacite};overflow:visible">
-    <path d="M18 1.5C9.2 1.5 2.5 8.1 2.5 16.6c0 10.6 13.1 24.1 14.4 25.4a1.5 1.5 0 0 0 2.2 0C20.4 40.7 33.5 27.2 33.5 16.6 33.5 8.1 26.8 1.5 18 1.5z" fill="${couleur}" stroke="white" stroke-width="${selectionne ? 3 : 2.2}"/>
+    <path d="M18 1.5C9.2 1.5 2.5 8.1 2.5 16.6c0 10.6 13.1 24.1 14.4 25.4a1.5 1.5 0 0 0 2.2 0C20.4 40.7 33.5 27.2 33.5 16.6 33.5 8.1 26.8 1.5 18 1.5z" fill="${couleur}" stroke="${contour}" stroke-width="${selectionne || contour !== "white" ? 3 : 2.2}"/>
     <g transform="translate(9.5 8.2) scale(0.71)" fill="none" stroke="${couleurIcone}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${TRACES[icone]}</g>
   </svg>`;
 }

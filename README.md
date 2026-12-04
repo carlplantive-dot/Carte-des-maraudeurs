@@ -98,6 +98,16 @@ bandeau le signale sur les pages concernées.
   actions situées dans la zone du cœur de Paris sont affichées (`lib/zone.ts` :
   1,6 km autour de la place du Châtelet, Paris Centre et arrondissements
   limitrophes).
+- **Les lieux d'accueil clés** — `data/lieuxCles.ts` : les fiches détaillées
+  relevées sur Soliguide (public, accès, horaires jour par jour, services, alertes
+  de fermeture). Elles sont toujours affichées, même avec le Google Sheet, passent
+  en tête de la carte, de l'accueil et de la page « J'ai besoin d'aide », et
+  remplacent les anciennes fiches du même lieu (`FICHES_REMPLACEES`). Les
+  coordonnées y sont placées à la main.
+- **Les filtres de la carte** — familles de lieux dans `components/carte/lieux.ts`
+  (lieux d'accueil, maraudes, paroisses, commerces, besoins signalés) et besoins
+  dans `lib/aides.ts` (écoute, manger, douche, vêtements, démarches, santé,
+  addictions, dormir, internet), déduits des services déclarés ou du texte des fiches.
 - **Les canaux d'échange** — `data/canaux.ts` (titres, descriptions, message d'accueil épinglé).
 - **Les numéros d'urgence et ressources** — `data/urgences.ts`.
 - **Le logo et les icônes** — le logo est dessiné en SVG dans

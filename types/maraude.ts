@@ -15,6 +15,32 @@ export type TypeAide =
   | "Soins"
   | "Hébergement";
 
+/** Les besoins auxquels répond un lieu : les filtres de la carte. */
+export type Aide =
+  | "ecoute"
+  | "repas"
+  | "douche"
+  | "vetements"
+  | "social"
+  | "sante"
+  | "addictions"
+  | "abri"
+  | "numerique";
+
+/** Un service détaillé d'un lieu d'accueil (fiches Soliguide). */
+export interface ServiceLieu {
+  nom: string;
+  /** Le besoin auquel répond ce service (filtre de la carte). */
+  aide?: Aide;
+  detail?: string;
+  /** Horaires propres au service, en clair. */
+  horaires?: string;
+  /** « Accès libre », « Sur rendez-vous », « Sur inscription »… */
+  modalite?: string;
+  /** Service saturé, fermé temporairement… */
+  alerte?: string;
+}
+
 export interface Periode {
   /** Mois de début (1 = janvier, 12 = décembre) */
   mois_debut: number;
@@ -54,4 +80,26 @@ export interface Maraude {
   source_url?: string;
   /** Date de la dernière vérification de la fiche, au format AAAA-MM-JJ. */
   verifie_le?: string;
+
+  // ── Lieux d'accueil détaillés (fiches Soliguide) ──────────────────────────
+  /** Lieu clé du quartier : mis en avant sur la carte et sur le site. */
+  lieu_cle?: boolean;
+  /** Force le type de fiche ; sinon déduit (maraude ou lieu d'accueil). */
+  genre?: "maraude" | "accueil";
+  /** À qui s'adresse le lieu (« Femmes majeures isolées », « Familles »…). */
+  public?: string;
+  /** Conditions d'accès (« Accès libre », entrée à utiliser…). */
+  acces?: string;
+  /** Métro et bus les plus proches. */
+  transports?: string;
+  /** Horaires d'ouverture par jour, ex. { Lundi: "09:00-12:00, 14:00-17:00" }. */
+  plages?: Partial<Record<Jour, string>>;
+  /** Les services proposés sur place. */
+  services?: ServiceLieu[];
+  /** Les besoins auxquels répond le lieu (complète ce qui est déduit du texte). */
+  aides?: Aide[];
+  /** Information importante à afficher en tête (fermeture temporaire…). */
+  alerte?: string;
+  /** Fermeture temporaire, dates AAAA-MM-JJ incluses. */
+  fermeture?: { du: string; au: string };
 }

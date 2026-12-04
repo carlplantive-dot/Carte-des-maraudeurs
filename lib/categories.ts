@@ -1,4 +1,4 @@
-import { Maraude } from "@/types/maraude";
+import { Aide, Maraude } from "@/types/maraude";
 
 export type Categorie =
   | "Maraude"
@@ -21,7 +21,11 @@ export type NomIcone =
   | "church"
   | "store"
   | "megaphone"
-  | "hand-heart";
+  | "hand-heart"
+  | "shower-head"
+  | "pill"
+  | "wifi"
+  | "door-open";
 
 export interface CategorieInfo {
   icone: NomIcone;
@@ -63,18 +67,35 @@ export function getCategorie(maraude: Maraude): Categorie {
   const nom = maraude.nom.toLowerCase();
   const texte = `${nom} ${maraude.description ?? ""}`.toLowerCase();
 
-  if (MARAUDE_KEYWORDS.some((k) => nom.includes(k))) return "Maraude";
+  // Le genre déclaré d'une fiche prime sur les mots-clés (un lieu d'accueil peut
+  // parler de « la maraude » qui oriente vers lui sans en être une).
+  if (maraude.genre === "maraude") return "Maraude";
+  const peutEtreMaraude = maraude.genre !== "accueil";
+  if (peutEtreMaraude && MARAUDE_KEYWORDS.some((k) => nom.includes(k))) return "Maraude";
   if (REPAS_KEYWORDS.some((k) => nom.includes(k))) return "Repas";
   if (types.includes("Hébergement") && HEBERGEMENT_KEYWORDS.some((k) => texte.includes(k))) return "Hébergement";
   if (types.includes("Soins") && SOINS_KEYWORDS.some((k) => nom.includes(k))) return "Soins";
   if (ACCOMPAGNEMENT_KEYWORDS.some((k) => nom.includes(k))) return "Accompagnement";
-  if (MARAUDE_KEYWORDS.some((k) => texte.includes(k)) && texte.includes("maraude")) return "Maraude";
+  if (peutEtreMaraude && MARAUDE_KEYWORDS.some((k) => texte.includes(k)) && texte.includes("maraude")) return "Maraude";
   if (types.includes("Repas") || REPAS_KEYWORDS.some((k) => texte.includes(k))) return "Repas";
   if (types.includes("Vêtements") || VETEMENTS_KEYWORDS.some((k) => texte.includes(k))) return "Vêtements";
   if (types.includes("Soins") || SOINS_KEYWORDS.some((k) => texte.includes(k))) return "Soins";
   if (ACCOMPAGNEMENT_KEYWORDS.some((k) => texte.includes(k)) || types.includes("Accompagnement")) return "Accompagnement";
   return "Accueil";
 }
+
+/** Les services détaillés (fiches Soliguide), rapportés aux catégories. */
+const CATEGORIE_DE_L_AIDE: Record<Aide, Categorie> = {
+  ecoute: "Accueil",
+  repas: "Repas",
+  douche: "Vêtements",
+  vetements: "Vêtements",
+  social: "Accompagnement",
+  sante: "Soins",
+  addictions: "Soins",
+  abri: "Hébergement",
+  numerique: "Accueil",
+};
 
 const CATEGORIE_DU_TYPE: Record<string, Categorie> = {
   Repas: "Repas",
@@ -96,5 +117,6 @@ export function categoriesAction(maraude: Maraude): Categorie[] {
     const c = CATEGORIE_DU_TYPE[t];
     if (c) toutes.add(c);
   }
+  for (const s of maraude.services ?? []) if (s.aide) toutes.add(CATEGORIE_DE_L_AIDE[s.aide]);
   return [...toutes];
 }

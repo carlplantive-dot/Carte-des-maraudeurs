@@ -184,9 +184,9 @@ body {
 .leaflet-container:focus {
   outline: none;
 }
-/* Tuiles OpenStreetMap adoucies pour s'accorder à la palette */
+/* Fond de carte doux : couleurs pastel, contrastes atténués, pour que les lieux ressortent. */
 .tuiles-douces {
-  filter: saturate(0.55) sepia(0.12) brightness(1.04) contrast(0.96);
+  filter: saturate(0.38) sepia(0.1) brightness(1.07) contrast(0.86);
 }
 .leaflet-control-zoom a {
   color: var(--color-encre) !important;
@@ -208,11 +208,12 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 9999px;
-  background: var(--color-encre);
-  color: white;
+  background: #fffaf2;
+  color: var(--color-encre);
+  border: 2px solid #d9c7ad;
   font-weight: 700;
   font-size: 14px;
-  box-shadow: 0 0 0 4px rgb(238 186 74 / 0.6), 0 6px 14px -4px rgb(57 48 46 / 0.45);
+  box-shadow: 0 0 0 4px rgb(238 186 74 / 0.28), 0 4px 10px -4px rgb(57 48 46 / 0.3);
 }
 .position-cdp {
   width: 18px;

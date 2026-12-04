@@ -5,7 +5,7 @@ import Icone from "@/components/Icone";
 import CarteAction from "@/components/ui/CarteAction";
 import { useMaintenant } from "@/lib/client/hooks";
 import { ALL_CATEGORIES, CATEGORIES, Categorie, categoriesAction } from "@/lib/categories";
-import { aLieuLe, commenceBientot, compareHoraire, instantParis, isEnCours, JOURS } from "@/lib/time";
+import { aLieuLe, commenceBientot, compareHoraire, instantParis, isEnCours, JOURS, plagesDuJour } from "@/lib/time";
 import { puce } from "@/lib/styles";
 import { Jour, Maraude } from "@/types/maraude";
 
@@ -15,7 +15,9 @@ const MOMENTS = [
   { id: "soir", titre: "Soir et nuit", test: (m: number) => m >= 18 * 60 },
 ] as const;
 
-function minutesDebut(a: Maraude): number | null {
+function minutesDebut(a: Maraude, jour: Jour): number | null {
+  // Lieux aux horaires jour par jour : l'heure d'ouverture de ce jour-là.
+  if (a.plages) return plagesDuJour(a, jour)[0]?.[0] ?? null;
   if (!a.horaire_debut) return null;
   const [h, m] = a.horaire_debut.split(":").map(Number);
   return h * 60 + (m || 0);
@@ -45,11 +47,11 @@ export default function ProgrammeSemaine({ actions, jourInitial, mois }: Props) 
       id: m.id,
       titre: m.titre,
       actions: duJour.filter((a) => {
-        const d = minutesDebut(a);
+        const d = minutesDebut(a, jour);
         return d !== null && m.test(d);
       }),
     })),
-    { id: "a-preciser", titre: "Horaires à préciser", actions: duJour.filter((a) => minutesDebut(a) === null) },
+    { id: "a-preciser", titre: "Horaires à préciser", actions: duJour.filter((a) => minutesDebut(a, jour) === null) },
   ].filter((g) => g.actions.length > 0);
 
   const horsSaison = actions.filter((a) => a.jours.includes(jour) && !aLieuLe(a, jour, mois)).length;
@@ -121,6 +123,7 @@ export default function ProgrammeSemaine({ actions, jourInitial, mois }: Props) 
                   <CarteAction
                     action={a}
                     avecJours={false}
+                    jour={jour}
                     statut={
                       estAujourdhui && instant
                         ? isEnCours(a, instant)

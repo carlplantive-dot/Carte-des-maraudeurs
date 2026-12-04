@@ -4,6 +4,7 @@ import { ArrowRight, CalendarClock, Church, HandHeart, LifeBuoy, Map, Megaphone 
 import { LogoComplet } from "@/components/brand/Logo";
 import { Bougie } from "@/components/Icone";
 import BanniereNoel from "@/components/noel/BanniereNoel";
+import LieuxCles from "@/components/accueil/LieuxCles";
 import CarteAction, { StatutAction } from "@/components/ui/CarteAction";
 import { SECTIONS } from "@/components/layout/sections";
 import { paroisses } from "@/data/paroisses";
@@ -105,6 +106,11 @@ export default async function Accueil() {
           <BanniereNoel instant={instant} />
         </div>
       )}
+
+      {/* ── Les lieux d'accueil clés : d'abord, pour bien orienter ───────── */}
+      <div className="mx-auto w-full max-w-6xl px-4 pt-14 sm:px-6">
+        <LieuxCles actions={actions} instant={instant} />
+      </div>
 
       {/* ── Le programme du jour ──────────────────────────────────────── */}
       <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">

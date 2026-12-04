@@ -2,14 +2,18 @@ import {
   BedDouble,
   BriefcaseBusiness,
   Church,
+  DoorOpen,
   Footprints,
   HandHeart,
   HeartHandshake,
   Megaphone,
+  Pill,
   Shirt,
+  ShowerHead,
   Soup,
   Stethoscope,
   Store,
+  Wifi,
   type LucideIcon,
 } from "lucide-react";
 import { useId } from "react";
@@ -27,6 +31,10 @@ const ICONES: Record<NomIcone, LucideIcon> = {
   store: Store,
   megaphone: Megaphone,
   "hand-heart": HandHeart,
+  "shower-head": ShowerHead,
+  pill: Pill,
+  wifi: Wifi,
+  "door-open": DoorOpen,
 };
 
 export default function Icone({ nom, className, strokeWidth = 2 }: { nom: NomIcone; className?: string; strokeWidth?: number }) {

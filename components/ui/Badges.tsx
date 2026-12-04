@@ -1,4 +1,4 @@
-import { Snowflake } from "lucide-react";
+import { Snowflake, Star } from "lucide-react";
 
 export function BadgeEnCours({ libelle = "En ce moment" }: { libelle?: string }) {
   return (
@@ -36,6 +36,19 @@ export function BadgeExemple() {
       title="Fiche d’illustration, à remplacer par un vrai partenaire"
     >
       Exemple
+    </span>
+  );
+}
+
+/** Lieu d'accueil clé du quartier (fiche détaillée). */
+export function BadgeLieuCle() {
+  return (
+    <span
+      className="inline-flex items-center gap-1 rounded-full bg-[#E6F2EF] px-2 py-0.5 text-[11px] font-bold text-[#2F6F66]"
+      title="Lieu d’accueil clé du quartier, fiche détaillée"
+    >
+      <Star className="h-3 w-3 fill-current" aria-hidden />
+      Lieu clé
     </span>
   );
 }

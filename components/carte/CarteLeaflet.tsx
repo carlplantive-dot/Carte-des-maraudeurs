@@ -18,6 +18,15 @@ interface Props {
   recadrage: number;
 }
 
+/** Priorité d'affichage : les lieux d'accueil passent devant le reste. */
+function priorite(lieu: Lieu): number {
+  if (lieu.cle_quartier) return 800;
+  if (lieu.type === "besoin") return 500;
+  if (lieu.type === "accueil") return 300;
+  if (lieu.type === "maraude") return 200;
+  return 0;
+}
+
 function icone(lieu: Lieu, selectionne: boolean): L.DivIcon {
   if (lieu.type === "besoin") {
     return L.divIcon({
@@ -27,10 +36,11 @@ function icone(lieu: Lieu, selectionne: boolean): L.DivIcon {
       iconAnchor: [17, 17],
     });
   }
-  const taille = selectionne ? 44 : 36;
+  // Les lieux clés ont une épingle un peu plus grande, cerclée d'or.
+  const taille = selectionne ? 46 : lieu.cle_quartier ? 42 : 34;
   const hauteur = Math.round(taille * 1.22);
   return L.divIcon({
-    html: htmlEpingle({ couleur: lieu.couleur, icone: lieu.icone, selectionne }),
+    html: htmlEpingle({ couleur: lieu.couleur, icone: lieu.icone, selectionne, taille, contour: lieu.cle_quartier ? "#EEBA4A" : undefined }),
     className: "marqueur-cdp",
     iconSize: [taille, hauteur],
     iconAnchor: [taille / 2, hauteur - 1],
@@ -41,6 +51,8 @@ export default function CarteLeaflet({ lieux, selection, onSelection, position, 
   const conteneur = useRef<HTMLDivElement>(null);
   const carte = useRef<L.Map | null>(null);
   const grappes = useRef<L.MarkerClusterGroup | null>(null);
+  // Les lieux clés restent toujours visibles : jamais regroupés.
+  const horsGrappes = useRef<L.LayerGroup | null>(null);
   const marqueurs = useRef(new Map<string, { marqueur: L.Marker; lieu: Lieu }>());
   const marqueurPosition = useRef<L.Marker | null>(null);
   const selectionAffichee = useRef<string | null>(null);
@@ -82,14 +94,17 @@ export default function CarteLeaflet({ lieux, selection, onSelection, position, 
         }),
     });
     map.addLayer(groupe);
+    const cles = L.layerGroup().addTo(map);
     map.on("click", () => rappelSelection.current(null));
 
     carte.current = map;
     grappes.current = groupe;
+    horsGrappes.current = cles;
     return () => {
       map.remove();
       carte.current = null;
       grappes.current = null;
+      horsGrappes.current = null;
       registre.clear();
       marqueurPosition.current = null;
     };
@@ -98,8 +113,10 @@ export default function CarteLeaflet({ lieux, selection, onSelection, position, 
   // Marqueurs : reconstruits quand la liste filtrée change.
   useEffect(() => {
     const groupe = grappes.current;
-    if (!groupe) return;
+    const cles = horsGrappes.current;
+    if (!groupe || !cles) return;
     groupe.clearLayers();
+    cles.clearLayers();
     marqueurs.current.clear();
     const nouveaux: L.Marker[] = [];
     for (const lieu of lieux) {
@@ -110,14 +127,15 @@ export default function CarteLeaflet({ lieux, selection, onSelection, position, 
         title: lieu.titre,
         alt: lieu.titre,
         riseOnHover: true,
-        zIndexOffset: selectionne ? 1000 : lieu.type === "besoin" ? 500 : 0,
+        zIndexOffset: selectionne ? 1000 : priorite(lieu),
       });
       marqueur.on("click", (e) => {
         L.DomEvent.stopPropagation(e);
         rappelSelection.current(lieu.cle);
       });
       marqueurs.current.set(lieu.cle, { marqueur, lieu });
-      nouveaux.push(marqueur);
+      if (lieu.cle_quartier) cles.addLayer(marqueur);
+      else nouveaux.push(marqueur);
     }
     groupe.addLayers(nouveaux);
   }, [lieux]);
@@ -127,7 +145,7 @@ export default function CarteLeaflet({ lieux, selection, onSelection, position, 
     const precedent = selectionAffichee.current ? marqueurs.current.get(selectionAffichee.current) : undefined;
     if (precedent) {
       precedent.marqueur.setIcon(icone(precedent.lieu, false));
-      precedent.marqueur.setZIndexOffset(precedent.lieu.type === "besoin" ? 500 : 0);
+      precedent.marqueur.setZIndexOffset(priorite(precedent.lieu));
     }
     selectionAffichee.current = selection;
     const actuel = selection ? marqueurs.current.get(selection) : undefined;
@@ -135,13 +153,15 @@ export default function CarteLeaflet({ lieux, selection, onSelection, position, 
     actuel.marqueur.setIcon(icone(actuel.lieu, true));
     actuel.marqueur.setZIndexOffset(1000);
     const map = carte.current;
-    grappes.current.zoomToShowLayer(actuel.marqueur, () => {
+    const centrer = () => {
       const cible = actuel.marqueur.getLatLng();
       // Sur mobile, la fiche occupe le bas de l'écran : on remonte un peu le point.
       const decalage = map.getSize().y > 0 && window.innerWidth < 1024 ? map.getSize().y * 0.18 : 0;
       const point = map.project(cible, map.getZoom()).add([0, decalage]);
       map.panTo(map.unproject(point, map.getZoom()), { animate: true });
-    });
+    };
+    if (actuel.lieu.cle_quartier) centrer();
+    else grappes.current.zoomToShowLayer(actuel.marqueur, centrer);
   }, [selection]);
 
   // Position du visiteur.

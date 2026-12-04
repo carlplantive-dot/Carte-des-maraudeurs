@@ -36,6 +36,8 @@ export function estLieuVariable(m: Maraude): boolean {
 
 export function actionDansLeCoeur(m: Maraude): boolean {
   if (!Number.isFinite(m.lat) || !Number.isFinite(m.lng)) return false;
+  // Les lieux clés, même un peu au-delà (Grands Boulevards), servent au quartier.
+  if (m.lieu_cle) return true;
   const cp = m.adresse.match(/\b75\d{3}\b/)?.[0];
   if (cp && !CODES_POSTAUX_ZONE.includes(cp)) return false;
   return estDansLeCoeur(m.lat, m.lng);

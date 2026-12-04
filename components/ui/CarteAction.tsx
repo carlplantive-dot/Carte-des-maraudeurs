@@ -4,13 +4,16 @@ import Icone from "@/components/Icone";
 import { BadgeBientot, BadgeEnCours, BadgeSaison } from "@/components/ui/Badges";
 import { CATEGORIES, getCategorie } from "@/lib/categories";
 import { adresseCourte, capitale } from "@/lib/format";
-import { libellePeriode, plageHoraire, resumeJours } from "@/lib/time";
-import { Maraude } from "@/types/maraude";
+import { libellePeriode, libellePlages, plageHoraire, resumeJours } from "@/lib/time";
+import { Jour, Maraude } from "@/types/maraude";
 
 export type StatutAction = "en-cours" | "bientot" | null | undefined;
 
+/** Les lieux d'accueil clés ont leur propre pastille : une porte ouverte. */
+const LIEU_CLE = { icone: "door-open" as const, color: "#2F6F66", bg: "#E6F2EF", label: "Lieu d’accueil clé" };
+
 export function PastilleCategorie({ action, className = "h-11 w-11" }: { action: Maraude; className?: string }) {
-  const cat = CATEGORIES[getCategorie(action)];
+  const cat = action.lieu_cle ? LIEU_CLE : CATEGORIES[getCategorie(action)];
   return (
     <span
       className={`flex flex-shrink-0 items-center justify-center rounded-xl ${className}`}
@@ -27,10 +30,12 @@ interface Props {
   statut?: StatutAction;
   /** Afficher les jours (inutile dans une vue déjà organisée par jour). */
   avecJours?: boolean;
+  /** Le jour affiché : pour un lieu aux horaires jour par jour, ceux de ce jour. */
+  jour?: Jour;
 }
 
 /** Une action solidaire en carte cliquable. */
-export default function CarteAction({ action, statut, avecJours = true }: Props) {
+export default function CarteAction({ action, statut, avecJours = true, jour }: Props) {
   const periode = libellePeriode(action);
   return (
     <Link
@@ -50,7 +55,7 @@ export default function CarteAction({ action, statut, avecJours = true }: Props)
             <Clock className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-or-fonce" aria-hidden />
             <span>
               {avecJours && <>{resumeJours(action.jours)} · </>}
-              {plageHoraire(action)}
+              {(jour && libellePlages(action, jour)) || plageHoraire(action)}
             </span>
           </span>
           <span className="inline-flex items-start gap-1.5">

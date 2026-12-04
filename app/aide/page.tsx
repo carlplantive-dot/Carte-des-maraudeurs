@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink, LifeBuoy, Megaphone, Phone, Store } from "lucide-react";
 import Icone from "@/components/Icone";
 import CarteAction from "@/components/ui/CarteAction";
+import LieuxCles from "@/components/accueil/LieuxCles";
 import { ALL_CATEGORIES, CATEGORIES, categoriesAction } from "@/lib/categories";
 import { getActionsCoeur } from "@/lib/initiatives";
 import { BOUTON_COEUR } from "@/lib/styles";
@@ -62,6 +63,12 @@ export default async function PageAide() {
       </header>
 
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-14 px-4 py-12 sm:px-6">
+        <LieuxCles
+          actions={actions}
+          instant={instant}
+          titre="Où aller ?"
+          intro="Les lieux d’accueil du quartier : on peut y entrer, se poser, se laver, manger, parler et être accompagné dans ses démarches."
+        />
         <section aria-labelledby="titre-besoins">
           <h2 id="titre-besoins" className="font-display text-3xl font-semibold">
             De quoi avez-vous besoin ?

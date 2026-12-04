@@ -51,6 +51,13 @@
 
 import { Maraude, Jour, TypeAide } from "@/types/maraude";
 import { maraudes as staticMaraudes } from "@/data/maraudes";
+import { FICHES_REMPLACEES, IDS_LIEUX_CLES, lieuxCles } from "@/data/lieuxCles";
+
+/** Les lieux clés (fiches Soliguide détaillées) sont toujours présents et priment. */
+function avecLieuxCles(maraudes: Maraude[]): Maraude[] {
+  const remplacee = (m: Maraude) => FICHES_REMPLACEES.some((r) => r.nom.test(m.nom) && r.adresse.test(m.adresse));
+  return [...lieuxCles, ...maraudes.filter((m) => !IDS_LIEUX_CLES.has(m.id) && !remplacee(m))];
+}
 
 const SHEET_ID =
   process.env.GOOGLE_SHEET_ID ?? process.env.NEXT_PUBLIC_GOOGLE_SHEET_ID;
@@ -177,11 +184,11 @@ export async function fetchMaraudes(): Promise<{
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const csv = await res.text();
       const maraudes = sheetToMaraudes(csv);
-      if (maraudes.length > 0) return { maraudes, source: "sheets" };
+      if (maraudes.length > 0) return { maraudes: avecLieuxCles(maraudes), source: "sheets" };
       console.warn("[fetchMaraudes] Sheet vide ou mal formaté — fallback statique.");
     } catch (err) {
       console.warn("[fetchMaraudes] Échec Google Sheets — fallback statique.", err);
     }
   }
-  return { maraudes: staticMaraudes, source: "static" };
+  return { maraudes: avecLieuxCles(staticMaraudes), source: "static" };
 }

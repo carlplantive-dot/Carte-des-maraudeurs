@@ -1,12 +1,17 @@
-import { COUCHES, CATEGORIES, Categorie, categoriesAction, getCategorie, NomIcone } from "@/lib/categories";
+import { CATEGORIES, Categorie, getCategorie, NomIcone } from "@/lib/categories";
+import { AIDES, aidesAction } from "@/lib/aides";
 import { TYPES_BESOIN } from "@/data/besoins";
 import { TYPES_COMMERCE, OFFRES_COMMERCE } from "@/data/commerces";
 import type { Paroisse } from "@/data/paroisses";
 import { BesoinPublic, Commerce, OffreCommerce, TypeBesoin } from "@/types/communaute";
-import { Maraude } from "@/types/maraude";
+import { Aide, Maraude } from "@/types/maraude";
 import { normaliser } from "@/lib/format";
 
-export type TypeLieu = "action" | "besoin" | "paroisse" | "commerce";
+/**
+ * Les grandes familles de la carte. Les lieux d'accueil passent en premier :
+ * ce sont eux qui orientent le mieux une personne qui cherche de l'aide.
+ */
+export type TypeLieu = "accueil" | "maraude" | "paroisse" | "commerce" | "besoin";
 
 /** Un point de la carte, quel que soit son type. */
 export type Lieu = {
@@ -20,76 +25,108 @@ export type Lieu = {
   icone: NomIcone;
   /** Texte normalisé pour la recherche. */
   recherche: string;
-  /** Les types d'aide auxquels ce lieu répond (pour les filtres). */
-  aides: Categorie[];
+  /** Les besoins auxquels ce lieu répond (pour les filtres). */
+  aides: Aide[];
+  /** Lieu clé du quartier : en tête de liste et toujours visible sur la carte. */
+  cle_quartier?: boolean;
 } & (
-  | { type: "action"; categorie: Categorie; action: Maraude; surLaCarte: boolean }
+  | { type: "accueil" | "maraude"; categorie: Categorie; action: Maraude; surLaCarte: boolean }
   | { type: "besoin"; besoin: BesoinPublic }
   | { type: "paroisse"; paroisse: Paroisse & { actionsLiees: number[] } }
   | { type: "commerce"; commerce: Commerce }
 );
 
-export const ORDRE_TYPES: TypeLieu[] = ["action", "besoin", "paroisse", "commerce"];
+export type LieuAction = Extract<Lieu, { action: Maraude }>;
 
-export const LIBELLES_TYPES: Record<TypeLieu, string> = {
-  action: "Actions solidaires",
-  besoin: "Besoins signalés",
-  paroisse: "Paroisses",
-  commerce: "Commerces solidaires",
+export function estAction(l: Lieu): l is LieuAction {
+  return l.type === "accueil" || l.type === "maraude";
+}
+
+export const ORDRE_TYPES: TypeLieu[] = ["accueil", "maraude", "paroisse", "commerce", "besoin"];
+
+/** Couleurs douces, une par famille, pour s'y retrouver d'un coup d'œil. */
+export const TYPES: Record<TypeLieu, { libelle: string; court: string; couleur: string; fond: string; icone: NomIcone }> = {
+  accueil: { libelle: "Lieux d’accueil", court: "Lieux d’accueil", couleur: "#4E958A", fond: "#E6F2EF", icone: "door-open" },
+  maraude: { libelle: "Maraudes", court: "Maraudes", couleur: "#C77E66", fond: "#F8ECE6", icone: "footprints" },
+  paroisse: { libelle: "Paroisses", court: "Paroisses", couleur: "#8079B3", fond: "#EFEDF7", icone: "church" },
+  commerce: { libelle: "Commerces solidaires", court: "Commerces", couleur: "#BE9447", fond: "#FBF3E2", icone: "store" },
+  besoin: { libelle: "Besoins signalés", court: "Besoins", couleur: "#CF6A64", fond: "#FBECEA", icone: "megaphone" },
 };
 
 export { normaliser };
 
-/** Ce qu'offre un commerce, rapporté aux types d'aide de la carte. */
-const AIDES_OFFRE: Record<OffreCommerce, Categorie[]> = {
-  invendus: ["Repas"],
-  suspendu: ["Repas", "Accueil"],
-  eau: ["Accueil"],
-  toilettes: ["Vêtements"],
-  recharge: ["Accueil"],
-  vetements: ["Vêtements"],
-  hygiene: ["Vêtements", "Soins"],
+/** Ce qu'offre un commerce, rapporté aux besoins de la carte. */
+const AIDES_OFFRE: Record<OffreCommerce, Aide[]> = {
+  invendus: ["repas"],
+  suspendu: ["repas"],
+  eau: ["repas"],
+  toilettes: ["douche"],
+  recharge: ["numerique"],
+  vetements: ["vetements"],
+  hygiene: ["douche"],
   collecte: [],
   noel: [],
 };
 
-/** Ce que demande un besoin signalé, rapporté aux types d'aide de la carte. */
-const AIDES_BESOIN: Partial<Record<TypeBesoin, Categorie>> = {
-  repas: "Repas",
-  vetements: "Vêtements",
-  hygiene: "Vêtements",
-  soins: "Soins",
-  ecoute: "Accueil",
-  hebergement: "Hébergement",
-  demarches: "Accompagnement",
+/** Ce que demande un besoin signalé, rapporté aux besoins de la carte. */
+const AIDES_BESOIN: Partial<Record<TypeBesoin, Aide>> = {
+  repas: "repas",
+  "boisson-chaude": "repas",
+  vetements: "vetements",
+  hygiene: "douche",
+  soins: "sante",
+  ecoute: "ecoute",
+  hebergement: "abri",
+  demarches: "social",
 };
+
+export function genreAction(a: Maraude): "accueil" | "maraude" {
+  return a.genre ?? (getCategorie(a) === "Maraude" ? "maraude" : "accueil");
+}
 
 export function lieuAction(a: Maraude, surLaCarte: boolean): Lieu {
   const categorie = getCategorie(a);
-  const cat = CATEGORIES[categorie];
+  const type = genreAction(a);
+  const aides = aidesAction(a);
+  // L'icône dit l'aide principale ; la couleur, la famille du lieu.
+  const icone = type === "maraude" ? "footprints" : a.lieu_cle ? "door-open" : CATEGORIES[categorie].icone;
   return {
     cle: `action-${a.id}`,
-    type: "action",
+    type,
     categorie,
-    aides: categoriesAction(a),
+    aides,
     action: a,
     surLaCarte,
+    cle_quartier: a.lieu_cle,
     titre: a.nom,
     sousTitre: a.association,
     lat: a.lat,
     lng: a.lng,
-    couleur: cat.color,
-    fond: cat.bg,
-    icone: cat.icone,
+    couleur: TYPES[type].couleur,
+    fond: TYPES[type].fond,
+    icone,
     recherche: normaliser(
-      [a.nom, a.association, a.adresse, a.secteur, a.description, cat.label, a.jours.join(" "), a.types_aide?.join(" ")]
+      [
+        a.nom,
+        a.association,
+        a.adresse,
+        a.secteur,
+        a.description,
+        a.public,
+        TYPES[type].libelle,
+        CATEGORIES[categorie].label,
+        a.jours.join(" "),
+        a.types_aide?.join(" "),
+        aides.map((x) => AIDES[x].libelle).join(" "),
+        a.services?.map((s) => `${s.nom} ${s.detail ?? ""}`).join(" "),
+      ]
         .filter(Boolean)
         .join(" ")
     ),
   };
 }
 
-export function lieuParoisse(p: Paroisse & { actionsLiees: number[] }, aides: Categorie[] = []): Lieu {
+export function lieuParoisse(p: Paroisse & { actionsLiees: number[] }, aides: Aide[] = []): Lieu {
   return {
     cle: `paroisse-${p.id}`,
     type: "paroisse",
@@ -99,9 +136,9 @@ export function lieuParoisse(p: Paroisse & { actionsLiees: number[] }, aides: Ca
     sousTitre: `Paroisse · ${p.quartier}`,
     lat: p.lat,
     lng: p.lng,
-    couleur: COUCHES.paroisse.color,
-    fond: COUCHES.paroisse.bg,
-    icone: COUCHES.paroisse.icone,
+    couleur: TYPES.paroisse.couleur,
+    fond: TYPES.paroisse.fond,
+    icone: TYPES.paroisse.icone,
     recherche: normaliser(`${p.nom} paroisse eglise ${p.quartier} ${p.adresse} ${p.presentation}`),
   };
 }
@@ -116,9 +153,9 @@ export function lieuCommerce(c: Commerce): Lieu {
     sousTitre: TYPES_COMMERCE[c.type],
     lat: c.lat,
     lng: c.lng,
-    couleur: COUCHES.commerce.color,
-    fond: COUCHES.commerce.bg,
-    icone: COUCHES.commerce.icone,
+    couleur: TYPES.commerce.couleur,
+    fond: TYPES.commerce.fond,
+    icone: TYPES.commerce.icone,
     recherche: normaliser(
       `${c.nom} commerce ${TYPES_COMMERCE[c.type]} ${c.adresse} ${c.description} ${c.offres.map((o) => OFFRES_COMMERCE[o].libelle).join(" ")}`
     ),
@@ -136,9 +173,9 @@ export function lieuBesoin(b: BesoinPublic): Lieu {
     sousTitre: b.lieu,
     lat: b.lat,
     lng: b.lng,
-    couleur: b.statut === "resolu" ? "#3F7A52" : b.statut === "pris-en-charge" ? "#94650C" : COUCHES.besoin.color,
-    fond: COUCHES.besoin.bg,
-    icone: COUCHES.besoin.icone,
+    couleur: b.statut === "resolu" ? "#5E8C6A" : b.statut === "pris-en-charge" ? "#BE9447" : TYPES.besoin.couleur,
+    fond: TYPES.besoin.fond,
+    icone: TYPES.besoin.icone,
     recherche: normaliser(`besoin signalement ${libelles.join(" ")} ${b.lieu} ${b.description}`),
   };
 }

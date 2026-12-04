@@ -7,7 +7,8 @@ import Icone from "@/components/Icone";
 import MoyensContact from "@/components/ui/MoyensContact";
 import SourceFiche from "@/components/ui/SourceFiche";
 import { BadgeBientot, BadgeEnCours, BadgeExemple, BadgeSaison } from "@/components/ui/Badges";
-import { Lieu } from "@/components/carte/lieux";
+import { estAction, Lieu } from "@/components/carte/lieux";
+import { AlerteLieu, HorairesSemaine, InfosPratiques, PastillesAides, ServicesLieu } from "@/components/ui/DetailsLieu";
 import { STATUTS_BESOIN, TYPES_BESOIN } from "@/data/besoins";
 import { OFFRES_COMMERCE } from "@/data/commerces";
 import { CATEGORIES } from "@/lib/categories";
@@ -52,8 +53,10 @@ export default function FicheLieu({ lieu, maintenant, distance, onFermer, retour
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold uppercase tracking-[0.12em]" style={{ color: lieu.couleur }}>
-            {lieu.type === "action"
-              ? CATEGORIES[lieu.categorie].label
+            {estAction(lieu)
+              ? lieu.type === "maraude"
+                ? "Maraude"
+                : `Lieu d’accueil${lieu.cle_quartier ? " · lieu clé" : ` · ${CATEGORIES[lieu.categorie].label}`}`
               : lieu.type === "paroisse"
                 ? "Paroisse"
                 : lieu.type === "commerce"
@@ -76,7 +79,7 @@ export default function FicheLieu({ lieu, maintenant, distance, onFermer, retour
         </button>
       </div>
 
-      {lieu.type === "action" && <ContenuAction action={lieu.action} instantStatut={instant} />}
+      {estAction(lieu) && <ContenuAction action={lieu.action} instantStatut={instant} />}
 
       {lieu.type === "paroisse" && (
         <div className="flex flex-col gap-3">
@@ -226,15 +229,43 @@ function ContenuAction({ action, instantStatut }: { action: Maraude; instantStat
           {periode && <BadgeSaison libelle={capitale(periode)} />}
         </div>
       )}
-      <Ligne icone={Clock}>
-        <span className="font-semibold">{resumeJours(action.jours)}</span> · {plageHoraire(action)}
-        {action.horaire && action.horaire !== plageHoraire(action) && (
-          <span className="block text-sm text-encre-douce">{action.horaire}</span>
-        )}
-      </Ligne>
+      <AlerteLieu action={action} />
+      {action.plages ? (
+        <div>
+          <p className="mb-1.5 flex items-center gap-2 text-sm font-bold text-encre">
+            <Clock className="h-4 w-4 text-or-fonce" aria-hidden />
+            Horaires d’ouverture
+          </p>
+          <HorairesSemaine action={action} instant={instantStatut} />
+        </div>
+      ) : (
+        <Ligne icone={Clock}>
+          <span className="font-semibold">{resumeJours(action.jours)}</span> · {plageHoraire(action)}
+          {action.horaire && action.horaire !== plageHoraire(action) && (
+            <span className="block text-sm text-encre-douce">{action.horaire}</span>
+          )}
+        </Ligne>
+      )}
       <Ligne icone={MapPin}>{action.adresse}</Ligne>
+      <PastillesAides action={action} />
       {description && <p className="text-[15px] leading-relaxed text-encre-douce">{description}</p>}
+      <InfosPratiques action={action} />
+      {action.services?.length ? (
+        <div>
+          <p className="mb-2 text-sm font-bold text-encre">Sur place</p>
+          <ServicesLieu action={action} compact />
+        </div>
+      ) : null}
       <MoyensContact contact={action.contact} />
+      {!action.contact && action.source_url && (
+        <p className="text-sm text-encre-douce">
+          Téléphone et e-mail : à retrouver sur{" "}
+          <a href={action.source_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-encre underline-offset-2 hover:underline">
+            {action.source ?? "source"}
+          </a>
+          , ou sur place.
+        </p>
+      )}
       <SourceFiche action={action} />
       <div className="flex flex-wrap gap-2">
         <Link href={`/action/${action.id}`} className={BOUTON_PETIT}>

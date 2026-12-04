@@ -59,6 +59,8 @@ export const paroisses: Paroisse[] = [
     lng: 2.3496,
     presentation: "Rue Saint-Denis, à deux pas du Châtelet : petits-déjeuners pour les personnes de la rue de la Toussaint au 1er mai.",
     associations: ["Paroisse Saint-Leu - Saint-Gilles"],
+    // Aux captifs, la libération, accueillie au 92 rue Saint-Denis.
+    actions: [2010],
     telephone: "01 42 33 50 22",
     email: "saintleu.eglise@gmail.com",
     site_web: "https://saintleusaintgilles.fr",

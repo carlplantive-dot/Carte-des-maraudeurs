@@ -1,5 +1,6 @@
 import "server-only";
 import { fetchMaraudes } from "@/lib/fetchMaraudes";
+import { FICHES_REMPLACEES } from "@/data/lieuxCles";
 import { actionDansLeCoeur } from "@/lib/zone";
 import { paroisses, Paroisse } from "@/data/paroisses";
 import { Maraude } from "@/types/maraude";
@@ -12,7 +13,9 @@ export async function getActionsCoeur(): Promise<{ actions: Maraude[]; source: "
 
 export async function getAction(id: number): Promise<Maraude | undefined> {
   const { maraudes } = await fetchMaraudes();
-  return maraudes.find((m) => m.id === id);
+  // Une ancienne fiche remplacée par un lieu clé renvoie vers celui-ci.
+  const cible = FICHES_REMPLACEES.find((r) => r.ancienId === id)?.par ?? id;
+  return maraudes.find((m) => m.id === cible);
 }
 
 /** Les actions d'une paroisse (par nom d'association ou rattachement explicite). */

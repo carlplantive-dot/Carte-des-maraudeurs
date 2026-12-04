@@ -21,6 +21,7 @@ import {
 import CarteAction, { PastilleCategorie } from "@/components/ui/CarteAction";
 import { BadgeBientot, BadgeEnCours, BadgeSaison } from "@/components/ui/Badges";
 import MoyensContact from "@/components/ui/MoyensContact";
+import { AlerteLieu, HorairesSemaine, InfosPratiques, PastillesAides, ServicesLieu } from "@/components/ui/DetailsLieu";
 import { CATEGORIES, getCategorie } from "@/lib/categories";
 import { descriptionPropre, domaine, lienItineraire } from "@/lib/contact";
 import { capitale } from "@/lib/format";
@@ -69,8 +70,8 @@ export default async function PageAction({ params }: Params) {
       <header className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start">
         <PastilleCategorie action={action} className="h-16 w-16 rounded-2xl" />
         <div className="min-w-0">
-          <p className="text-sm font-bold uppercase tracking-[0.12em]" style={{ color: cat.color }}>
-            {cat.label}
+          <p className="text-sm font-bold uppercase tracking-[0.12em]" style={{ color: action.lieu_cle ? "#2F6F66" : cat.color }}>
+            {action.lieu_cle ? "Lieu d’accueil clé du quartier" : cat.label}
           </p>
           <h1 className="mt-1 text-balance font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">{action.nom}</h1>
           <p className="mt-2 text-lg text-encre-douce">{action.association}</p>
@@ -84,6 +85,9 @@ export default async function PageAction({ params }: Params) {
         </div>
       </header>
 
+      <AlerteLieu action={action} className="mt-6 text-base" />
+      <PastillesAides action={action} className="mt-5" />
+
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="flex flex-col gap-6">
           <section className={`${CARTE} p-6`} aria-labelledby="titre-quand">
@@ -91,28 +95,51 @@ export default async function PageAction({ params }: Params) {
               <Clock className="h-5 w-5 text-or-fonce" aria-hidden />
               Quand ?
             </h2>
-            <p className="mt-3 text-lg font-semibold">
-              {resumeJours(action.jours)} · {plageHoraire(action)}
-            </p>
-            {action.horaire && action.horaire !== plageHoraire(action) && <p className="mt-1 text-encre-douce">{action.horaire}</p>}
-            <ul className="mt-4 grid grid-cols-7 gap-1.5" aria-label="Jours de la semaine">
-              {JOURS.map((j) => {
-                const actif = action.jours.includes(j);
-                return (
-                  <li
-                    key={j}
-                    className={`rounded-xl py-2 text-center text-xs font-bold ${
-                      actif ? "bg-encre text-white" : "bg-creme-fonce text-encre-pale"
-                    } ${instant.jour === j ? "ring-2 ring-or ring-offset-2 ring-offset-papier" : ""}`}
-                    aria-label={`${j} : ${actif ? "oui" : "non"}`}
-                  >
-                    {j.slice(0, 3)}
-                  </li>
-                );
-              })}
-            </ul>
+            {action.plages ? (
+              <p className="mt-3 text-lg font-semibold">{action.horaire}</p>
+            ) : (
+              <>
+                <p className="mt-3 text-lg font-semibold">
+                  {resumeJours(action.jours)} · {plageHoraire(action)}
+                </p>
+                {action.horaire && action.horaire !== plageHoraire(action) && <p className="mt-1 text-encre-douce">{action.horaire}</p>}
+              </>
+            )}
+            {action.plages ? (
+              <div className="mt-4">
+                <HorairesSemaine action={action} instant={instant} />
+              </div>
+            ) : (
+              <ul className="mt-4 grid grid-cols-7 gap-1.5" aria-label="Jours de la semaine">
+                {JOURS.map((j) => {
+                  const actif = action.jours.includes(j);
+                  return (
+                    <li
+                      key={j}
+                      className={`rounded-xl py-2 text-center text-xs font-bold ${
+                        actif ? "bg-encre text-white" : "bg-creme-fonce text-encre-pale"
+                      } ${instant.jour === j ? "ring-2 ring-or ring-offset-2 ring-offset-papier" : ""}`}
+                      aria-label={`${j} : ${actif ? "oui" : "non"}`}
+                    >
+                      {j.slice(0, 3)}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             {periode && <p className="mt-3 text-sm text-encre-douce">Action saisonnière, {periode}.</p>}
           </section>
+
+          {action.services?.length ? (
+            <section className={`${CARTE} p-6`} aria-labelledby="titre-services">
+              <h2 id="titre-services" className="font-display text-xl font-semibold">
+                Ce que l’on trouve sur place
+              </h2>
+              <div className="mt-4">
+                <ServicesLieu action={action} />
+              </div>
+            </section>
+          ) : null}
 
           {description && (
             <section className={`${CARTE} p-6`} aria-labelledby="titre-description">
@@ -168,6 +195,11 @@ export default async function PageAction({ params }: Params) {
             </h2>
             <p className="mt-3 font-semibold">{action.adresse}</p>
             {action.secteur && <p className="mt-1 text-sm text-encre-douce">{action.secteur}</p>}
+            {(action.public || action.acces || action.transports) && (
+              <div className="mt-4">
+                <InfosPratiques action={action} />
+              </div>
+            )}
             {!variable && (
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link href={`/carte?action=${action.id}`} className={`${BOUTON_CONTOUR} px-4 py-2 text-sm`}>
@@ -189,7 +221,16 @@ export default async function PageAction({ params }: Params) {
               Contact
             </h2>
             <MoyensContact contact={action.contact} className="mt-3" />
-            {!action.contact && <p className="mt-3 text-sm text-encre-douce">Pas de contact renseigné.</p>}
+            {!action.contact && action.source_url && (
+              <p className="mt-3 text-sm text-encre-douce">
+                Téléphone et e-mail : à retrouver sur{" "}
+                <a href={action.source_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-encre underline-offset-2 hover:underline">
+                  {action.source ?? "source"}
+                </a>
+                , ou sur place.
+              </p>
+            )}
+            {!action.contact && !action.source_url && <p className="mt-3 text-sm text-encre-douce">Pas de contact renseigné.</p>}
             {action.site_web && (
               <a
                 href={action.site_web}
