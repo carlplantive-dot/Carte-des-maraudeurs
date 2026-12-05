@@ -17,6 +17,8 @@ interface SourceInfoProps {
   url?: string;
   /** Date de vérification (AAAA-MM-JJ). */
   verifieLe?: string;
+  /** Jusqu'à quand, ou à quelle date, l'information de la source vaut. */
+  validite?: string;
   /** Mise en garde ajoutée sous la source (fiche non vérifiée, d'illustration…). */
   mise_en_garde?: string;
   className?: string;
@@ -26,7 +28,7 @@ interface SourceInfoProps {
  * Le pied de chaque fiche : d'où vient l'information, et quand elle a été vérifiée.
  * Toujours affiché, même quand la source n'est pas connue : on le dit plutôt que de le taire.
  */
-export function SourceInfo({ source, url, verifieLe, mise_en_garde, className = "" }: SourceInfoProps) {
+export function SourceInfo({ source, url, verifieLe, validite, mise_en_garde, className = "" }: SourceInfoProps) {
   const ancienne = verifieLe ? estAncienne(verifieLe) : false;
   return (
     <footer className={`flex flex-col gap-1.5 border-t border-sable pt-3.5 text-[13px] leading-relaxed text-encre-douce ${className}`}>
@@ -45,6 +47,13 @@ export function SourceInfo({ source, url, verifieLe, mise_en_garde, className = 
           <span className="font-semibold text-encre-douce">non renseignée</span>
         )}
       </p>
+      {validite && (
+        <p>
+          <span className="font-bold uppercase tracking-[0.12em]">Validité</span>
+          {" · "}
+          <span className="font-semibold text-encre-douce">{validite}</span>
+        </p>
+      )}
       {verifieLe && !ancienne && (
         <p className="flex items-center gap-1.5 font-bold text-sauge-fonce">
           <BadgeCheck className="h-[15px] w-[15px] flex-shrink-0" aria-hidden />
@@ -68,5 +77,13 @@ export function SourceInfo({ source, url, verifieLe, mise_en_garde, className = 
 
 /** Le pied d'une fiche d'action (maraude, lieu d'accueil). */
 export default function SourceFiche({ action, className = "" }: { action: Maraude; className?: string }) {
-  return <SourceInfo source={action.source} url={action.source_url} verifieLe={action.verifie_le} className={className} />;
+  return (
+    <SourceInfo
+      source={action.source}
+      url={action.source_url}
+      verifieLe={action.verifie_le}
+      validite={action.validite}
+      className={className}
+    />
+  );
 }

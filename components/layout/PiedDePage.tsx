@@ -87,7 +87,7 @@ export default function PiedDePage() {
               Noël des sans-abris
             </Link>
             .<br />
-            Données : diocèse de Paris, Soliguide et associations · Fond de carte © contributeurs OpenStreetMap ·{" "}
+            Données : guide Solidarité de la Ville de Paris, diocèse de Paris, Soliguide et associations · Fond de carte © contributeurs OpenStreetMap ·{" "}
             <Link href="/admin" className="hover:text-white hover:underline">
               Modération
             </Link>

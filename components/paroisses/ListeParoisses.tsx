@@ -32,7 +32,7 @@ const PREMIERES = 5;
 
 interface Props {
   paroisses: ParoisseListe[];
-  source: { source: string; url: string; verifieLe: string };
+  source: { source: string; url: string; verifieLe: string; validite?: string };
 }
 
 export default function ListeParoisses({ paroisses, source }: Props) {
@@ -198,7 +198,7 @@ export default function ListeParoisses({ paroisses, source }: Props) {
                           Carte
                         </Link>
                       </div>
-                      <SourceInfo source={source.source} url={source.url} verifieLe={source.verifieLe} className="mt-1" />
+                      <SourceInfo source={source.source} url={source.url} verifieLe={source.verifieLe} validite={source.validite} className="mt-1" />
                     </div>
                   )}
                 </li>
