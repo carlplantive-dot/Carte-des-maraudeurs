@@ -17,7 +17,7 @@ export default function EnTete({ icone: IconeEnTete, surtitre, titre, children, 
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 pb-4 pt-6 sm:px-6 sm:pb-8 sm:pt-10 lg:pb-5 lg:pt-7 lg:grid-cols-[1fr_auto] lg:items-end">
         <div className="animate-apparition">
           {surtitre && (
-            <p className="mb-1.5 inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.14em] text-coeur">
+            <p className="mb-1.5 hidden items-center lg:inline-flex gap-2 text-[13px] font-bold uppercase tracking-[0.14em] text-coeur">
               {IconeEnTete && <IconeEnTete className="h-4 w-4" aria-hidden />}
               {surtitre}
             </p>

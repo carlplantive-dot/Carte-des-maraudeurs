@@ -25,22 +25,22 @@ export default function PageAide() {
   return (
     <>
       <header className="border-b border-sable bg-gradient-to-b from-or-pale to-creme">
-        <div className="mx-auto max-w-4xl px-4 pb-5 pt-5 sm:px-6 sm:pt-8 lg:pb-4 lg:pt-5">
-          <div className="flex items-center justify-between gap-3">
-            <h1 className="inline-flex items-center gap-2.5 font-display text-[1.6rem] font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[2rem]">
+        <div className="mx-auto max-w-4xl px-4 pb-4 pt-4 sm:px-6 sm:pt-8 lg:pb-4 lg:pt-5">
+          <div className="items-center justify-between gap-3 lg:flex">
+            <h1 className="max-lg:sr-only inline-flex items-center gap-2.5 font-display text-[1.6rem] font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[2rem]">
               <Search className="h-6 w-6 flex-shrink-0 text-or-fonce sm:h-7 sm:w-7" aria-hidden />
               Trouver une aide
             </h1>
             <Link
               href="/carte?vue=carte"
-              className="inline-flex flex-shrink-0 items-center gap-2 rounded-full bg-encre px-4 py-2.5 text-sm font-bold text-white shadow-douce transition-colors hover:bg-encre-douce sm:px-5 sm:py-3 sm:text-[15px] lg:py-2.5"
+              className="hidden flex-shrink-0 items-center gap-2 rounded-full bg-encre lg:inline-flex px-4 py-2.5 text-sm font-bold text-white shadow-douce transition-colors hover:bg-encre-douce sm:px-5 sm:py-3 sm:text-[15px] lg:py-2.5"
             >
               <IconeCarte className="h-4 w-4" aria-hidden />
               <span className="sm:hidden">La carte</span>
               <span className="hidden sm:inline">Voir la carte des aides</span>
             </Link>
           </div>
-          <div className="mt-4 rounded-2xl bg-coeur px-3 py-3 text-white shadow-chaude sm:flex sm:items-center sm:gap-4 sm:rounded-3xl sm:px-5 lg:mt-3 lg:py-2">
+          <div className="rounded-2xl bg-coeur lg:mt-3 px-3 py-3 text-white shadow-chaude sm:flex sm:items-center sm:gap-4 sm:rounded-3xl sm:px-5 lg:py-2">
             <p className="text-sm font-bold sm:flex-shrink-0">
               Urgence ? <span className="font-semibold text-white/85">Appelez, c’est gratuit :</span>
             </p>

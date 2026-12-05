@@ -120,8 +120,8 @@ export default async function VueEchanges({ canal, mode }: { canal: CanalId; mod
       <aside
         className={`${mode === "liste" ? "flex" : "hidden lg:flex"} min-w-0 flex-col lg:w-[320px] lg:flex-shrink-0 lg:border-r lg:border-sable lg:bg-papier`}
       >
-        <div className="flex items-center justify-between gap-3 px-4 pb-3.5 pt-[22px] lg:px-[22px] lg:pb-3.5 lg:pt-6">
-          <h1 className="font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] text-encre lg:text-[28px]">Échanges</h1>
+        <div className="flex items-center justify-end gap-3 px-4 pb-2 pt-3 lg:justify-between lg:px-[22px] lg:pb-3.5 lg:pt-6">
+          <h1 className="max-lg:sr-only font-display text-[30px] font-extrabold leading-none tracking-[-0.02em] text-encre lg:text-[28px]">Échanges</h1>
           <PuceProfil />
         </div>
         <div className="lg:hidden">

@@ -23,7 +23,7 @@ export default async function PageParoisses() {
   return (
     <div className="mx-auto w-full max-w-3xl pb-10 sm:px-6 sm:pb-14">
       <section className="px-4 pt-6 sm:px-0 sm:pt-10">
-        <h1 className="font-display text-[30px] font-extrabold leading-[1.1] tracking-[-0.02em] text-encre sm:text-[40px]">Les paroisses</h1>
+        <h1 className="max-lg:sr-only font-display text-[30px] font-extrabold leading-[1.1] tracking-[-0.02em] text-encre sm:text-[40px]">Les paroisses</h1>
         <p className="mt-1.5 text-[17px] text-encre-douce">
           {liste.length} paroisses · {nbActions} accueils, repas et maraudes
         </p>

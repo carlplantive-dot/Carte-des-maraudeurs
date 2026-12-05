@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, House, Map, Megaphone, Menu, MessagesSquare, Phone, X } from "lucide-react";
-import { LogoEnLigne } from "@/components/brand/Logo";
+import { LogoEnLigne, LogoMarque } from "@/components/brand/Logo";
 import { MENU_PRINCIPAL, PORTES, Section, SECTIONS } from "@/components/layout/sections";
 
 function estActif(chemin: string, href: string) {
@@ -14,6 +14,25 @@ function estActif(chemin: string, href: string) {
 function sectionActive(chemin: string, s: Section) {
   return [s.href, ...(s.aussi ?? [])].some((h) => estActif(chemin, h));
 }
+
+/** Sur téléphone, la barre du haut porte le titre de la page (le logo reste, cliquable, à gauche). */
+const TITRES_TELEPHONE: { prefixe: string; titre: string; sous?: string }[] = [
+  { prefixe: "/carte", titre: "Carte des veilleurs", sous: "Lieux, maraudes, paroisses, commerces" },
+  { prefixe: "/aide", titre: "Trouver une aide", sous: "Deux questions, puis la carte" },
+  { prefixe: "/horaires", titre: "Horaires", sous: "Qui passe où, et quand ?" },
+  { prefixe: "/echanges", titre: "Échanges", sous: "Mes canaux de conversation" },
+  { prefixe: "/evenements", titre: "Événements", sous: "Les rendez-vous du quartier" },
+  { prefixe: "/noel", titre: "Événements", sous: "Le Noël des sans-abris" },
+  { prefixe: "/signaler", titre: "Signaler un besoin" },
+  { prefixe: "/aider", titre: "Je veux aider", sous: "Le quartier a besoin de vous" },
+  { prefixe: "/paroisses", titre: "Paroisses", sous: "Les paroisses du cœur de Paris" },
+  { prefixe: "/prieres", titre: "Prières", sous: "Déposer une intention" },
+  { prefixe: "/commerces", titre: "Commerces", sous: "Les commerces au grand cœur" },
+  { prefixe: "/contacts", titre: "Contacts", sous: "Les organismes à contacter" },
+  { prefixe: "/charte", titre: "Charte", sous: "Charte & confidentialité" },
+  { prefixe: "/espace-maraudes", titre: "Espace maraudes" },
+  { prefixe: "/action", titre: "Fiche", sous: "Cœur de Paris" },
+];
 
 export default function Navigation() {
   const chemin = usePathname() ?? "/";
@@ -37,15 +56,27 @@ export default function Navigation() {
   }, [menuOuvert]);
 
   if (chemin.startsWith("/admin")) return null;
+  const titrePage = TITRES_TELEPHONE.find((t) => estActif(chemin, t.prefixe));
 
   return (
     <>
       {/* ── En-tête bleu nuit ───────────────────────────────────────────── */}
       <header className="sticky top-0 z-[1200] bg-nuit pt-[env(safe-area-inset-top)] text-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:gap-6 lg:px-7">
-          <Link href="/" aria-label="Cœur de Paris, accueil" className="flex-shrink-0 rounded-xl">
+          <Link href="/" aria-label="Cœur de Paris, accueil" className={`flex-shrink-0 rounded-xl ${titrePage ? "hidden lg:block" : ""}`}>
             <LogoEnLigne fond="nuit" />
           </Link>
+          {titrePage && (
+            <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
+              <Link href="/" aria-label="Cœur de Paris, accueil" className="flex-shrink-0 rounded-xl">
+                <LogoMarque className="h-8 w-8" fond="nuit" />
+              </Link>
+              <p className="flex min-w-0 flex-col" aria-hidden>
+                <span className="truncate font-display text-[19px] font-bold leading-tight tracking-[-0.01em]">{titrePage.titre}</span>
+                {titrePage.sous && <span className="truncate text-[12px] leading-tight text-white/65">{titrePage.sous}</span>}
+              </p>
+            </div>
+          )}
 
           <nav className="ml-auto hidden items-center gap-0.5 lg:flex" aria-label="Navigation principale">
             {MENU_PRINCIPAL.map((s) => {
