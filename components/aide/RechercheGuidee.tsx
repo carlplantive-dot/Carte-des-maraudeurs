@@ -51,7 +51,7 @@ export default function RechercheGuidee({ jourDuJour }: { jourDuJour: Jour }) {
   const aller = (quand: Quand) => router.push(adresse(aides, quand));
 
   return (
-    <section ref={bloc} aria-labelledby="titre-question" className="scroll-mt-20 rounded-[1.75rem] border border-sable bg-papier p-4 shadow-douce sm:rounded-[2rem] sm:p-8 lg:px-8 lg:py-6">
+    <section ref={bloc} aria-labelledby="titre-question" className="scroll-mt-20 rounded-[1.75rem] border border-sable bg-papier p-3.5 shadow-douce sm:rounded-[2rem] sm:p-8 lg:px-8 lg:py-6">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-encre-douce">Question {etape} sur 2</p>
         <div className="flex gap-1.5" aria-hidden>
@@ -62,11 +62,11 @@ export default function RechercheGuidee({ jourDuJour }: { jourDuJour: Jour }) {
 
       {etape === 1 ? (
         <div className="animate-apparition">
-          <h2 id="titre-question" className="mt-2.5 font-display text-[1.6rem] font-bold leading-tight tracking-tight sm:mt-3 sm:text-3xl sm:font-semibold lg:mt-2 lg:text-[1.75rem]">
-            De quoi avez-vous besoin ?
+          <h2 id="titre-question" className="mt-2 font-display text-[1.4rem] font-bold leading-tight tracking-tight sm:mt-3 sm:text-3xl sm:font-semibold lg:mt-2 lg:text-[1.75rem]">
+            De quoi avez-vous besoin ?
           </h2>
-          <p className="mt-1 text-encre-douce">Plusieurs choix possibles.</p>
-          <ul className="mt-4 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-2.5 lg:mt-4">
+          <p className="mt-0.5 text-sm text-encre-douce sm:mt-1 sm:text-base">Plusieurs choix possibles.</p>
+          <ul className="mt-3 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-2.5 lg:mt-4">
             {BESOINS.map((a) => {
               const actif = aides.includes(a);
               return (
@@ -76,12 +76,12 @@ export default function RechercheGuidee({ jourDuJour }: { jourDuJour: Jour }) {
                     aria-pressed={actif}
                     aria-label={AIDES[a].libelle}
                     onClick={() => basculer(a)}
-                    className={`relative flex h-full w-full flex-col items-center gap-1.5 rounded-2xl border-2 px-1.5 py-2.5 text-center transition sm:flex-row sm:gap-3 sm:p-3 sm:text-left lg:py-2 ${
+                    className={`relative flex h-full w-full flex-col items-center gap-1.5 rounded-2xl border-2 px-1.5 py-2 text-center transition sm:flex-row sm:gap-3 sm:p-3 sm:text-left lg:py-2 ${
                       actif ? "border-encre bg-creme" : "border-sable bg-papier hover:border-or"
                     }`}
                   >
                     <span
-                      className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11"
+                      className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11"
                       style={{ background: AIDES[a].bg, color: AIDES[a].color }}
                     >
                       <Icone nom={AIDES[a].icone} className="h-5 w-5" />
@@ -100,11 +100,11 @@ export default function RechercheGuidee({ jourDuJour }: { jourDuJour: Jour }) {
               );
             })}
           </ul>
-          <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6 lg:mt-4">
+          <div className="mt-3 flex flex-wrap items-center gap-3 sm:mt-6 lg:mt-4">
             <button
               type="button"
               onClick={() => setEtape(2)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-encre px-6 py-3.5 font-bold text-white transition-colors hover:bg-encre-douce sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-encre px-6 py-3 font-bold text-white transition-colors hover:bg-encre-douce sm:w-auto sm:py-3.5"
             >
               {aides.length > 0 ? "Continuer" : "Tout voir, sans choisir"}
               <ArrowRight className="h-4 w-4" aria-hidden />
