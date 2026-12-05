@@ -8,6 +8,7 @@ import {
   Clock,
   Footprints,
   HandCoins,
+  HandHeart,
   Map,
   MapPin,
   Megaphone,
@@ -94,10 +95,12 @@ export default async function Accueil() {
 
   return (
     <>
-      {/* ── Le haut de l'accueil, sur la nuit ─────────────────────────── */}
-      <section className="overflow-hidden bg-nuit text-center text-white">
-        <div className="mx-auto flex max-w-3xl flex-col items-center gap-[18px] px-5 pt-[30px] sm:gap-6 sm:pt-14">
-          <p className="text-[11.5px] font-bold uppercase leading-[1.7] tracking-[0.16em] text-or-vif sm:text-[13px]">
+      {/* ── Le premier écran, sur la nuit ───────────────────────────────
+          Accroche, les deux portes, les numéros d'urgence, puis la ville
+          éclairée qui se fond dans la page. Il remplit l'écran. */}
+      <section className="premier-ecran flex flex-col overflow-hidden bg-gradient-to-b from-nuit from-45% to-nuit-claire text-center text-white">
+        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-5 px-5 pb-3 pt-7 sm:gap-7 sm:pt-12">
+          <p className="text-[11.5px] font-bold uppercase leading-[1.7] tracking-[0.16em] text-nuit-texte sm:text-[13px]">
             {quartiers.slice(0, 3).join(" · ")}
             <br className="sm:hidden" />
             <span className="hidden sm:inline"> · </span>
@@ -115,41 +118,44 @@ export default async function Accueil() {
               Ensemble, veillons sur ceux qui vivent dans nos rues.
             </p>
           </div>
-          <div className="w-full pt-1 sm:max-w-sm">
+          <div className="flex w-full flex-col gap-2.5 sm:max-w-xl sm:flex-row sm:gap-3">
             <Link
               href="/aide"
-              className="flex h-[58px] w-full items-center justify-center gap-2.5 rounded-full bg-or text-[19px] font-bold text-encre shadow-[0_14px_30px_-14px_rgb(238_186_74/0.55)] transition-colors hover:bg-or-vif"
+              className="flex h-[58px] items-center justify-center gap-2.5 rounded-full bg-or text-[19px] font-bold text-nuit shadow-[0_14px_30px_-14px_rgb(238_186_74/0.55)] transition-colors hover:bg-or-vif sm:flex-1"
             >
               <Search className="h-[22px] w-[22px]" aria-hidden />
               Trouver une aide
             </Link>
+            <Link
+              href="/aider"
+              className="flex h-[54px] items-center justify-center gap-2.5 rounded-full border border-white/30 bg-white/[0.06] text-[18px] font-bold text-white transition-colors hover:border-white/50 hover:bg-white/[0.12] sm:h-[58px] sm:flex-1"
+            >
+              <HandHeart className="h-[22px] w-[22px]" aria-hidden />
+              Je veux servir
+            </Link>
+          </div>
+          <div className="flex w-full max-w-md flex-col gap-2 pt-1">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-nuit-texte">Numéros d’urgence</h2>
+            <div className="grid grid-cols-3 gap-2">
+              {NUMEROS.map((u) => (
+                <a
+                  key={u.n}
+                  href={`tel:${u.n}`}
+                  className="flex flex-col items-center gap-1 rounded-2xl border border-white/15 bg-white/[0.06] px-1 py-2.5 transition-colors hover:border-white/30 hover:bg-white/[0.12]"
+                >
+                  <span className="flex items-center gap-1.5 text-[22px] font-bold leading-none">
+                    <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-coeur" aria-hidden>
+                      <Phone className="h-3 w-3" />
+                    </span>
+                    {u.n}
+                  </span>
+                  <span className="text-[12.5px] text-nuit-texte">{u.t}</span>
+                </a>
+              ))}
+            </div>
           </div>
         </div>
-        <Toits couleur="#0B1428" className="mt-2.5" />
-      </section>
-
-      {/* ── Les numéros d'urgence ─────────────────────────────────────── */}
-      <section aria-labelledby="titre-urgences" className="border-b border-sable bg-or-pale px-4 pb-0.5 pt-[18px] text-center">
-        <div className="mx-auto flex max-w-md flex-col gap-2 pb-4">
-          <h2 id="titre-urgences" className="text-[11px] font-bold uppercase tracking-[0.16em] text-coeur">
-            Numéros d’urgence
-          </h2>
-          <div className="grid grid-cols-3 gap-2">
-            {NUMEROS.map((u) => (
-              <a
-                key={u.n}
-                href={`tel:${u.n}`}
-                className="flex flex-col items-center gap-1 rounded-2xl border border-coeur-bord bg-papier px-1 py-2.5 text-coeur transition-colors hover:border-coeur"
-              >
-                <span className="flex items-center gap-1.5 text-[22px] font-bold leading-none">
-                  <Phone className="h-[15px] w-[15px]" aria-hidden />
-                  {u.n}
-                </span>
-                <span className="text-[12.5px] text-encre-douce">{u.t}</span>
-              </a>
-            ))}
-          </div>
-        </div>
+        <Toits couleur="#FFFAF2" fenetres="rgba(21,32,59,0.22)" className="mt-2" />
       </section>
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -157,11 +163,11 @@ export default async function Accueil() {
         {prochain && (
           <section aria-labelledby="titre-evenement" className="pt-7 sm:pt-12">
             <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 id="titre-evenement" className={`inline-flex items-center gap-2 ${SURTITRE} text-or-fonce`}>
+              <h2 id="titre-evenement" className={`inline-flex items-center gap-2 ${SURTITRE} text-coeur`}>
                 <CalendarHeart className="h-4 w-4" aria-hidden />
                 L’événement à venir
               </h2>
-              <Link href="/evenements" className="text-sm font-bold text-encre-douce hover:text-coeur">
+              <Link href="/evenements" className="text-sm font-bold text-coeur hover:text-coeur-fonce">
                 Tous les événements
               </Link>
             </div>

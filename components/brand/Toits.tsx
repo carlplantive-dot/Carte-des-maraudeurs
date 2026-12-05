@@ -21,18 +21,22 @@ const FENETRES =
   "<rect x='294' y='30' width='5' height='9' rx='2.5' opacity='0.55'/><rect x='325' y='30' width='5' height='9' rx='2.5' opacity='0.55'/>" +
   "<rect x='350' y='44' width='5' height='7' opacity='0.85'/><rect x='372' y='56' width='5' height='7' opacity='0.7'/>";
 
-function motif(couleur: string): string {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 70' width='390' height='70'><g fill='${couleur}'>${FORMES}</g><g fill='#F3C862'>${FENETRES}</g></svg>`;
+function motif(couleur: string, fenetres: string): string {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 70' width='390' height='70'><g fill='${couleur}'>${FORMES}</g><g fill='${fenetres}'>${FENETRES}</g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-/** `couleur` : les toits en bleu nuit profond sur la nuit (haut de l'accueil), en bleu nuit sur le crème (pied de page). */
-export default function Toits({ couleur = "#0B1428", className = "" }: { couleur?: string; className?: string }) {
+/**
+ * `couleur` : les toits en bleu nuit sur le crème (pied de page), ou en crème
+ * sous la nuit (haut de l'accueil : la ville éclairée, qui se fond dans la page).
+ * `fenetres` : allumées en or sur les toits sombres, discrètes sur les toits clairs.
+ */
+export default function Toits({ couleur = "#0B1428", fenetres = "#F3C862", className = "" }: { couleur?: string; fenetres?: string; className?: string }) {
   return (
     <div
       aria-hidden
       className={`h-[70px] w-full bg-repeat-x ${className}`}
-      style={{ backgroundImage: motif(couleur), backgroundSize: "390px 70px", backgroundPosition: "center bottom" }}
+      style={{ backgroundImage: motif(couleur, fenetres), backgroundSize: "390px 70px", backgroundPosition: "center bottom" }}
     />
   );
 }

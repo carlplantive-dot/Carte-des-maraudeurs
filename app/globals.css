@@ -108,6 +108,17 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* Le premier écran de l'accueil remplit la place entre la barre du haut
+   (64 px) et la barre d'onglets (69 px) : le reste n'apparaît qu'en descendant. */
+.premier-ecran {
+  min-height: calc(100svh - 133px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+@media (min-width: 1024px) {
+  .premier-ecran {
+    min-height: calc(100svh - 72px - env(safe-area-inset-top));
+  }
+}
+
 /* ── Animations ───────────────────────────────────────────────────────── */
 @keyframes battement {
   0%, 100% { transform: scale(1); }
