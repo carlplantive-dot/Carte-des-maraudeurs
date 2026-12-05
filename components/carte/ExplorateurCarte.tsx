@@ -454,7 +454,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
       </p>
       <p className="rounded-2xl bg-or-pale px-4 py-3 text-sm text-or-fonce">
         Une information est fausse ? Ouvrez la fiche et touchez « Signaler une erreur ». Une initiative manque ?{" "}
-        <Link href="/echanges?canal=acteurs" className="font-bold underline-offset-2 hover:underline">
+        <Link href="/echanges/acteurs" className="font-bold underline-offset-2 hover:underline">
           Dites-le dans le canal du quartier
         </Link>
         .

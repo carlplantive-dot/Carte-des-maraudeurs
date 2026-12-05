@@ -11,10 +11,12 @@ interface Props {
   /** Appelé une fois le signalement envoyé (pour masquer le contenu chez soi). */
   onSignale?: () => void;
   sombre?: boolean;
+  /** Au repos, seulement le drapeau (messagerie). */
+  icone?: boolean;
 }
 
 /** « Signaler un abus » en deux temps, pour éviter les clics malheureux. */
-export default function BoutonSignalerAbus({ type, id, canal, onSignale, sombre }: Props) {
+export default function BoutonSignalerAbus({ type, id, canal, onSignale, sombre, icone }: Props) {
   const [etat, setEtat] = useState<"repos" | "confirmer" | "envoi" | "merci">("repos");
   const couleur = sombre ? "text-white/50 hover:text-white" : "text-encre-pale hover:text-coeur";
 
@@ -41,6 +43,19 @@ export default function BoutonSignalerAbus({ type, id, canal, onSignale, sombre 
           Non
         </button>
       </span>
+    );
+  }
+
+  if (icone) {
+    return (
+      <button
+        type="button"
+        onClick={() => setEtat("confirmer")}
+        className="-m-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-[#C4B6AA] transition-colors hover:bg-coeur-pale hover:text-coeur"
+        aria-label="Signaler ce message"
+      >
+        <Flag className="h-3.5 w-3.5" aria-hidden />
+      </button>
     );
   }
 

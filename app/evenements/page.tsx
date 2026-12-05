@@ -62,7 +62,7 @@ export default function PageEvenements() {
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <Link
-            href="/echanges?canal=noel"
+            href="/echanges/noel"
             className="group flex items-start gap-4 rounded-3xl border border-sable bg-papier p-6 shadow-douce transition hover:-translate-y-0.5 hover:border-or/70"
           >
             <MessagesSquare className="mt-1 h-6 w-6 flex-shrink-0 text-coeur" aria-hidden />
@@ -74,7 +74,7 @@ export default function PageEvenements() {
             </span>
           </Link>
           <Link
-            href="/echanges?canal=acteurs"
+            href="/echanges/acteurs"
             className="group flex items-start gap-4 rounded-3xl border border-sable bg-papier p-6 shadow-douce transition hover:-translate-y-0.5 hover:border-or/70"
           >
             <CalendarHeart className="mt-1 h-6 w-6 flex-shrink-0 text-or-fonce" aria-hidden />

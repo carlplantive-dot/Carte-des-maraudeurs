@@ -1,34 +1,36 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { PencilLine, Send } from "lucide-react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ChevronDown, Info, Send } from "lucide-react";
 import { LogoMarque } from "@/components/brand/Logo";
 import BoutonSignalerAbus from "@/components/communaute/BoutonSignalerAbus";
-import { MessageErreur, PotDeMiel } from "@/components/formulaires/Champs";
-import { CANAUX, ROLES, ROLES_PUBLICS } from "@/data/canaux";
-import { useIntervalleVisible, useMaintenant, useStockageLocal } from "@/lib/client/hooks";
+import { Avatar, ChampsProfil, Profil, useProfil } from "@/components/echanges/Profil";
+import { PotDeMiel } from "@/components/formulaires/Champs";
+import { CANAUX, RAPPEL_CANAL, ROLES } from "@/data/canaux";
+import { useIntervalleVisible, useMaintenant, useRequeteMedia, useStockageLocal } from "@/lib/client/hooks";
 import { requete } from "@/lib/client/requete";
-import { dateLongue, ilYA, initiales } from "@/lib/format";
-import { CHAMP } from "@/lib/styles";
+import { cleVu } from "@/lib/client/vu";
+import { dateLongue } from "@/lib/format";
 import { CanalId, Message, RoleAuteur } from "@/types/communaute";
-
-interface Profil {
-  auteur: string;
-  role: RoleAuteur;
-  organisation?: string;
-}
 
 interface Props {
   canal: CanalId;
   initial: { version: number; messages: Message[] };
   /** Rôle proposé par défaut à un nouveau venu. */
   roleParDefaut?: RoleAuteur;
+  /**
+   * La conversation n'est montrée que sur grand écran (liste des canaux sur
+   * téléphone) : pas de rafraîchissement ni de « vu » tant qu'elle est cachée.
+   */
+  surOrdinateurSeulement?: boolean;
 }
 
-const PROFIL_ABSENT: Profil | null = null;
 const URL_REGEX = /(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"»])/g;
+const AUCUN: string[] = [];
 
 const formatJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" });
+const formatHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 const cleJour = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }); // AAAA-MM-JJ
 
 function libelleJour(iso: string, maintenant: number | null): string {
@@ -58,14 +60,52 @@ function TexteAvecLiens({ texte }: { texte: string }) {
   );
 }
 
-export default function Canal({ canal, initial, roleParDefaut = "benevole" }: Props) {
+/** La consigne du canal, dépliable pour lire le message d'accueil en entier. */
+function Consigne({ canal }: { canal: CanalId }) {
+  const [ouverte, setOuverte] = useState(false);
+  const infos = CANAUX[canal];
+  return (
+    <div className="flex-shrink-0 px-3 pt-3 lg:px-6">
+      <div className="mx-auto max-w-[760px] rounded-2xl border border-or-clair bg-or-pale text-encre">
+        <button
+          type="button"
+          aria-expanded={ouverte}
+          onClick={() => setOuverte((o) => !o)}
+          className="flex w-full items-start gap-2.5 px-3.5 py-3 text-left"
+        >
+          <Info className="mt-0.5 h-[18px] w-[18px] flex-shrink-0 text-or-fonce" aria-hidden />
+          <span className="min-w-0 flex-1 text-sm leading-[1.4] text-encre-douce lg:text-[14.5px]">
+            <strong className="font-bold text-encre">{infos.consigne.titre}</strong> : {infos.consigne.texte} {RAPPEL_CANAL}
+          </span>
+          <ChevronDown className={`mt-0.5 h-[18px] w-[18px] flex-shrink-0 text-encre-douce transition-transform ${ouverte ? "rotate-180" : ""}`} aria-hidden />
+        </button>
+        {ouverte && (
+          <div className="flex gap-2.5 border-t border-or-clair px-3.5 py-3 text-sm leading-relaxed">
+            <LogoMarque className="h-7 w-7 flex-shrink-0" />
+            <p>
+              {infos.accueil}{" "}
+              <Link href="/charte" className="font-bold text-coeur hover:underline">
+                Lire la charte
+              </Link>
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Une conversation de canal : la consigne, les messages, et la zone d'écriture. */
+export default function Canal({ canal, initial, roleParDefaut = "benevole", surOrdinateurSeulement = false }: Props) {
   const infos = CANAUX[canal];
   const [version, setVersion] = useState(initial.version);
   const [messages, setMessages] = useState(initial.messages);
   const [masques, setMasques] = useState<string[]>([]);
-  const [profilStocke, setProfilStocke] = useStockageLocal<Profil | null>("cdp-profil", PROFIL_ABSENT);
+  const [profilStocke, setProfilStocke] = useProfil();
+  // Si le stockage du navigateur est bloqué, l'identité tient le temps de la visite.
   const [profilSession, setProfilSession] = useState<Profil | null>(null);
   const profil = profilSession ?? profilStocke;
+  const [mesMessages, setMesMessages] = useStockageLocal<string[]>("cdp-mes-messages", AUCUN);
   const [edition, setEdition] = useState(false);
   const [auteur, setAuteur] = useState("");
   const [role, setRole] = useState<RoleAuteur>(roleParDefaut);
@@ -76,6 +116,7 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole" }: Pr
   const [erreur, setErreur] = useState<string | null>(null);
   const maintenant = useMaintenant();
   const fil = useRef<HTMLDivElement>(null);
+  const zoneTexte = useRef<HTMLTextAreaElement>(null);
   const collerEnBas = useRef(true);
   const formulaire = useRef<HTMLFormElement>(null);
 
@@ -85,12 +126,34 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole" }: Pr
     setVersion(r.donnees.version);
     setMessages(r.donnees.messages);
   }, [canal, version]);
-  useIntervalleVisible(rafraichir, 8_000);
+  const ecranLarge = useRequeteMedia("(min-width: 1024px)");
+  const visible = !surOrdinateurSeulement || ecranLarge;
+  useIntervalleVisible(rafraichir, 8_000, visible);
 
-  useEffect(() => {
+  // Toujours au plus récent, sauf si la personne remonte lire l'historique.
+  useLayoutEffect(() => {
     const el = fil.current;
     if (el && collerEnBas.current) el.scrollTop = el.scrollHeight;
   }, [messages]);
+
+  // Le dernier message vu : la liste des canaux n'affiche que les nouveaux.
+  useEffect(() => {
+    const dernier = messages[messages.length - 1];
+    if (!dernier || !visible) return;
+    try {
+      localStorage.setItem(cleVu(canal), dernier.creeLe);
+    } catch {
+      // stockage indisponible : pas de pastilles, rien de grave
+    }
+  }, [canal, messages, visible]);
+
+  // La zone d'écriture grandit avec le texte, jusqu'à cinq lignes environ.
+  useLayoutEffect(() => {
+    const el = zoneTexte.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [texte]);
 
   const identiteAffichee = !profil || edition;
   const visibles = messages.filter((m) => !masques.includes(m.id));
@@ -122,7 +185,10 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole" }: Pr
     setTexte("");
     collerEnBas.current = true;
     const nouveau = r.donnees?.message;
-    if (nouveau) setMessages((l) => [...l.filter((m) => m.id !== nouveau.id), nouveau]);
+    if (nouveau) {
+      setMesMessages([...mesMessages.slice(-199), nouveau.id]);
+      setMessages((l) => [...l.filter((m) => m.id !== nouveau.id), nouveau]);
+    }
   };
 
   const modifierIdentite = () => {
@@ -137,164 +203,154 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole" }: Pr
   const jours = visibles.map((m) => libelleJour(m.creeLe, maintenant));
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-3xl border border-sable bg-papier shadow-douce">
+    <div className="flex min-h-0 flex-1 flex-col bg-creme-fonce">
+      <Consigne canal={canal} />
+
       <div
         ref={fil}
         onScroll={(e) => {
           const el = e.currentTarget;
           collerEnBas.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
         }}
-        className="h-[58vh] min-h-[22rem] overflow-y-auto px-4 py-5 sm:px-6"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-3 lg:px-6"
         aria-live="polite"
         aria-label={`Messages du canal ${infos.nom}`}
       >
-        <div className="mb-6 flex gap-3 rounded-2xl border border-or/40 bg-or-pale p-4">
-          <LogoMarque className="h-9 w-auto flex-shrink-0" />
-          <p className="text-sm leading-relaxed text-encre">{infos.accueil}</p>
-        </div>
-
-        {visibles.length === 0 && (
-          <p className="py-8 text-center text-encre-douce">Aucun message pour l’instant. Lancez la conversation !</p>
-        )}
-
-        <ol className="flex flex-col gap-5">
+        <ol className="mx-auto flex min-h-full max-w-[760px] flex-col justify-end gap-3.5">
+          {visibles.length === 0 && (
+            <li className="my-auto py-8 text-center text-[15px] text-encre-douce">Aucun message pour l’instant. Lancez la conversation !</li>
+          )}
           {visibles.map((m, i) => {
             const jour = jours[i];
             const separateur = i === 0 || jours[i - 1] !== jour;
             const equipe = m.role === "equipe";
+            const moi = mesMessages.includes(m.id);
+            const r = ROLES[m.role] ?? ROLES.riverain;
+            const heure = (
+              <time dateTime={m.creeLe} title={dateLongue(m.creeLe)}>
+                {formatHeure.format(new Date(m.creeLe))}
+              </time>
+            );
             return (
               <Fragment key={m.id}>
                 {separateur && (
-                  <li className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.12em] text-encre-pale" aria-hidden>
-                    <span className="h-px flex-1 bg-sable" />
-                    {jour}
-                    <span className="h-px flex-1 bg-sable" />
-                  </li>
+                  <li className="mb-0.5 self-center rounded-full bg-sable px-3 py-1 text-[12.5px] font-bold text-encre-douce">{jour}</li>
                 )}
-                <li className={`flex gap-3 ${equipe ? "rounded-2xl bg-coeur-pale/60 p-3" : ""}`}>
-                  {equipe ? (
-                    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-papier p-1 ring-1 ring-coeur/30">
-                      <LogoMarque className="h-6 w-auto" />
-                    </span>
-                  ) : (
-                    <span
-                      className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-                      style={{ background: ROLES[m.role]?.couleur ?? "#6D5F58" }}
-                      aria-hidden
-                    >
-                      {initiales(m.auteur)}
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
-                      <span className="font-bold text-encre">{m.auteur}</span>
-                      <span className="text-xs font-semibold" style={{ color: ROLES[m.role]?.couleur }}>
-                        {ROLES[m.role]?.libelle}
-                        {m.organisation && ` · ${m.organisation}`}
-                      </span>
-                      <time className="text-xs text-encre-pale" dateTime={m.creeLe} title={dateLongue(m.creeLe)}>
-                        {maintenant ? ilYA(m.creeLe, maintenant) : ""}
-                      </time>
-                    </p>
-                    <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-encre">
+                {moi ? (
+                  <li className="flex flex-col items-end gap-1 pl-14 lg:pl-20">
+                    <p className="whitespace-pre-wrap break-words rounded-[18px_4px_18px_18px] bg-or-clair px-[13px] py-2.5 text-[15.5px] leading-[1.4] text-encre">
                       <TexteAvecLiens texte={m.texte} />
                     </p>
-                    {!equipe && (
-                      <div className="mt-1">
-                        <BoutonSignalerAbus type="message" id={m.id} canal={canal} onSignale={() => setMasques((l) => [...l, m.id])} />
-                      </div>
+                    <span className="text-[12.5px] text-[#8C7D74]">
+                      {heure} · Vous
+                    </span>
+                  </li>
+                ) : (
+                  <li className="flex gap-2 pr-9 lg:gap-2.5 lg:pr-20">
+                    {equipe ? (
+                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-papier p-1 ring-1 ring-coeur/30 lg:h-[34px] lg:w-[34px]">
+                        <LogoMarque className="h-5 w-auto" />
+                      </span>
+                    ) : (
+                      <Avatar nom={m.auteur} role={m.role} className="h-8 w-8 text-sm lg:h-[34px] lg:w-[34px] lg:text-[14.5px]" />
                     )}
-                  </div>
-                </li>
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13.5px]">
+                        <strong className="font-bold text-encre">{m.auteur}</strong>
+                        <span className="rounded-full px-[7px] text-xs font-bold" style={{ background: r.fond, color: r.couleur }}>
+                          {r.libelle}
+                        </span>
+                        {m.organisation && <span className="text-encre-douce">{m.organisation}</span>}
+                        <span className="text-[#8C7D74]">{heure}</span>
+                        {!equipe && (
+                          <BoutonSignalerAbus type="message" id={m.id} canal={canal} icone onSignale={() => setMasques((l) => [...l, m.id])} />
+                        )}
+                      </p>
+                      <p
+                        className={`whitespace-pre-wrap break-words rounded-[4px_18px_18px_18px] border px-[13px] py-2.5 text-[15.5px] leading-[1.4] text-encre lg:px-3.5 ${
+                          equipe ? "border-coeur-bord bg-[#FFFBFA]" : "border-sable bg-papier"
+                        }`}
+                      >
+                        <TexteAvecLiens texte={m.texte} />
+                      </p>
+                    </div>
+                  </li>
+                )}
               </Fragment>
             );
           })}
         </ol>
       </div>
 
-      <form ref={formulaire} onSubmit={envoyer} className="relative border-t border-sable bg-creme px-4 py-4 sm:px-6">
+      <form
+        ref={formulaire}
+        onSubmit={envoyer}
+        className="relative flex-shrink-0 border-t border-sable bg-papier px-3 pb-[calc(18px+env(safe-area-inset-bottom))] pt-2.5 lg:px-6 lg:pb-[18px] lg:pt-3.5"
+      >
         <PotDeMiel valeur={site} onValeur={setSite} />
-        {identiteAffichee ? (
-          <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <label className="block">
-              <span className="sr-only">Votre prénom ou pseudo</span>
-              <input
-                value={auteur}
-                onChange={(e) => setAuteur(e.target.value)}
-                placeholder="Votre prénom ou pseudo"
-                maxLength={40}
-                className={`${CHAMP} py-2 text-sm`}
-                autoComplete="given-name"
+        <div className="mx-auto flex max-w-[760px] flex-col gap-2.5 lg:gap-3">
+          {identiteAffichee ? (
+            <div className="flex flex-col gap-3 rounded-[18px] border border-or-clair bg-or-pale px-4 py-3.5">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-or-fonce">
+                {profil ? "Modifier votre nom" : "Pour votre premier message"}
+              </p>
+              <ChampsProfil
+                auteur={auteur}
+                onAuteur={setAuteur}
+                role={role}
+                onRole={setRole}
+                organisation={organisation}
+                onOrganisation={setOrganisation}
+              />
+            </div>
+          ) : (
+            profil && (
+              <p className="flex items-center gap-2 text-[13.5px] text-encre-douce">
+                <Avatar nom={profil.auteur} role={profil.role} className="h-[22px] w-[22px] text-[11.5px]" />
+                <span className="min-w-0 flex-1 truncate">
+                  Vous : <strong className="font-bold text-encre">{profil.auteur}</strong> · {ROLES[profil.role]?.libelle}
+                  {profil.organisation && ` · ${profil.organisation}`}
+                </span>
+                <button type="button" onClick={modifierIdentite} className="font-bold text-coeur hover:underline">
+                  Modifier
+                </button>
+              </p>
+            )
+          )}
+          <div className="flex items-end gap-2 lg:gap-2.5">
+            <label className="min-w-0 flex-1">
+              <span className="sr-only">Votre message</span>
+              <textarea
+                ref={zoneTexte}
+                value={texte}
+                onChange={(e) => setTexte(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(min-width: 1024px)").matches) {
+                    e.preventDefault();
+                    formulaire.current?.requestSubmit();
+                  }
+                }}
+                rows={1}
+                maxLength={1200}
+                placeholder="Écrire à tout le canal…"
+                className="block max-h-[140px] min-h-12 w-full resize-none rounded-3xl border border-sable-fonce bg-creme px-[18px] py-3 text-base leading-snug text-encre placeholder:text-encre-pale focus:border-or focus:outline-none focus:ring-4 focus:ring-or/25 lg:min-h-[50px] lg:px-5"
               />
             </label>
-            <label className="block">
-              <span className="sr-only">Vous êtes</span>
-              <select value={role} onChange={(e) => setRole(e.target.value as RoleAuteur)} className={`${CHAMP} py-2 text-sm`}>
-                {ROLES_PUBLICS.map((r) => (
-                  <option key={r} value={r}>
-                    {ROLES[r].libelle}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="sr-only">Votre structure (facultatif)</span>
-              <input
-                value={organisation}
-                onChange={(e) => setOrganisation(e.target.value)}
-                placeholder="Structure (facultatif)"
-                maxLength={60}
-                className={`${CHAMP} py-2 text-sm`}
-                autoComplete="organization"
-              />
-            </label>
-          </div>
-        ) : (
-          <p className="mb-2 flex flex-wrap items-center gap-2 text-sm text-encre-douce">
-            Vous écrivez en tant que <strong className="text-encre">{profil?.auteur}</strong>
-            <span style={{ color: profil ? ROLES[profil.role]?.couleur : undefined }} className="font-semibold">
-              {profil && ROLES[profil.role]?.libelle}
-              {profil?.organisation && ` · ${profil.organisation}`}
-            </span>
-            <button type="button" onClick={modifierIdentite} className="inline-flex items-center gap-1 font-semibold text-coeur hover:underline">
-              <PencilLine className="h-3.5 w-3.5" aria-hidden />
-              modifier
+            <button
+              type="submit"
+              disabled={envoi}
+              className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-coeur text-white shadow-[0_10px_22px_-12px_rgb(201_36_44/0.7)] transition-colors hover:bg-coeur-fonce disabled:opacity-60 lg:h-[50px] lg:w-[50px]"
+            >
+              <Send className="h-5 w-5" aria-hidden />
+              <span className="sr-only">Envoyer</span>
             </button>
-          </p>
-        )}
-        <div className="flex items-end gap-2">
-          <label className="flex-1">
-            <span className="sr-only">Votre message</span>
-            <textarea
-              value={texte}
-              onChange={(e) => setTexte(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(min-width: 1024px)").matches) {
-                  e.preventDefault();
-                  formulaire.current?.requestSubmit();
-                }
-              }}
-              rows={2}
-              maxLength={1200}
-              placeholder="Écrire un message…"
-              className={`${CHAMP} resize-none`}
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={envoi}
-            className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-coeur text-white shadow-chaude transition-colors hover:bg-coeur-fonce disabled:opacity-60"
-          >
-            <Send className="h-5 w-5" aria-hidden />
-            <span className="sr-only">Envoyer</span>
-          </button>
+          </div>
+          {erreur && (
+            <p role="alert" className="text-sm font-semibold text-coeur-fonce">
+              {erreur}
+            </p>
+          )}
         </div>
-        <div className="mt-2">
-          <MessageErreur>{erreur}</MessageErreur>
-        </div>
-        <p className="mt-1 text-xs text-encre-pale">
-          Visible par tous. Jamais de nom, de photo ni d’information de santé d’une personne accompagnée.
-        </p>
       </form>
     </div>
   );

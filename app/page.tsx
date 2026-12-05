@@ -215,7 +215,10 @@ export default async function Accueil() {
           {programme.actions.length > 0 ? (
             <ul className="grid grid-cols-1 overflow-hidden rounded-[22px] border border-sable bg-papier md:grid-cols-2">
               {programme.actions.map(({ a, s }) => (
-                <li key={a.id} className="border-b border-sable last:border-b-0 md:[&:nth-last-child(2):nth-child(odd)]:border-b-0 md:odd:border-r">
+                <li
+                  key={a.id}
+                  className="border-b border-sable last:border-b-0 md:odd:border-r md:[&:last-child:nth-child(odd)]:col-span-2 md:[&:last-child:nth-child(odd)]:border-r-0 md:[&:nth-last-child(2):nth-child(odd)]:border-b-0"
+                >
                   <Link href={`/action/${a.id}`} className="group flex h-full gap-3 px-3.5 py-4 text-encre transition-colors hover:bg-creme">
                     <PastilleCategorie action={a} className="h-10 w-10 rounded-xl" />
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -328,9 +331,9 @@ export default async function Accueil() {
       </div>
 
       {/* ── Envoi ─────────────────────────────────────────────────────── */}
-      <section className="mx-auto flex w-full max-w-md flex-col items-center gap-4 px-5 pb-10 pt-11 text-center sm:pb-14 sm:pt-16">
+      <section className="mx-auto flex w-full max-w-lg flex-col items-center gap-4 px-5 pb-10 pt-11 text-center sm:pb-14 sm:pt-16">
         <p className="font-display text-[22px] font-extrabold leading-[1.3] tracking-[-0.015em] text-encre sm:text-[28px]">
-          Ici, personne n’est de passage :<br />
+          Ici, personne n’est de passage&nbsp;:<br />
           chacun est attendu.
         </p>
         <Link

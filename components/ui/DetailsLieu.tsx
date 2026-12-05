@@ -54,7 +54,7 @@ export function TuilesAides({ action, className = "" }: { action: Maraude; class
           >
             <Icone nom={AIDES[a].icone} className="h-5 w-5" />
           </span>
-          <span className="max-w-full truncate text-[12.5px] font-bold leading-tight text-encre-moyenne" aria-hidden>
+          <span className="whitespace-nowrap text-[12.5px] font-bold leading-tight tracking-[-0.01em] text-encre-moyenne" aria-hidden>
             {AIDES[a].court}
           </span>
           <span className="sr-only">{AIDES[a].libelle}</span>
@@ -194,14 +194,16 @@ export function HorairesSemaine({ action, instant, className = "" }: { action: M
           {JOURS.map((j) => {
             const plages = libellePlages(action, j);
             const aujourdhui = j === instant.jour;
-            const fond = aujourdhui ? "bg-or-pale font-bold" : "font-semibold";
+            const fond = aujourdhui ? "bg-or-pale" : "";
+            const graisseJour = aujourdhui ? "font-bold" : "font-semibold";
+            const graisseHeures = plages ? graisseJour : "font-normal";
             return (
               <tr key={j} className={plages ? "text-encre" : "text-encre-douce"}>
-                <th scope="row" className={`rounded-l-xl px-2.5 py-[9px] text-left ${fond}`}>
+                <th scope="row" className={`rounded-l-xl px-2.5 py-[9px] text-left ${fond} ${graisseJour}`}>
                   {j}
                   {aujourdhui && <span className="ml-1.5 rounded-full bg-or px-2 py-0.5 align-[1px] text-[11.5px] font-bold text-encre">aujourd’hui</span>}
                 </th>
-                <td className={`rounded-r-xl px-2.5 py-[9px] text-right ${fond} ${plages ? "" : "font-normal"}`}>{plages ?? "Fermé"}</td>
+                <td className={`rounded-r-xl px-2.5 py-[9px] text-right ${fond} ${graisseHeures}`}>{plages ?? "Fermé"}</td>
               </tr>
             );
           })}

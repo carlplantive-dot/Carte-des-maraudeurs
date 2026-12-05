@@ -29,7 +29,7 @@ export const AUTRES_EVENEMENTS: Evenement[] = [
   //   horaires: "de 15h à 17h",
   //   lieu: "Église Saint-Merry",
   //   resume: "Un goûter partagé entre bénévoles, voisins et personnes de la rue.",
-  //   href: "/echanges?canal=acteurs",
+  //   href: "/echanges/acteurs",
   // },
 ];
 

@@ -11,9 +11,9 @@ export default function BandeauUrgence({ className = "" }: { className?: string 
         </span>
         <span className="flex flex-wrap gap-2">
           {[
-            { n: "115", t: "Samu social" },
-            { n: "15", t: "SAMU" },
-            { n: "112", t: "Urgences" },
+            { n: "115", t: "Mise à l’abri" },
+            { n: "15", t: "Urgence médicale" },
+            { n: "112", t: "Tout téléphone" },
           ].map((u) => (
             <a
               key={u.n}

@@ -78,7 +78,7 @@ export default async function PageNoel() {
               Je participe
             </a>
             <Link
-              href="/echanges?canal=noel"
+              href="/echanges/noel"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-7 py-4 font-bold text-white hover:bg-white/10"
             >
               <MessagesSquare className="h-4 w-4" aria-hidden />

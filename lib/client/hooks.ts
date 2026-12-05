@@ -130,3 +130,16 @@ export function useMonte(): boolean {
     () => false
   );
 }
+
+/** Vrai quand la requête média correspond (faux pendant le rendu serveur). */
+export function useRequeteMedia(requete: string): boolean {
+  return useSyncExternalStore(
+    (rappel) => {
+      const mq = window.matchMedia(requete);
+      mq.addEventListener("change", rappel);
+      return () => mq.removeEventListener("change", rappel);
+    },
+    () => window.matchMedia(requete).matches,
+    () => false
+  );
+}
