@@ -69,6 +69,7 @@
 @theme inline {
   --font-display: var(--font-jakarta), var(--font-source), "Segoe UI", system-ui, sans-serif;
   --font-sans: var(--font-source), "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-formule: var(--font-serif-formule), Georgia, serif; /* la formule de l'accueil */
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────── */

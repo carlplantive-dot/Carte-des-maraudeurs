@@ -96,39 +96,41 @@ export default async function Accueil() {
   return (
     <>
       {/* ── Le premier écran, sur la nuit ───────────────────────────────
-          Accroche, les deux portes, les numéros d'urgence, puis la ville
-          éclairée qui se fond dans la page. Il remplit l'écran. */}
-      <section className="premier-ecran flex flex-col overflow-hidden bg-gradient-to-b from-nuit from-45% to-nuit-claire text-center text-white">
-        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-5 px-5 pb-3 pt-7 sm:gap-7 sm:pt-12">
-          <p className="text-[11.5px] font-bold uppercase leading-[1.7] tracking-[0.16em] text-nuit-texte sm:text-[13px]">
-            {quartiers.slice(0, 3).join(" · ")}
-            <br className="sm:hidden" />
-            <span className="hidden sm:inline"> · </span>
-            {quartiers.slice(3).join(" · ")}
-          </p>
-          <div className="flex flex-col items-center gap-3">
-            <h1 className="font-display text-[31px] font-extrabold leading-[1.14] tracking-[-0.025em] sm:text-5xl lg:text-[3.4rem]">
+          La formule d'abord (une seule police, un seul blanc), les quartiers
+          en signature, les deux portes, les numéros d'urgence et les toits.
+          Il remplit l'écran ; l'aube fait ensuite le passage vers le clair. */}
+      <section className="premier-ecran flex flex-col overflow-hidden bg-nuit text-center text-white">
+        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-6 px-5 pb-4 pt-7 sm:gap-8 sm:pt-12">
+          <div className="flex flex-col items-center gap-3.5 sm:gap-5">
+            <h1 className="font-formule text-[29px] font-normal leading-[1.12] tracking-[-0.01em] sm:text-5xl lg:text-[3.5rem]">
               Sous les pierres
               <br />
               du vieux Paris
               <br />
               <span className="text-or-vif">bat un cœur fraternel.</span>
             </h1>
-            <p className="max-w-[300px] text-balance text-[17px] font-semibold leading-[1.45] text-nuit-texte sm:max-w-md sm:text-xl">
+            <p className="max-w-[340px] text-balance font-formule text-[29px] leading-[1.12] tracking-[-0.01em] sm:max-w-2xl sm:text-5xl lg:text-[3.5rem]">
               Ensemble, veillons sur ceux qui vivent dans nos rues.
             </p>
+            <span className="mt-1 h-0.5 w-7 rounded-full bg-or" aria-hidden />
+            <p className="font-formule text-[15px] leading-[1.6] sm:text-lg">
+              {quartiers.slice(0, 3).join(" · ")}
+              <br className="sm:hidden" />
+              <span className="hidden sm:inline"> · </span>
+              {quartiers.slice(3).join(" · ")}
+            </p>
           </div>
-          <div className="flex w-full flex-col gap-2.5 sm:max-w-xl sm:flex-row sm:gap-3">
+          <div className="flex w-full flex-col gap-2.5 sm:max-w-2xl sm:flex-row sm:gap-3">
             <Link
               href="/aide"
-              className="flex h-[58px] items-center justify-center gap-2.5 rounded-full bg-or text-[19px] font-bold text-nuit shadow-[0_14px_30px_-14px_rgb(238_186_74/0.55)] transition-colors hover:bg-or-vif sm:flex-1"
+              className="flex h-[76px] items-center justify-center gap-3 rounded-full bg-or text-[23px] font-extrabold tracking-[-0.01em] text-nuit shadow-[0_18px_36px_-14px_rgb(238_186_74/0.65)] transition-colors hover:bg-or-vif sm:flex-[1.4]"
             >
-              <Search className="h-[22px] w-[22px]" aria-hidden />
+              <Search className="h-7 w-7" strokeWidth={2.4} aria-hidden />
               Trouver une aide
             </Link>
             <Link
               href="/aider"
-              className="flex h-[54px] items-center justify-center gap-2.5 rounded-full border border-white/30 bg-white/[0.06] text-[18px] font-bold text-white transition-colors hover:border-white/50 hover:bg-white/[0.12] sm:h-[58px] sm:flex-1"
+              className="flex h-[54px] items-center justify-center gap-2.5 rounded-full border border-white/30 bg-white/[0.06] text-[18px] font-bold text-white transition-colors hover:border-white/50 hover:bg-white/[0.12] sm:h-[76px] sm:flex-1"
             >
               <HandHeart className="h-[22px] w-[22px]" aria-hidden />
               Je veux servir
@@ -155,13 +157,15 @@ export default async function Accueil() {
             </div>
           </div>
         </div>
-        <Toits couleur="#FFFAF2" fenetres="rgba(21,32,59,0.22)" className="mt-2" />
+        <Toits />
       </section>
+      {/* L'aube : de la nuit des toits au crème de la page. */}
+      <div aria-hidden className="h-[150px] bg-[linear-gradient(180deg,#0B1428_0%,#2B2F55_22%,#7A5A78_48%,#E8B89A_76%,#FFFAF2_100%)]" />
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         {/* ── L'événement à venir ──────────────────────────────────────── */}
         {prochain && (
-          <section aria-labelledby="titre-evenement" className="pt-7 sm:pt-12">
+          <section aria-labelledby="titre-evenement" className="pt-2 sm:pt-6">
             <div className="mb-3 flex items-baseline justify-between gap-3">
               <h2 id="titre-evenement" className={`inline-flex items-center gap-2 ${SURTITRE} text-coeur`}>
                 <CalendarHeart className="h-4 w-4" aria-hidden />
