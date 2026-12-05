@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Serif_Display, Plus_Jakarta_Sans, Source_Sans_3 } from "next/font/google";
+import { Plus_Jakarta_Sans, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import Navigation from "@/components/layout/Navigation";
 import PiedDePage from "@/components/layout/PiedDePage";
@@ -11,14 +11,6 @@ const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-jakarta",
   weight: ["700", "800"],
-  display: "swap",
-});
-
-// La formule de l'accueil, choisie par Carlito le 2026-12-05.
-const serifFormule = DM_Serif_Display({
-  subsets: ["latin"],
-  variable: "--font-serif-formule",
-  weight: "400",
   display: "swap",
 });
 
@@ -76,7 +68,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${jakarta.variable} ${serifFormule.variable} ${sourceSans.variable} antialiased`}>
+    <html lang="fr" className={`${jakarta.variable} ${sourceSans.variable} antialiased`}>
       <head>
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="icon" type="image/png" href="/favicon.png" />

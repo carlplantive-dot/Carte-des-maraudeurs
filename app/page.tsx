@@ -96,24 +96,22 @@ export default async function Accueil() {
   return (
     <>
       {/* ── Le premier écran, sur la nuit ───────────────────────────────
-          La formule d'abord (une seule police, un seul blanc), les quartiers
-          en signature, les deux portes, les numéros d'urgence et les toits.
+          La formule en deux temps (la première phrase en petit, « Ensemble,
+          veillons… » en grand), les quartiers en signature, les deux portes, les numéros d'urgence et les toits.
           Il remplit l'écran ; l'aube fait ensuite le passage vers le clair. */}
       <section className="premier-ecran flex flex-col overflow-hidden bg-nuit text-center text-white">
         <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-6 px-5 pb-4 pt-7 sm:gap-8 sm:pt-12">
-          <div className="flex flex-col items-center gap-3.5 sm:gap-5">
-            <h1 className="font-formule text-[29px] font-normal leading-[1.12] tracking-[-0.01em] sm:text-5xl lg:text-[3.5rem]">
-              Sous les pierres
-              <br />
-              du vieux Paris
+          <div className="flex flex-col items-center gap-4 sm:gap-6">
+            <p className="font-display text-[17px] font-bold leading-[1.35] tracking-[-0.01em] sm:text-[22px]">
+              Sous les pierres du vieux Paris
               <br />
               <span className="text-or-vif">bat un cœur fraternel.</span>
-            </h1>
-            <p className="max-w-[340px] text-balance font-formule text-[29px] leading-[1.12] tracking-[-0.01em] sm:max-w-2xl sm:text-5xl lg:text-[3.5rem]">
-              Ensemble, veillons sur ceux qui vivent dans nos rues.
             </p>
-            <span className="mt-1 h-0.5 w-7 rounded-full bg-or" aria-hidden />
-            <p className="font-formule text-[15px] leading-[1.6] sm:text-lg">
+            <h1 className="max-w-[350px] text-balance font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:max-w-3xl sm:text-[3.4rem] lg:text-[4rem]">
+              Ensemble, veillons sur ceux qui vivent dans nos rues.
+            </h1>
+            <span className="h-0.5 w-7 rounded-full bg-or" aria-hidden />
+            <p className="font-display text-[14px] font-bold leading-[1.6] sm:text-base">
               {quartiers.slice(0, 3).join(" · ")}
               <br className="sm:hidden" />
               <span className="hidden sm:inline"> · </span>
