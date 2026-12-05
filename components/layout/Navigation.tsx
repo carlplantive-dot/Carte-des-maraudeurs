@@ -19,7 +19,7 @@ function sectionActive(chemin: string, s: Section) {
 const TITRES_TELEPHONE: { prefixe: string; titre: string; sous?: string }[] = [
   { prefixe: "/carte", titre: "Carte des veilleurs", sous: "Lieux, maraudes, paroisses, commerces" },
   { prefixe: "/aide", titre: "Trouver une aide", sous: "Deux questions, puis la carte" },
-  { prefixe: "/horaires", titre: "Horaires", sous: "Qui passe où, et quand ?" },
+  { prefixe: "/horaires", titre: "Horaires", sous: "Le programme de la semaine" },
   { prefixe: "/echanges", titre: "Échanges", sous: "Mes canaux de conversation" },
   { prefixe: "/evenements", titre: "Événements", sous: "Les rendez-vous du quartier" },
   { prefixe: "/noel", titre: "Événements", sous: "Le Noël des sans-abris" },
