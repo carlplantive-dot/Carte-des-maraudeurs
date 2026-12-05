@@ -73,7 +73,7 @@ export default function ProgrammeSemaine({ actions, jourInitial, mois }: Props) 
                 role="tab"
                 aria-selected={actif}
                 onClick={() => setJour(j)}
-                className={`flex flex-shrink-0 flex-col items-center rounded-2xl border px-4 py-2 transition-colors lg:flex-1 ${
+                className={`flex flex-shrink-0 flex-col items-center rounded-2xl border px-3.5 py-1.5 transition-colors sm:px-4 sm:py-2 lg:flex-1 ${
                   actif ? "border-encre bg-encre text-white" : "border-sable bg-papier text-encre hover:border-or"
                 }`}
               >
@@ -115,7 +115,7 @@ export default function ProgrammeSemaine({ actions, jourInitial, mois }: Props) 
         </div>
       </div>
 
-      <div className="mt-6 flex justify-end lg:hidden">
+      <div className="mt-4 flex justify-end lg:hidden">
         <Link
           href={`/carte?jour=${jour}`}
           className="inline-flex items-center gap-1.5 rounded-full border border-sable-fonce bg-papier px-4 py-2 text-sm font-semibold text-encre hover:border-or hover:bg-or-pale"
