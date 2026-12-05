@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Crosshair, List, LocateFixed, Map as IconeCarte, Search, SlidersHorizontal, Star, X } from "lucide-react";
+import { ChevronDown, Crosshair, List, LocateFixed, Map as IconeCarte, Search, SlidersHorizontal, Star, X, Clock } from "lucide-react";
 import CarteLeaflet from "@/components/carte/CarteLeaflet";
 import FicheLieu from "@/components/carte/FicheLieu";
 import {
@@ -123,7 +123,10 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   const [commercesValides, setCommercesValides] = useState<Commerce[]>([]);
   const [position, setPosition] = useState<[number, number] | null>(null);
   const [messageGeo, setMessageGeo] = useState<string | null>(null);
-  const [recadrage, setRecadrage] = useState(0);
+  // Arrivée depuis « Trouver une aide » (filtres dans l'adresse) : la carte se cadre d'emblée sur les résultats.
+  const [recadrage, setRecadrage] = useState(() =>
+    !initial.selection && (initial.aides.length > 0 || initial.quand !== "tout" || initial.famille !== "tout") ? 1 : 0
+  );
 
   const maintenant = useMaintenant() ?? 0;
   const instant = useMemo<InstantParis>(() => instantParis(new Date(maintenant)), [maintenant]);
@@ -587,6 +590,18 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
                 ))}
               </div>
               <div className="sans-barre pointer-events-auto -mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1" role="group" aria-label="Pour quel besoin ?">
+                {quand !== "tout" && (
+                  <button
+                    type="button"
+                    onClick={() => setQuand("tout")}
+                    className="inline-flex flex-shrink-0 items-center gap-1 rounded-full bg-nuit px-2.5 py-1 text-[12px] font-semibold text-white shadow-douce"
+                    aria-label={`Retirer le filtre : ${estJour(quand) ? quand : QUAND.find((x) => x.id === quand)?.libelle}`}
+                  >
+                    <Clock className="h-3.5 w-3.5 text-or" aria-hidden />
+                    {estJour(quand) ? quand : QUAND.find((x) => x.id === quand)?.libelle}
+                    <X className="h-3 w-3" aria-hidden />
+                  </button>
+                )}
                 {TOUTES_AIDES.map((c) => (
                   <button
                     key={c}

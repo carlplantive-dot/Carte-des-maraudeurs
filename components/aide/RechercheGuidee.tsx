@@ -13,13 +13,14 @@ const BESOINS: Aide[] = ["repas", "abri", "douche", "vetements", "ecoute", "soci
 
 type Quand = "maintenant" | "aujourdhui" | "tout" | Jour;
 
-/** L'adresse de la liste, avec les réponses déjà posées en filtres. */
+/** L'adresse de la carte, avec les réponses déjà posées en filtres. */
 function adresse(aides: Aide[], quand: Quand): string {
   const p = new URLSearchParams();
   if (aides.length > 0) p.set("aide", aides.join(","));
   if (quand === "maintenant" || quand === "aujourdhui") p.set("quand", quand);
   else if (quand !== "tout") p.set("jour", quand);
-  p.set("vue", "liste");
+  // On arrive sur la carte, les filtres déjà posés.
+  p.set("vue", "carte");
   return `/carte?${p.toString()}`;
 }
 

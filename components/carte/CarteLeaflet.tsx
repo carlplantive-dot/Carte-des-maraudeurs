@@ -204,7 +204,15 @@ export default function CarteLeaflet({ lieux, selection, onSelection, position, 
     if (!map || recadrage === 0) return;
     const points = lieux.filter((l) => l.lat !== undefined && l.lng !== undefined).map((l) => [l.lat!, l.lng!] as [number, number]);
     if (points.length === 0) map.setView(CENTRE_COEUR, 15);
-    else map.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 17 });
+    else {
+      // Sur téléphone, la recherche et les filtres couvrent le haut de la carte, le bouton « liste » le bas.
+      const mobile = window.innerWidth < 1024;
+      map.fitBounds(L.latLngBounds(points), {
+        paddingTopLeft: [32, mobile ? 175 : 40],
+        paddingBottomRight: [mobile ? 64 : 40, mobile ? 90 : 40],
+        maxZoom: 17,
+      });
+    }
     // Seul un nouveau recadrage déclenche l'effet, pas chaque changement de liste.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recadrage]);
