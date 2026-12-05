@@ -489,18 +489,21 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
         ) : (
           <div className="flex-1 overflow-y-auto">
             {/* En-tête fixe : recherche, moment, accès aux filtres et nombre de résultats */}
-            <div className="sticky top-0 z-10 flex flex-col gap-2.5 border-b border-sable bg-creme/95 px-4 pb-3 pt-4 backdrop-blur">
-              <h2 className="font-display text-xl font-semibold tracking-tight">Où trouver de l’aide</h2>
-              {champRecherche}
-              <p className="-mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Je cherche</p>
-              {choixFamille}
+            <div className="sticky top-0 z-10 flex flex-col gap-2 border-b border-sable bg-creme/95 px-4 pb-2.5 pt-3 backdrop-blur">
               <div className="flex items-center gap-3">
+                <h2 className="flex-shrink-0 font-display text-lg font-semibold tracking-tight">Où trouver de l’aide</h2>
+                <div className="min-w-0 flex-1 [&_input]:py-2">{champRecherche}</div>
+              </div>
+              {/* Types puis réglages sur des lignes qui se suivent, sans ligne à moitié vide. */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <div className="contents [&_button]:px-2.5 [&_button]:py-1 [&>div]:contents">{choixFamille}</div>
+                <span className="mx-1 h-5 w-px bg-sable-fonce" aria-hidden />
                 <button
                   type="button"
                   onClick={() => setFiltresBureau((o) => !o)}
                   aria-expanded={filtresBureau}
                   aria-controls="filtres-bureau"
-                  className={`inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors ${
+                  className={`inline-flex flex-shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-semibold transition-colors ${
                     filtresBureau ? "border-encre bg-encre text-white" : "border-sable-fonce bg-papier text-encre hover:border-or"
                   }`}
                 >
@@ -513,7 +516,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
                   )}
                   <ChevronDown className={`h-3.5 w-3.5 transition-transform ${filtresBureau ? "rotate-180" : ""}`} aria-hidden />
                 </button>
-                <div className="min-w-0 flex-1">{resume}</div>
+                <div className="ml-1 flex-1 whitespace-nowrap">{resume}</div>
               </div>
               {!filtresBureau && aides.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
