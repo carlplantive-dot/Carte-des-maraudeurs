@@ -80,6 +80,8 @@ export interface Maraude {
   source_url?: string;
   /** Date de la dernière vérification de la fiche, au format AAAA-MM-JJ. */
   verifie_le?: string;
+  /** Jusqu'à quand, ou à quelle date, l'information de la source vaut (« Guide 2025-2026, paru le 24 novembre 2025 »). */
+  validite?: string;
 
   // ── Lieux d'accueil détaillés (fiches Soliguide) ──────────────────────────
   /** Lieu clé du quartier : mis en avant sur la carte et sur le site. */

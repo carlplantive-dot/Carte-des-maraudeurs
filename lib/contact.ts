@@ -14,12 +14,13 @@ export function formatTelephone(brut: string): string {
 
 /**
  * Découpe un champ « contact » libre (« 01 44 78 39 00 | contact@… ») en
- * moyens de contact cliquables.
+ * moyens de contact cliquables. La barre oblique ne sépare que des numéros
+ * (« 01… / 06… ») : celle d'une adresse web (« site.fr/page ») est gardée.
  */
 export function moyensDeContact(contact?: string): MoyenContact[] {
   if (!contact?.trim()) return [];
   const morceaux = contact
-    .split(/\s*[|/;,]\s*|\s+-\s+/)
+    .split(/\s*[|;,]\s*|\s+\/\s+|(?<=\d)\s*\/\s*(?=[\d+])|\s+-\s+/)
     .map((m) => m.trim())
     .filter(Boolean);
   const resultat: MoyenContact[] = [];

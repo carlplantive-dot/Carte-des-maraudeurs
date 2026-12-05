@@ -24,7 +24,7 @@ const urlDuSite =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 const DESCRIPTION =
-  "Sous les pierres du vieux Paris bat un cœur fraternel. Ensemble, veillons sur ceux qui vivent dans nos rues : maraudes, repas, accueils, commerces solidaires, paroisses et voisins du Châtelet et des alentours, réunis en un seul lieu.";
+  "De Châtelet à Notre-Dame, sous les pierres du vieux Paris bat un cœur fraternel. Ensemble, veillons sur ceux qui vivent dans nos rues : maraudes, repas, accueils, commerces solidaires, paroisses et voisins du Châtelet et des alentours, réunis en un seul lieu.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(urlDuSite),

@@ -52,11 +52,19 @@
 import { Maraude, Jour, TypeAide } from "@/types/maraude";
 import { maraudes as staticMaraudes } from "@/data/maraudes";
 import { FICHES_REMPLACEES, IDS_LIEUX_CLES, lieuxCles } from "@/data/lieuxCles";
+import { IDS_LIEUX_GUIDE, lieuxGuide } from "@/data/guideSolidarite";
 
-/** Les lieux clés (fiches Soliguide détaillées) sont toujours présents et priment. */
+/**
+ * Les lieux clés (fiches Soliguide détaillées) et les lieux relevés dans le guide
+ * « Solidarité à Paris » de la Ville sont toujours présents et priment.
+ */
 function avecLieuxCles(maraudes: Maraude[]): Maraude[] {
   const remplacee = (m: Maraude) => FICHES_REMPLACEES.some((r) => r.nom.test(m.nom) && r.adresse.test(m.adresse));
-  return [...lieuxCles, ...maraudes.filter((m) => !IDS_LIEUX_CLES.has(m.id) && !remplacee(m))];
+  return [
+    ...lieuxCles,
+    ...lieuxGuide,
+    ...maraudes.filter((m) => !IDS_LIEUX_CLES.has(m.id) && !IDS_LIEUX_GUIDE.has(m.id) && !remplacee(m)),
+  ];
 }
 
 const SHEET_ID =

@@ -58,7 +58,7 @@ const html = `<!doctype html>
     <div>
       <p class="surtitre">Châtelet · Les Halles · Le Marais · Les îles</p>
       <h1>Cœur de Paris</h1>
-      <p class="formule">Sous les pierres du vieux Paris<br><span>bat un cœur fraternel.</span></p>
+      <p class="formule">De Châtelet à Notre-Dame,<br>sous les pierres du vieux Paris<br><span>bat un cœur fraternel.</span></p>
       <p class="envoi">Ensemble, veillons sur ceux qui vivent dans nos rues.</p>
     </div>
   </div>

@@ -103,7 +103,8 @@ export default async function Accueil() {
         <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-6 px-5 pb-4 pt-7 sm:gap-8 sm:pt-12">
           <div className="flex flex-col items-center gap-4 sm:gap-6">
             <p className="font-display text-[17px] font-bold leading-[1.35] tracking-[-0.01em] sm:text-[22px]">
-              Sous les pierres du vieux Paris
+              De Châtelet à Notre-Dame,
+              <br className="sm:hidden" /> sous les pierres du vieux Paris
               <br />
               <span className="text-or-vif">bat un cœur fraternel.</span>
             </p>

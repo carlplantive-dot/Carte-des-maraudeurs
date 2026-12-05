@@ -25,10 +25,11 @@ export interface Paroisse {
 }
 
 /** D'où viennent les fiches des paroisses (affiché au pied de chacune). */
-export const SOURCE_PAROISSES = {
+export const SOURCE_PAROISSES: { source: string; url: string; verifieLe: string; validite?: string } = {
   source: "Diocèse de Paris, fiches des paroisses",
   url: "https://dioceseparis.fr",
   verifieLe: "2026-12-04",
+  validite: "Fiches du diocèse relevées le 4 décembre 2026",
 };
 
 export const paroisses: Paroisse[] = [
@@ -158,8 +159,8 @@ export const paroisses: Paroisse[] = [
     quartier: "Beaubourg",
     lat: 48.8592,
     lng: 2.3508,
-    presentation: "Face à Beaubourg. Son oratoire, au 76 rue de la Verrerie, accueille la Communauté de Sant’Egidio : maraude des étudiants, Jeunes pour la Paix et repas du dimanche.",
-    associations: ["Communauté Sant'Egidio"],
+    presentation: "Face à Beaubourg. Petits-déjeuners chaque matin et déjeuner le dimanche au 76 rue de la Verrerie, où l’oratoire accueille aussi la Communauté de Sant’Egidio : maraude des étudiants, Jeunes pour la Paix et repas du dimanche.",
+    associations: ["Communauté Sant'Egidio", "Paroisse Saint-Merry"],
     telephone: "01 42 71 93 93",
     email: "secretariat@saintmerry.org",
     site_web: "http://www.saintmerry.org",
