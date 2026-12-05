@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { CalendarClock, Map } from "lucide-react";
+import { CalendarClock } from "lucide-react";
 import ProgrammeSemaine from "@/components/horaires/ProgrammeSemaine";
 import EnTete from "@/components/ui/EnTete";
 import { getActionsCoeur } from "@/lib/initiatives";
-import { BOUTON_CONTOUR } from "@/lib/styles";
 import { instantParis } from "@/lib/time";
 
 export const revalidate = 300;
@@ -23,12 +21,6 @@ export default async function PageHoraires() {
         icone={CalendarClock}
         surtitre="Horaires"
         titre="Qui passe où, et quand ?"
-        actions={
-          <Link href="/carte" className={BOUTON_CONTOUR}>
-            <Map className="h-4 w-4" aria-hidden />
-            Voir sur la carte
-          </Link>
-        }
       >
         <p>
           Le programme de la semaine des maraudes, repas et accueils du cœur de Paris. Les horaires peuvent évoluer :

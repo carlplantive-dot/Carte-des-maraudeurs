@@ -151,10 +151,10 @@ export default async function VueEchanges({ canal, mode }: { canal: CanalId; mod
       {conversation}
 
       {contacts && (
-        <aside aria-labelledby="titre-contacts" className="hidden min-h-0 w-[340px] flex-shrink-0 flex-col border-l border-sable bg-papier lg:flex">
-          <div className="flex flex-col gap-3 px-5 pb-2 pt-5">
+        <aside aria-labelledby="titre-contacts" className="hidden min-h-0 w-[300px] flex-shrink-0 flex-col border-l border-sable bg-papier lg:flex">
+          <div className="flex flex-col gap-3 px-4 pb-1 pt-4">
             <div className="flex items-baseline justify-between gap-2">
-              <h2 id="titre-contacts" className="text-lg font-bold text-encre">
+              <h2 id="titre-contacts" className="text-base font-bold text-encre">
                 Contacts <span className="text-[15px] font-semibold text-encre-douce">{nbContacts}</span>
               </h2>
               {CARTE_DU_CANAL[canal] && (
@@ -165,7 +165,7 @@ export default async function VueEchanges({ canal, mode }: { canal: CanalId; mod
               )}
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
             <Contacts fiches={contacts.fiches} couleur={apparence.couleur} fond={apparence.fond} intro={contacts.intro} compact />
           </div>
         </aside>

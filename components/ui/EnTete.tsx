@@ -14,7 +14,7 @@ interface Props {
 export default function EnTete({ icone: IconeEnTete, surtitre, titre, children, actions, aside }: Props) {
   return (
     <header className="bg-creme">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 pb-4 pt-6 sm:px-6 sm:pb-8 sm:pt-10 lg:grid-cols-[1fr_auto] lg:items-end">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 pb-4 pt-6 sm:px-6 sm:pb-8 sm:pt-10 lg:pb-5 lg:pt-7 lg:grid-cols-[1fr_auto] lg:items-end">
         <div className="animate-apparition">
           {surtitre && (
             <p className="mb-1.5 inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.14em] text-coeur">
@@ -22,7 +22,7 @@ export default function EnTete({ icone: IconeEnTete, surtitre, titre, children, 
               {surtitre}
             </p>
           )}
-          <h1 className="max-w-3xl text-balance font-display text-[30px] font-extrabold leading-[1.1] tracking-[-0.02em] text-encre sm:text-[44px]">
+          <h1 className="max-w-3xl text-balance font-display text-[30px] font-extrabold leading-[1.1] tracking-[-0.02em] text-encre sm:text-[44px] lg:text-[40px]">
             {titre}
           </h1>
           {children && <div className="mt-2 max-w-2xl text-pretty text-[17px] leading-relaxed text-encre-douce">{children}</div>}

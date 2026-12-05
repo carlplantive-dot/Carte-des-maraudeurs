@@ -51,7 +51,7 @@ export default function RechercheGuidee({ jourDuJour }: { jourDuJour: Jour }) {
   const aller = (quand: Quand) => router.push(adresse(aides, quand));
 
   return (
-    <section ref={bloc} aria-labelledby="titre-question" className="scroll-mt-20 rounded-[1.75rem] border border-sable bg-papier p-4 shadow-douce sm:rounded-[2rem] sm:p-8">
+    <section ref={bloc} aria-labelledby="titre-question" className="scroll-mt-20 rounded-[1.75rem] border border-sable bg-papier p-4 shadow-douce sm:rounded-[2rem] sm:p-8 lg:px-8 lg:py-6">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-encre-douce">Question {etape} sur 2</p>
         <div className="flex gap-1.5" aria-hidden>
@@ -62,11 +62,11 @@ export default function RechercheGuidee({ jourDuJour }: { jourDuJour: Jour }) {
 
       {etape === 1 ? (
         <div className="animate-apparition">
-          <h2 id="titre-question" className="mt-2.5 font-display text-[1.6rem] font-bold leading-tight tracking-tight sm:mt-3 sm:text-3xl sm:font-semibold">
+          <h2 id="titre-question" className="mt-2.5 font-display text-[1.6rem] font-bold leading-tight tracking-tight sm:mt-3 sm:text-3xl sm:font-semibold lg:mt-2 lg:text-[1.75rem]">
             De quoi avez-vous besoin ?
           </h2>
           <p className="mt-1 text-encre-douce">Plusieurs choix possibles.</p>
-          <ul className="mt-4 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-2.5">
+          <ul className="mt-4 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-2.5 lg:mt-4">
             {BESOINS.map((a) => {
               const actif = aides.includes(a);
               return (
@@ -76,7 +76,7 @@ export default function RechercheGuidee({ jourDuJour }: { jourDuJour: Jour }) {
                     aria-pressed={actif}
                     aria-label={AIDES[a].libelle}
                     onClick={() => basculer(a)}
-                    className={`relative flex h-full w-full flex-col items-center gap-1.5 rounded-2xl border-2 px-1.5 py-2.5 text-center transition sm:flex-row sm:gap-3 sm:p-3 sm:text-left ${
+                    className={`relative flex h-full w-full flex-col items-center gap-1.5 rounded-2xl border-2 px-1.5 py-2.5 text-center transition sm:flex-row sm:gap-3 sm:p-3 sm:text-left lg:py-2 ${
                       actif ? "border-encre bg-creme" : "border-sable bg-papier hover:border-or"
                     }`}
                   >
@@ -100,7 +100,7 @@ export default function RechercheGuidee({ jourDuJour }: { jourDuJour: Jour }) {
               );
             })}
           </ul>
-          <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6">
+          <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6 lg:mt-4">
             <button
               type="button"
               onClick={() => setEtape(2)}
@@ -118,13 +118,13 @@ export default function RechercheGuidee({ jourDuJour }: { jourDuJour: Jour }) {
         </div>
       ) : (
         <div className="animate-apparition">
-          <h2 id="titre-question" className="mt-2.5 font-display text-[1.6rem] font-bold leading-tight tracking-tight sm:mt-3 sm:text-3xl sm:font-semibold">
+          <h2 id="titre-question" className="mt-2.5 font-display text-[1.6rem] font-bold leading-tight tracking-tight sm:mt-3 sm:text-3xl sm:font-semibold lg:mt-2 lg:text-[1.75rem]">
             Quand ?
           </h2>
           <p className="mt-1 text-encre-douce">
             {aides.length > 0 ? `Pour : ${aides.map((a) => AIDES[a].court.toLowerCase()).join(", ")}.` : "Pour tous les besoins."}
           </p>
-          <ul className="mt-4 grid grid-cols-1 gap-2 sm:mt-6 sm:grid-cols-2 sm:gap-2.5">
+          <ul className="mt-4 grid grid-cols-1 gap-2 sm:mt-6 sm:grid-cols-2 sm:gap-2.5 lg:mt-4">
             <li>
               <ChoixQuand icone={<Clock className="h-5 w-5" aria-hidden />} titre="Maintenant" detail="Ce qui est ouvert en ce moment" onClick={() => aller("maintenant")} />
             </li>

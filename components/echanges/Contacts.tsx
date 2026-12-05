@@ -142,31 +142,52 @@ function CarteContact({ fiche, couleur, fond }: { fiche: FicheContact; couleur: 
 }
 
 function LigneContact({ fiche }: { fiche: FicheContact }) {
+  // Colonne serrée : le nom, puis une rangée de petites pastilles. Chaque pastille porte la coordonnée
+  // complète (bulle au survol et lecteur d'écran) : rien n'est perdu, tout est à un clic.
+  const pastille =
+    "inline-flex h-8 w-8 items-center justify-center rounded-full bg-creme-fonce text-encre-douce transition-colors hover:bg-or-pale hover:text-encre";
+  const aCoordonnees = fiche.telephones.length + fiche.emails.length + fiche.sites.length > 0 || fiche.benevole;
   return (
-    <li className="flex flex-col gap-[5px] border-b border-sable py-3.5 text-sm last:border-b-0">
+    <li className="flex flex-col gap-1.5 border-b border-sable py-2.5 text-sm last:border-b-0">
       <p className="flex items-baseline justify-between gap-2">
-        <strong className="text-[15.5px] font-bold text-encre">
+        <strong className="min-w-0 truncate text-[14.5px] font-bold text-encre" title={fiche.nom}>
           {fiche.nom}
           {fiche.exemple && <span className="ml-1.5 text-[11px] font-bold uppercase tracking-wide text-encre-pale">Exemple</span>}
         </strong>
         {fiche.lienCarte && (
-          <Link href={fiche.lienCarte.href} className="flex-shrink-0 whitespace-nowrap font-bold text-coeur hover:underline">
+          <Link href={fiche.lienCarte.href} className="flex-shrink-0 whitespace-nowrap text-[13px] font-bold text-coeur hover:underline">
             {fiche.actions?.length ? `${fiche.actions.length} action${fiche.actions.length > 1 ? "s" : ""}` : fiche.lienCarte.libelle}
           </Link>
         )}
       </p>
-      {fiche.sousTitre && !fiche.actions?.length && <p className="text-encre-douce">{fiche.sousTitre}</p>}
-      <Coordonnees fiche={fiche} compact />
-      {(fiche.sites.length > 0 || fiche.benevole) && (
-        <span className="flex flex-wrap gap-x-3.5 gap-y-1">
+      {fiche.sousTitre && !fiche.actions?.length && <p className="truncate text-[13px] text-encre-douce">{fiche.sousTitre}</p>}
+      {fiche.adresse && <p className="truncate text-[13px] text-encre-douce" title={fiche.adresse}>{fiche.adresse}</p>}
+      {aCoordonnees && (
+        <span className="flex flex-wrap items-center gap-1.5">
+          {fiche.telephones.map((t) => (
+            <a key={t} href={`tel:${t.replace(/[^\d+]/g, "")}`} className={pastille} title={formatTelephone(t)} aria-label={`Appeler ${formatTelephone(t)}`}>
+              <Phone className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          ))}
+          {fiche.emails.map((e) => (
+            <a key={e} href={`mailto:${e}`} className={pastille} title={e} aria-label={`Écrire à ${e}`}>
+              <Mail className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          ))}
           {fiche.sites.map((s) => (
-            <a key={s} href={s} target="_blank" rel="noopener noreferrer" className="font-semibold text-encre-douce hover:text-coeur">
-              {domaine(s)}
+            <a key={s} href={s} target="_blank" rel="noopener noreferrer" className={pastille} title={domaine(s)} aria-label={`Site ${domaine(s)}`}>
+              <Globe className="h-3.5 w-3.5" aria-hidden />
             </a>
           ))}
           {fiche.benevole && (
-            <a href={fiche.benevole} target="_blank" rel="noopener noreferrer" className="font-bold text-sauge-fonce hover:underline">
-              Devenir bénévole
+            <a
+              href={fiche.benevole}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-0.5 inline-flex h-8 items-center gap-1 rounded-full bg-sauge-pale px-2.5 text-[12.5px] font-bold text-sauge-fonce hover:bg-[#d5eadc]"
+            >
+              <HandHeart className="h-3.5 w-3.5" aria-hidden />
+              Bénévole
             </a>
           )}
         </span>
