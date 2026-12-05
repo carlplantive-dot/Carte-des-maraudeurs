@@ -100,15 +100,15 @@ export default async function Accueil() {
           veillons… » en grand), les quartiers en signature, les deux portes, les numéros d'urgence et les toits.
           Il remplit l'écran ; l'aube fait ensuite le passage vers le clair. */}
       <section className="premier-ecran flex flex-col overflow-hidden bg-nuit text-center text-white">
-        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-6 px-5 pb-4 pt-7 sm:gap-8 sm:pt-12">
-          <div className="flex flex-col items-center gap-4 sm:gap-6">
-            <p className="font-display text-[17px] font-bold leading-[1.35] tracking-[-0.01em] sm:text-[22px]">
+        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-6 px-5 pb-4 pt-7 sm:gap-8 sm:pt-12 lg:gap-[clamp(1rem,3.2svh,2rem)] lg:py-[clamp(0.75rem,3svh,2.5rem)]">
+          <div className="flex flex-col items-center gap-4 sm:gap-6 lg:gap-[clamp(0.6rem,2.4svh,1.5rem)]">
+            <p className="font-display text-[17px] font-bold leading-[1.35] tracking-[-0.01em] sm:text-[22px] lg:text-[clamp(17px,2.9svh,22px)]">
               De Châtelet à Notre-Dame,
               <br className="sm:hidden" /> sous les pierres du vieux Paris
               <br />
               <span className="text-or-vif">bat un cœur fraternel.</span>
             </p>
-            <h1 className="max-w-[350px] text-balance font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:max-w-3xl sm:text-[3.4rem] lg:text-[4rem]">
+            <h1 className="max-w-[350px] text-balance font-display text-[34px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:max-w-3xl sm:text-[3.4rem] lg:text-[clamp(2.4rem,7svh,4rem)]">
               Ensemble, veillons sur ceux qui vivent dans nos rues.
             </h1>
             <span className="h-0.5 w-7 rounded-full bg-or" aria-hidden />
@@ -122,14 +122,14 @@ export default async function Accueil() {
           <div className="flex w-full flex-col gap-2.5 sm:max-w-2xl sm:flex-row sm:gap-3">
             <Link
               href="/aide"
-              className="flex h-[76px] items-center justify-center gap-3 rounded-full bg-or text-[23px] font-extrabold tracking-[-0.01em] text-nuit shadow-[0_18px_36px_-14px_rgb(238_186_74/0.65)] transition-colors hover:bg-or-vif sm:flex-[1.4]"
+              className="flex h-[76px] items-center lg:h-[clamp(56px,9.5svh,76px)] justify-center gap-3 rounded-full bg-or text-[23px] font-extrabold tracking-[-0.01em] text-nuit shadow-[0_18px_36px_-14px_rgb(238_186_74/0.65)] transition-colors hover:bg-or-vif sm:flex-[1.4]"
             >
               <Search className="h-7 w-7" strokeWidth={2.4} aria-hidden />
               Trouver une aide
             </Link>
             <Link
               href="/aider"
-              className="flex h-[54px] items-center justify-center gap-2.5 rounded-full border border-white/30 bg-white/[0.06] text-[18px] font-bold text-white transition-colors hover:border-white/50 hover:bg-white/[0.12] sm:h-[76px] sm:flex-1"
+              className="flex h-[54px] items-center justify-center gap-2.5 rounded-full border border-white/30 bg-white/[0.06] text-[18px] font-bold text-white transition-colors hover:border-white/50 hover:bg-white/[0.12] sm:h-[76px] sm:flex-1 lg:h-[clamp(56px,9.5svh,76px)]"
             >
               <HandHeart className="h-[22px] w-[22px]" aria-hidden />
               Je veux servir
