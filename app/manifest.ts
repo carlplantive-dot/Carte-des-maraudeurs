@@ -23,6 +23,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
+      { name: "Coordination solidaire", url: "/coordination" },
       { name: "Signaler un besoin", url: "/signaler" },
       { name: "La carte", url: "/carte" },
       { name: "J'ai besoin d'aide", url: "/aide" },

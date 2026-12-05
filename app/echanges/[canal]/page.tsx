@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import VueEchanges from "@/components/echanges/VueEchanges";
 import { CANAUX, CANAUX_ECHANGES } from "@/data/canaux";
-import { ORDRE_TYPES } from "@/data/coordination";
-import { CanalId, TypeMessage } from "@/types/communaute";
+import { CanalId } from "@/types/communaute";
 
 export const dynamic = "force-dynamic";
 
@@ -22,9 +21,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function PageCanal({ params, searchParams }: Params & { searchParams: Promise<{ ecrire?: string; vue?: string }> }) {
   const canal = lireCanal((await params).canal);
   if (!canal) notFound();
-  // Canal Maraudes : « /echanges/coordination?ecrire=urgence » ouvre la zone d'écriture sur ce type.
-  const { ecrire, vue } = await searchParams;
-  const typeInitial = canal === "coordination" && ORDRE_TYPES.includes(ecrire as TypeMessage) ? (ecrire as TypeMessage) : undefined;
-  const ongletInitial = canal === "coordination" && (vue === "suivre" || vue === "equipes") ? vue : undefined;
-  return <VueEchanges canal={canal} mode="conversation" typeInitial={typeInitial} ongletInitial={ongletInitial} />;
+  // La coordination a sa propre page (bouton rouge de la barre du bas).
+  if (canal === "coordination") {
+    const { ecrire, vue } = await searchParams;
+    const q = new URLSearchParams();
+    if (ecrire) q.set("ecrire", ecrire);
+    if (vue) q.set("vue", vue === "suivre" ? "soir" : vue);
+    redirect(`/coordination${q.size ? `?${q}` : ""}`);
+  }
+  return <VueEchanges canal={canal} mode="conversation" />;
 }

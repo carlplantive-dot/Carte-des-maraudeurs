@@ -1,3 +1,4 @@
+import { COULEURS_EQUIPES, ZONES, ZoneId } from "@/data/zones";
 import { Message, TypeMessage } from "@/types/communaute";
 
 /**
@@ -79,4 +80,75 @@ export function aSuivre(messages: Message[], maintenant = Date.now()): Message[]
   return messages
     .filter((m) => m.type && TYPES_MESSAGE[m.type].suivi && m.suivi && m.suivi.etat !== "regle" && Date.parse(m.creeLe) >= limite)
     .sort((a, b) => Number(b.type === "urgence") - Number(a.type === "urgence") || b.creeLe.localeCompare(a.creeLe));
+}
+
+// ── Ce soir : qui couvre quelles zones, et les repas du jour ─────────────────
+
+/** Une équipe qui a annoncé son itinéraire ce soir. */
+export interface EquipeSoir {
+  nom: string;
+  auteur: string;
+  couleur: string;
+  zones: ZoneId[];
+  depart?: string;
+  creeLe: string;
+}
+
+/** Un itinéraire compte pour la soirée pendant 16 heures. */
+const DUREE_SOIREE_MS = 16 * 3_600_000;
+
+/** Les itinéraires annoncés ce soir : la dernière annonce de chaque équipe, et la couleur de chaque zone. */
+export function couvertureDuSoir(messages: Message[], maintenant = Date.now()) {
+  const limite = maintenant - DUREE_SOIREE_MS;
+  const parEquipe = new Map<string, EquipeSoir>();
+  for (const m of messages) {
+    if (m.type !== "trajet" || !m.zones?.length || Date.parse(m.creeLe) < limite) continue;
+    const nom = m.organisation || m.auteur;
+    const cle = nom.toLowerCase();
+    const avant = parEquipe.get(cle);
+    parEquipe.set(cle, {
+      nom,
+      auteur: m.auteur,
+      couleur: avant?.couleur ?? COULEURS_EQUIPES[parEquipe.size % COULEURS_EQUIPES.length],
+      zones: m.zones,
+      depart: m.depart,
+      creeLe: m.creeLe,
+    });
+  }
+  const equipes = [...parEquipe.values()];
+  const couleurs: Partial<Record<ZoneId, string>> = {};
+  for (const e of equipes) for (const z of e.zones) couleurs[z] = e.couleur;
+  const sansPassage = ZONES.filter((z) => !couleurs[z.id]);
+  return { equipes, couleurs, sansPassage };
+}
+
+/** « 20:30 » → « 20 h 30 », « 20:00 » → « 20 h » */
+export function heureCourte(hhmm?: string): string {
+  if (!hhmm) return "";
+  const [h, m] = hhmm.split(":");
+  return m === "00" ? `${Number(h)} h` : `${Number(h)} h ${m}`;
+}
+
+const minutesDe = (hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+};
+
+const formatMinutes = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris" });
+
+/** Les minutes écoulées depuis minuit, à Paris. */
+export function minutesParis(maintenant: number): number {
+  return minutesDe(formatMinutes.format(new Date(maintenant)));
+}
+
+export type EtatRepas = "fini" | "encours" | "avenir" | "inconnu";
+
+export function etatRepas(r: { debut?: string; fin?: string }, minutes: number): EtatRepas {
+  if (!r.debut) return "inconnu";
+  const debut = minutesDe(r.debut);
+  let fin = r.fin ? minutesDe(r.fin) : debut + 60;
+  if (fin <= debut) fin += 24 * 60;
+  if (minutes < debut) return "avenir";
+  if (minutes < fin) return "encours";
+  return "fini";
 }

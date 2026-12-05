@@ -1,3 +1,5 @@
+import type { ZoneId } from "@/data/zones";
+
 /**
  * Types des contenus déposés par la communauté (messages, besoins,
  * intentions de prière, commerces proposés, inscriptions au Noël).
@@ -51,6 +53,12 @@ export interface Message extends Element {
   type?: TypeMessage;
   /** Dons, besoins et urgences : restent « à suivre » jusqu'à « Réglé ». */
   suivi?: SuiviMessage;
+  /** Itinéraire : les zones traversées, dans l'ordre. */
+  zones?: ZoneId[];
+  /** Itinéraire : l'heure de départ, « 20:30 ». */
+  depart?: string;
+  /** Besoin, urgence : où. */
+  lieu?: string;
 }
 
 // ── Signalements de besoin ─────────────────────────────────────────────────

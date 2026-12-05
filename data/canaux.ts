@@ -19,8 +19,8 @@ const CHARTE =
 export const CANAUX: Record<CanalId, Canal> = {
   coordination: {
     id: "coordination",
-    nom: "Maraudes",
-    description: "Qui passe où ce soir ? Les maraudes annoncent leurs tournées pour mieux couvrir le quartier et éviter les doublons.",
+    nom: "Coordination solidaire",
+    description: "Les maraudes du quartier se coordonnent en direct : itinéraires, repas, dons, besoins et urgences.",
     accueil: `Ce canal sert à coordonner les maraudes entre Châtelet, les Halles, le Marais et les îles : annoncez votre tournée (jour, heure, secteur), relayez une situation à suivre — sans détail permettant d’identifier la personne. ${CHARTE}`,
     consigne: { titre: "Annoncez votre tournée", texte: "jour, heure, secteur." },
   },

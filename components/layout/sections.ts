@@ -5,6 +5,7 @@ import {
   Church,
   Flame,
   HandHeart,
+  HeartHandshake,
   House,
   Map,
   Megaphone,
@@ -74,6 +75,13 @@ export const SECTIONS: Section[] = [
   HORAIRES,
   EVENEMENTS,
   ECHANGES,
+  {
+    href: "/coordination",
+    titre: "Coordination",
+    long: "Coordination solidaire",
+    description: "Les maraudes se coordonnent en direct : zones couvertes ce soir, repas du jour, besoins à suivre.",
+    icone: HeartHandshake,
+  },
   {
     href: "/signaler",
     titre: "Signaler",

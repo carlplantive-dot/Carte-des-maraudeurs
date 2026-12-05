@@ -5,7 +5,7 @@ import { CANAUX_ECHANGES } from "@/data/canaux";
 import { commerces as exemples, OFFRES_COMMERCE, TYPES_COMMERCE } from "@/data/commerces";
 import { NOEL } from "@/data/noel";
 import { paroisses } from "@/data/paroisses";
-import { CATEGORIES } from "@/lib/categories";
+import { CATEGORIES, getCategorie } from "@/lib/categories";
 import { listerCommercesApprouves, listerMessages } from "@/lib/communaute";
 import { domaine, moyensDeContact } from "@/lib/contact";
 import { adresseCourte, capitale, initiales, pluriel } from "@/lib/format";
@@ -186,5 +186,33 @@ export async function tourneesDuSoir(): Promise<Tournee[]> {
       nom: a.nom,
       association: a.association,
       lieu: a.secteur || adresseCourte(a.adresse),
+    }));
+}
+
+/** Un repas servi aujourd'hui dans le secteur (fiches des lieux et des distributions). */
+export interface RepasDuJour {
+  id: number;
+  nom: string;
+  association: string;
+  lieu: string;
+  /** « 19:30 » */
+  debut?: string;
+  fin?: string;
+}
+
+/** Les repas, petits-déjeuners et soupes d'aujourd'hui, du plus tôt au plus tard. */
+export async function repasDuJour(): Promise<RepasDuJour[]> {
+  const { actions } = await getActionsCoeur();
+  const instant = instantParis();
+  return actions
+    .filter((a) => getCategorie(a) === "Repas" && aLieuLe(a, instant.jour, instant.mois))
+    .sort(compareHoraire)
+    .map((a) => ({
+      id: a.id,
+      nom: a.nom,
+      association: a.association,
+      lieu: adresseCourte(a.adresse),
+      debut: a.horaire_debut,
+      fin: a.horaire_fin,
     }));
 }

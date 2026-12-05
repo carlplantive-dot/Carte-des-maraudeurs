@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { Check, HandHelping, Info, Package, Plus, Route, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Check, HandHelping, Info, Package, Route, TriangleAlert, type LucideIcon } from "lucide-react";
 import { ORDRE_TYPES, TYPES_MESSAGE } from "@/data/coordination";
-import type { Tournee } from "@/lib/echanges";
 import { EtatSuivi, Message, TypeMessage } from "@/types/communaute";
 
 /**
@@ -95,9 +93,9 @@ export function SuiviActions({ message, onEtat, enCours }: { message: Message; o
   );
 }
 
-export type Onglet = "fil" | "suivre" | "equipes";
+export type Onglet = "soir" | "fil" | "carte" | "repas";
 
-export function OngletsCoordination({ onglet, onOnglet, nbSuivre, nbEquipes }: { onglet: Onglet; onOnglet: (o: Onglet) => void; nbSuivre: number; nbEquipes: number }) {
+export function OngletsCoordination({ onglet, onOnglet, nbSuivre }: { onglet: Onglet; onOnglet: (o: Onglet) => void; nbSuivre: number }) {
   const bouton = (id: Onglet, libelle: string, compte?: React.ReactNode) => {
     const actif = onglet === id;
     return (
@@ -106,7 +104,7 @@ export function OngletsCoordination({ onglet, onOnglet, nbSuivre, nbEquipes }: {
         role="tab"
         aria-selected={actif}
         onClick={() => onOnglet(id)}
-        className={`flex h-9 items-center justify-center gap-1.5 rounded-[11px] font-display text-[14px] font-bold transition-colors ${
+        className={`flex h-10 items-center justify-center gap-1.5 rounded-[11px] font-display text-[15px] font-bold transition-colors ${
           actif ? "bg-papier text-encre shadow-[0_1px_3px_rgb(0_0_0/0.1)]" : "text-encre-douce hover:text-encre"
         }`}
       >
@@ -116,17 +114,21 @@ export function OngletsCoordination({ onglet, onOnglet, nbSuivre, nbEquipes }: {
     );
   };
   return (
-    <div className="flex-shrink-0 border-b border-sable bg-papier px-3 py-2.5 lg:px-6">
-      <div role="tablist" aria-label="Coordination des maraudes" className="mx-auto grid max-w-[760px] grid-cols-3 rounded-[14px] bg-creme-fonce p-[3px]">
-        {bouton("fil", "Fil")}
+    <div className="flex-shrink-0 border-b border-sable bg-papier px-3 py-2 lg:px-6">
+      <div role="tablist" aria-label="Coordination solidaire" className="mx-auto grid max-w-[760px] grid-cols-4 rounded-[14px] bg-creme-fonce p-[3px]">
         {bouton(
-          "suivre",
-          "À suivre",
+          "soir",
+          "Ce soir",
           nbSuivre > 0 && (
-            <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-coeur px-1 font-sans text-[11.5px] font-bold text-white">{nbSuivre}</span>
+            <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-coeur px-1 font-sans text-[11.5px] font-bold text-white">
+              {nbSuivre}
+              <span className="sr-only"> à suivre</span>
+            </span>
           )
         )}
-        {bouton("equipes", "Équipes", <span className="font-sans text-[12.5px] font-bold text-encre-pale">{nbEquipes}</span>)}
+        {bouton("fil", "Fil")}
+        {bouton("carte", "Carte")}
+        {bouton("repas", "Repas")}
       </div>
     </div>
   );
@@ -168,13 +170,13 @@ export function ListeASuivre({
 }) {
   if (messages.length === 0) {
     return (
-      <p className="mx-auto max-w-[760px] px-4 py-10 text-center text-[15px] leading-relaxed text-encre-douce">
+      <p className="mx-auto w-full max-w-[760px] px-4 py-6 text-center text-[15px] leading-relaxed text-encre-douce">
         Rien à suivre pour l’instant. Les dons, besoins et urgences signalés restent ici jusqu’à « Réglé ».
       </p>
     );
   }
   return (
-    <ul className="mx-auto flex max-w-[760px] flex-col gap-2.5">
+    <ul className="mx-auto flex w-full max-w-[760px] flex-col gap-2.5">
       {messages.map((m) => {
         const urgence = m.type === "urgence";
         return (
@@ -196,68 +198,6 @@ export function ListeASuivre({
         );
       })}
     </ul>
-  );
-}
-
-/** L'onglet « Équipes » : les maraudes prévues ce soir et les itinéraires annoncés. */
-export function ListeEquipes({
-  tournees,
-  itineraires,
-  onAnnoncer,
-}: {
-  tournees: Tournee[];
-  itineraires: Message[];
-  onAnnoncer: () => void;
-}) {
-  return (
-    <div className="mx-auto flex max-w-[760px] flex-col gap-2.5">
-      <p className="px-1 text-xs font-bold uppercase tracking-[0.14em] text-encre-douce">
-        Ce soir · {tournees.length === 0 ? "aucune maraude prévue" : `${tournees.length} maraude${tournees.length > 1 ? "s" : ""} prévue${tournees.length > 1 ? "s" : ""}`}
-      </p>
-      {tournees.length > 0 && (
-        <ul className="overflow-hidden rounded-2xl border border-sable bg-papier">
-          {tournees.map((t, i) => (
-            <li key={t.id} className={i ? "border-t border-sable" : ""}>
-              <Link href={`/action/${t.id}`} className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-creme">
-                <span className="w-[52px] flex-shrink-0 font-display text-[16px] font-extrabold text-encre">{t.heure}</span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[15px] font-semibold text-encre">{t.lieu}</span>
-                  <span className="truncate text-[13px] text-encre-douce">{t.association}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      <button
-        type="button"
-        onClick={onAnnoncer}
-        className="flex h-12 items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-or bg-or-pale text-[15px] font-bold text-or-sombre hover:bg-or-clair/60"
-      >
-        <Plus className="h-[18px] w-[18px]" aria-hidden />
-        Annoncer mon itinéraire
-      </button>
-      {itineraires.length > 0 && (
-        <>
-          <p className="mt-2 px-1 text-xs font-bold uppercase tracking-[0.14em] text-encre-douce">Itinéraires annoncés aujourd’hui</p>
-          <ul className="flex flex-col gap-2">
-            {itineraires.map((m) => (
-              <li key={m.id} className="rounded-2xl border border-sable bg-papier px-3.5 py-2.5">
-                <p className="flex items-center gap-2 text-[12.5px] text-encre-douce">
-                  <Route className="h-3.5 w-3.5 flex-shrink-0" style={{ color: TYPES_MESSAGE.trajet.couleur }} aria-hidden />
-                  <strong className="font-display text-[14px] font-bold text-encre">{m.auteur}</strong>
-                  <span className="min-w-0 truncate">
-                    {m.organisation ? `${m.organisation} · ` : ""}
-                    {heureDe(m.creeLe)}
-                  </span>
-                </p>
-                <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-[1.35] text-encre">{m.texte}</p>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </div>
   );
 }
 

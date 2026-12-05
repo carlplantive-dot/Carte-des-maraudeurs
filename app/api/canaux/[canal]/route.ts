@@ -1,5 +1,6 @@
 import { CANAUX, ROLES_PUBLICS } from "@/data/canaux";
 import { ORDRE_TYPES, TYPES_MESSAGE } from "@/data/coordination";
+import { ZONE_IDS, ZoneId } from "@/data/zones";
 import { choix, erreur, estRobot, json, lireCorps, limiteDepassee, nouvelId, texte, traiter } from "@/lib/api";
 import { listerMessages } from "@/lib/communaute";
 import { COLLECTIONS, store } from "@/lib/store";
@@ -47,6 +48,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ can
     if (canal === "coordination" && corps.type) {
       message.type = choix(corps.type, ORDRE_TYPES, "le type de message");
       if (TYPES_MESSAGE[message.type].suivi) message.suivi = { etat: "ouvert" };
+      if (message.type === "trajet") {
+        const zones = Array.isArray(corps.zones) ? corps.zones.filter((z): z is ZoneId => ZONE_IDS.includes(z as ZoneId)) : [];
+        if (zones.length) message.zones = [...new Set(zones)].slice(0, ZONE_IDS.length);
+        if (typeof corps.depart === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(corps.depart)) message.depart = corps.depart;
+      }
+      if (message.type === "besoin" || message.type === "urgence") {
+        message.lieu = texte(corps.lieu, { nom: "le lieu", max: 100 });
+      }
     }
     await store.ajouter(COLLECTIONS.messages(canal), message, 800);
     return json({ message }, 201);

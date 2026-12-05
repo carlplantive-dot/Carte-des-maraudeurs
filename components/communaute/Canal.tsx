@@ -9,8 +9,6 @@ import {
   BandeauUrgence,
   ChoixType,
   EtiquetteType,
-  ListeASuivre,
-  ListeEquipes,
   type Onglet,
   OngletsCoordination,
   SuiviActions,
@@ -18,12 +16,21 @@ import {
 import { Avatar, ChampsProfil, Profil, useProfil } from "@/components/echanges/Profil";
 import { PotDeMiel } from "@/components/formulaires/Champs";
 import { CANAUX, RAPPEL_CANAL, ROLES } from "@/data/canaux";
-import { aSuivre, TYPES_MESSAGE } from "@/data/coordination";
+import {
+  BarreGestes,
+  FeuilleBesoin,
+  FeuilleItineraire,
+  type Identite,
+  OngletCarte,
+  OngletRepas,
+  OngletSoir,
+} from "@/components/communaute/CoordinationSoir";
+import { aSuivre, couvertureDuSoir, TYPES_MESSAGE } from "@/data/coordination";
 import { useIntervalleVisible, useMaintenant, useRequeteMedia, useStockageLocal } from "@/lib/client/hooks";
 import { requete } from "@/lib/client/requete";
 import { cleVu } from "@/lib/client/vu";
 import { dateLongue } from "@/lib/format";
-import type { Tournee } from "@/lib/echanges";
+import type { RepasDuJour, Tournee } from "@/lib/echanges";
 import { CanalId, EtatSuivi, Message, RoleAuteur, TypeMessage } from "@/types/communaute";
 
 interface Props {
@@ -36,11 +43,13 @@ interface Props {
    * téléphone) : pas de rafraîchissement ni de « vu » tant qu'elle est cachée.
    */
   surOrdinateurSeulement?: boolean;
-  /** Canal Maraudes : les maraudes prévues ce soir (onglet « Équipes »). */
+  /** Coordination : les maraudes prévues ce soir dans les fiches (onglet « Carte »). */
   ceSoir?: Tournee[];
+  /** Coordination : les repas du jour (onglet « Repas »). */
+  repas?: RepasDuJour[];
   /** Canal Maraudes : ouvrir la zone d'écriture sur ce type (lien « Itinéraire », « Urgence »… des Échanges). */
   typeInitial?: TypeMessage;
-  /** Canal Maraudes : l'onglet ouvert à l'arrivée (« À suivre » depuis les Échanges). */
+  /** Coordination : l'onglet ouvert à l'arrivée. */
   ongletInitial?: Onglet;
 }
 
@@ -114,7 +123,7 @@ function Consigne({ canal }: { canal: CanalId }) {
 }
 
 /** Une conversation de canal : la consigne, les messages, et la zone d'écriture. */
-export default function Canal({ canal, initial, roleParDefaut = "benevole", surOrdinateurSeulement = false, ceSoir, typeInitial, ongletInitial = "fil" }: Props) {
+export default function Canal({ canal, initial, roleParDefaut = "benevole", surOrdinateurSeulement = false, ceSoir, repas = [], typeInitial, ongletInitial }: Props) {
   const coordination = canal === "coordination";
   const infos = CANAUX[canal];
   const [version, setVersion] = useState(initial.version);
@@ -134,7 +143,8 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [type, setType] = useState<TypeMessage | null>(coordination ? (typeInitial ?? null) : null);
-  const [onglet, setOnglet] = useState<Onglet>(coordination ? ongletInitial : "fil");
+  const [onglet, setOnglet] = useState<Onglet>(coordination ? (ongletInitial ?? (typeInitial ? "fil" : "soir")) : "fil");
+  const [feuille, setFeuille] = useState<"besoin" | "itineraire" | null>(null);
   const [enCours, setEnCours] = useState<string | null>(null);
   const maintenant = useMaintenant();
   const fil = useRef<HTMLDivElement>(null);
@@ -243,9 +253,25 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
     if (coordination && typeInitial) zoneTexte.current?.focus();
   }, [coordination, typeInitial]);
 
-  const annoncerItineraire = () => {
-    setOnglet("fil");
-    choisirType("trajet");
+
+  // Les feuilles « Signaler un besoin » et « Mon itinéraire » : envoi direct, prénom demandé une seule fois.
+  const publierFeuille = async (corps: Record<string, unknown>, identite?: Identite): Promise<string | null> => {
+    const p: Profil | null = identite
+      ? { auteur: identite.auteur.trim(), role: roleParDefaut, organisation: identite.organisation?.trim() || undefined }
+      : profil;
+    if (!p) return "Indiquez votre prénom.";
+    const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, { corps: { ...p, ...corps, site: "" } });
+    if (!r.ok) return r.erreur ?? "L’envoi a échoué.";
+    setProfilSession(p);
+    setProfilStocke(p);
+    const nouveau = r.donnees?.message;
+    if (nouveau) {
+      setMesMessages([...mesMessages.slice(-199), nouveau.id]);
+      setMessages((l) => [...l.filter((m) => m.id !== nouveau.id), nouveau]);
+    }
+    setFeuille(null);
+    setOnglet("soir");
+    return null;
   };
 
   // « J'y vais », « Je m'en occupe », « Réglé »
@@ -253,6 +279,7 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
     if (!profil) {
       setErreur("Écrivez d’abord votre prénom ci-dessous, pour que les équipes sachent qui s’en occupe.");
       setEdition(true);
+      setOnglet("fil");
       return;
     }
     setErreur(null);
@@ -269,28 +296,38 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
 
   const suivis = coordination ? aSuivre(visibles, maintenant ?? undefined) : [];
   const urgenceOuverte = suivis.find((m) => m.type === "urgence" && m.suivi?.etat === "ouvert");
-  const debutJour = maintenant ? new Date(maintenant).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }) : null;
-  const itineraires = coordination
-    ? visibles.filter((m) => m.type === "trajet" && (!debutJour || new Date(m.creeLe).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }) === debutJour)).reverse()
-    : [];
+  const couverture = couvertureDuSoir(coordination ? visibles : [], maintenant ?? undefined);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-creme">
-      {coordination && (
-        <OngletsCoordination onglet={onglet} onOnglet={setOnglet} nbSuivre={suivis.length} nbEquipes={ceSoir?.length ?? 0} />
-      )}
+      {coordination && <OngletsCoordination onglet={onglet} onOnglet={setOnglet} nbSuivre={suivis.length} />}
       {coordination && onglet !== "fil" && (
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-3 lg:px-6">
-          {onglet === "suivre" ? (
-            <ListeASuivre messages={suivis} maintenant={maintenant} onEtat={changerEtat} enCours={enCours} />
-          ) : (
-            <ListeEquipes tournees={ceSoir ?? []} itineraires={itineraires} onAnnoncer={annoncerItineraire} />
-          )}
-        </div>
+        <>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-3 lg:px-6">
+            {onglet === "soir" && (
+              <OngletSoir
+                couverture={couverture}
+                repas={repas}
+                suivis={suivis}
+                maintenant={maintenant}
+                onCarte={() => setOnglet("carte")}
+                onRepas={() => setOnglet("repas")}
+                onItineraire={() => setFeuille("itineraire")}
+                onEtat={changerEtat}
+                enCours={enCours}
+              />
+            )}
+            {onglet === "carte" && <OngletCarte couverture={couverture} tournees={ceSoir ?? []} onItineraire={() => setFeuille("itineraire")} />}
+            {onglet === "repas" && <OngletRepas repas={repas} maintenant={maintenant} />}
+          </div>
+          <BarreGestes onBesoin={() => setFeuille("besoin")} onEcrire={() => setOnglet("fil")} />
+        </>
       )}
+      {feuille === "besoin" && <FeuilleBesoin besoinIdentite={!profil} onFermer={() => setFeuille(null)} onEnvoyer={publierFeuille} />}
+      {feuille === "itineraire" && <FeuilleItineraire besoinIdentite={!profil} onFermer={() => setFeuille(null)} onEnvoyer={publierFeuille} />}
       {(!coordination || onglet === "fil") &&
         (urgenceOuverte ? (
-          <BandeauUrgence message={urgenceOuverte} maintenant={maintenant} onVoir={() => setOnglet("suivre")} />
+          <BandeauUrgence message={urgenceOuverte} maintenant={maintenant} onVoir={() => setOnglet("soir")} />
         ) : (
           <Consigne canal={canal} />
         ))}
@@ -370,6 +407,7 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
       </div>
 
       <form
+        hidden={coordination && onglet !== "fil"}
         ref={formulaire}
         onSubmit={envoyer}
         className="relative flex-shrink-0 border-t border-sable bg-papier px-3 pb-[calc(18px+env(safe-area-inset-bottom))] pt-2.5 lg:px-6 lg:pb-[18px] lg:pt-3.5"

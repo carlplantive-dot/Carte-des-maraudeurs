@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, House, Map, Megaphone, Menu, MessagesSquare, Phone, X } from "lucide-react";
+import { ArrowRight, House, Map, HeartHandshake, Menu, MessagesSquare, Phone, X } from "lucide-react";
 import { LogoEnLigne, LogoMarque } from "@/components/brand/Logo";
 import { MENU_PRINCIPAL, PORTES, Section, SECTIONS } from "@/components/layout/sections";
 
@@ -21,6 +21,7 @@ const TITRES_TELEPHONE: { prefixe: string; titre: string; sous?: string }[] = [
   { prefixe: "/aide", titre: "Trouver une aide", sous: "Deux questions, puis la carte" },
   { prefixe: "/horaires", titre: "Horaires", sous: "Le programme de la semaine" },
   { prefixe: "/echanges", titre: "Échanges", sous: "Mes canaux de conversation" },
+  { prefixe: "/coordination", titre: "Coordination solidaire", sous: "Les maraudes du quartier, en direct" },
   { prefixe: "/evenements", titre: "Événements", sous: "Les rendez-vous du quartier" },
   { prefixe: "/noel", titre: "Événements", sous: "Le Noël des sans-abris" },
   { prefixe: "/signaler", titre: "Signaler un besoin" },
@@ -112,11 +113,12 @@ export default function Navigation() {
           </nav>
 
           <Link
-            href="/signaler"
+            href="/coordination"
+            aria-current={estActif(chemin, "/coordination") ? "page" : undefined}
             className="ml-auto hidden h-11 flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-coeur px-[18px] text-[15.5px] font-bold text-white shadow-[0_10px_22px_-14px_rgb(201_36_44/0.7)] transition-colors hover:bg-coeur-fonce sm:inline-flex lg:ml-0"
           >
-            <Megaphone className="h-5 w-5" aria-hidden />
-            Signaler un besoin
+            <HeartHandshake className="h-5 w-5" aria-hidden />
+            Coordination solidaire
           </Link>
 
           <button
@@ -141,14 +143,14 @@ export default function Navigation() {
           <Onglet href="/" libelle="Accueil" nuit={nuit} actif={estActif(chemin, "/")} icone={<House className="h-5 w-5" />} />
           <Onglet href="/carte" libelle="Carte" nuit={nuit} actif={estActif(chemin, "/carte")} icone={<Map className="h-5 w-5" />} />
           <Link
-            href="/signaler"
+            href="/coordination"
             className={`group flex flex-col items-center gap-1 text-[11px] font-bold ${nuit ? "text-[#F07A80]" : "text-coeur"}`}
-            aria-current={estActif(chemin, "/signaler") ? "page" : undefined}
+            aria-current={estActif(chemin, "/coordination") ? "page" : undefined}
           >
             <span className={`-mt-[22px] flex h-[52px] w-[52px] items-center justify-center rounded-full border-4 bg-coeur ${nuit ? "border-[#0B1428]" : "border-papier"} text-white shadow-[0_10px_24px_-12px_rgb(201_36_44/0.6)] transition-transform group-active:scale-95`}>
-              <Megaphone className="h-[22px] w-[22px]" aria-hidden />
+              <HeartHandshake className="h-[22px] w-[22px]" aria-hidden />
             </span>
-            Signaler
+            Coordination
           </Link>
           <Onglet
             href="/echanges"

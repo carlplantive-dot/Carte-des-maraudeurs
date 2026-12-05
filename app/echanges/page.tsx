@@ -16,5 +16,6 @@ export default async function PageEchanges({ searchParams }: { searchParams: Pro
   const { canal } = await searchParams;
   // Anciens liens (/echanges/paroisses) : la conversation a maintenant sa propre adresse.
   if (canal && CANAUX_ECHANGES.includes(canal as CanalId)) redirect(`/echanges/${canal}`);
-  return <VueEchanges canal={CANAUX_FAMILLES[0]} mode="liste" />;
+  // La coordination a sa page : sur ordinateur, la liste s'ouvre sur le premier autre canal.
+  return <VueEchanges canal={CANAUX_FAMILLES.find((c) => c !== "coordination") ?? "acteurs"} mode="liste" />;
 }
