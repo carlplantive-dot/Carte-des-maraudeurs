@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Info, Send } from "lucide-react";
+import { ChevronDown, Info, Plus, Send } from "lucide-react";
 import { LogoMarque } from "@/components/brand/Logo";
 import BoutonSignalerAbus from "@/components/communaute/BoutonSignalerAbus";
 import { Avatar, ChampsProfil, Profil, useProfil } from "@/components/echanges/Profil";
@@ -12,6 +12,7 @@ import { useIntervalleVisible, useMaintenant, useRequeteMedia, useStockageLocal 
 import { requete } from "@/lib/client/requete";
 import { cleVu } from "@/lib/client/vu";
 import { dateLongue } from "@/lib/format";
+import type { Tournee } from "@/lib/echanges";
 import { CanalId, Message, RoleAuteur } from "@/types/communaute";
 
 interface Props {
@@ -24,6 +25,8 @@ interface Props {
    * téléphone) : pas de rafraîchissement ni de « vu » tant qu'elle est cachée.
    */
   surOrdinateurSeulement?: boolean;
+  /** Canal Maraudes : les maraudes prévues ce soir, en bandeau au-dessus des messages. */
+  ceSoir?: Tournee[];
 }
 
 const URL_REGEX = /(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"»])/g;
@@ -74,7 +77,7 @@ function Consigne({ canal }: { canal: CanalId }) {
           className="flex w-full items-start gap-2.5 px-3.5 py-3 text-left"
         >
           <Info className="mt-0.5 h-[18px] w-[18px] flex-shrink-0 text-or-fonce" aria-hidden />
-          <span className="min-w-0 flex-1 text-sm leading-[1.4] text-encre-douce lg:text-[14.5px]">
+          <span className={`min-w-0 flex-1 text-sm leading-[1.4] text-encre-douce lg:text-[14.5px] ${ouverte ? "" : "line-clamp-2 lg:line-clamp-none"}`}>
             <strong className="font-bold text-encre">{infos.consigne.titre}</strong> : {infos.consigne.texte} {RAPPEL_CANAL}
           </span>
           <ChevronDown className={`mt-0.5 h-[18px] w-[18px] flex-shrink-0 text-encre-douce transition-transform ${ouverte ? "rotate-180" : ""}`} aria-hidden />
@@ -95,8 +98,42 @@ function Consigne({ canal }: { canal: CanalId }) {
   );
 }
 
+/** « Ce soir » : les maraudes prévues, et de quoi annoncer sa propre tournée. */
+function BandeauCeSoir({ tournees, onAnnoncer }: { tournees: Tournee[]; onAnnoncer: () => void }) {
+  return (
+    <div className="flex-shrink-0 bg-nuit px-3 pb-3 pt-1 text-white lg:px-6 lg:pt-3">
+      <div className="mx-auto max-w-[760px]">
+        <p className="mb-2 px-1 text-xs font-bold uppercase tracking-[0.16em] text-or">
+          Ce soir{tournees.length === 0 ? " · aucune maraude prévue" : ""}
+        </p>
+        <ul className="sans-barre -mx-3 flex gap-2 overflow-x-auto px-3 lg:mx-0 lg:px-0">
+          {tournees.map((t) => (
+            <li key={t.id} className="w-[158px] flex-shrink-0 rounded-[14px] bg-nuit-claire px-3 py-2.5">
+              <Link href={`/action/${t.id}`} className="flex flex-col gap-0.5">
+                <span className="font-display text-[17px] font-extrabold leading-tight">{t.heure}</span>
+                <span className="line-clamp-2 text-sm font-semibold leading-snug text-nuit-lien">{t.lieu}</span>
+                <span className="truncate text-[12.5px] text-nuit-doux">{t.association}</span>
+              </Link>
+            </li>
+          ))}
+          <li className="flex-shrink-0">
+            <button
+              type="button"
+              onClick={onAnnoncer}
+              className="flex h-full min-h-[86px] w-[84px] flex-col items-center justify-center gap-1 rounded-[14px] border border-dashed border-white/30 text-[13px] font-bold text-or hover:bg-white/5"
+            >
+              <Plus className="h-5 w-5" aria-hidden />
+              Ma tournée
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 /** Une conversation de canal : la consigne, les messages, et la zone d'écriture. */
-export default function Canal({ canal, initial, roleParDefaut = "benevole", surOrdinateurSeulement = false }: Props) {
+export default function Canal({ canal, initial, roleParDefaut = "benevole", surOrdinateurSeulement = false, ceSoir }: Props) {
   const infos = CANAUX[canal];
   const [version, setVersion] = useState(initial.version);
   const [messages, setMessages] = useState(initial.messages);
@@ -202,8 +239,15 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
 
   const jours = visibles.map((m) => libelleJour(m.creeLe, maintenant));
 
+  // « Ma tournée » : un message à compléter, prêt dans la zone d'écriture.
+  const annoncerTournee = () => {
+    setTexte((t) => t || "Tournée ce soir : départ à …h de …, secteur : …");
+    requestAnimationFrame(() => zoneTexte.current?.focus());
+  };
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-creme-fonce">
+    <div className="flex min-h-0 flex-1 flex-col bg-creme">
+      {ceSoir && <BandeauCeSoir tournees={ceSoir} onAnnoncer={annoncerTournee} />}
       <Consigne canal={canal} />
 
       <div
@@ -216,7 +260,7 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
         aria-live="polite"
         aria-label={`Messages du canal ${infos.nom}`}
       >
-        <ol className="mx-auto flex min-h-full max-w-[760px] flex-col justify-end gap-3.5">
+        <ol className="mx-auto flex min-h-full max-w-[760px] flex-col justify-end gap-2">
           {visibles.length === 0 && (
             <li className="my-auto py-8 text-center text-[15px] text-encre-douce">Aucun message pour l’instant. Lancez la conversation !</li>
           )}
@@ -234,48 +278,39 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
             return (
               <Fragment key={m.id}>
                 {separateur && (
-                  <li className="mb-0.5 self-center rounded-full bg-sable px-3 py-1 text-[12.5px] font-bold text-encre-douce">{jour}</li>
+                  <li className="flex items-center gap-3 text-[12.5px] font-bold text-encre-douce" aria-label={jour}>
+                    <span className="h-px flex-1 bg-sable-fonce" aria-hidden />
+                    {jour}
+                    <span className="h-px flex-1 bg-sable-fonce" aria-hidden />
+                  </li>
                 )}
-                {moi ? (
-                  <li className="flex flex-col items-end gap-1 pl-14 lg:pl-20">
-                    <p className="whitespace-pre-wrap break-words rounded-[18px_4px_18px_18px] bg-or-clair px-[13px] py-2.5 text-[15.5px] leading-[1.4] text-encre">
+                <li className={`flex gap-2.5 lg:gap-3 ${moi ? "-mx-3 bg-or-pale px-3 py-2 lg:-mx-6 lg:px-6" : ""}`}>
+                  {equipe ? (
+                    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-papier p-1 ring-1 ring-coeur/30">
+                      <LogoMarque className="h-5 w-auto" />
+                    </span>
+                  ) : (
+                    <Avatar nom={m.auteur} role={m.role} className="h-9 w-9 text-[15px]" />
+                  )}
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <div className="flex items-start gap-2">
+                      <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[13px] text-encre-pale">
+                        <strong className="font-display text-[15px] font-bold text-encre">{m.auteur}</strong>
+                        <span className="font-semibold" style={{ color: r.couleur }}>
+                          {moi ? "Vous" : r.libelle}
+                        </span>
+                        {m.organisation && <span className="text-encre-douce">· {m.organisation}</span>}
+                        <span>· {heure}</span>
+                      </p>
+                      {!equipe && !moi && (
+                        <BoutonSignalerAbus type="message" id={m.id} canal={canal} icone onSignale={() => setMasques((l) => [...l, m.id])} />
+                      )}
+                    </div>
+                    <p className={`whitespace-pre-wrap break-words text-[15.5px] leading-[1.4] text-encre ${equipe ? "rounded-xl border border-coeur-bord bg-[#FFFBFA] px-3 py-2" : ""}`}>
                       <TexteAvecLiens texte={m.texte} />
                     </p>
-                    <span className="text-[12.5px] text-[#8C7D74]">
-                      {heure} · Vous
-                    </span>
-                  </li>
-                ) : (
-                  <li className="flex gap-2 pr-9 lg:gap-2.5 lg:pr-20">
-                    {equipe ? (
-                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-papier p-1 ring-1 ring-coeur/30 lg:h-[34px] lg:w-[34px]">
-                        <LogoMarque className="h-5 w-auto" />
-                      </span>
-                    ) : (
-                      <Avatar nom={m.auteur} role={m.role} className="h-8 w-8 text-sm lg:h-[34px] lg:w-[34px] lg:text-[14.5px]" />
-                    )}
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[13.5px]">
-                        <strong className="font-bold text-encre">{m.auteur}</strong>
-                        <span className="rounded-full px-[7px] text-xs font-bold" style={{ background: r.fond, color: r.couleur }}>
-                          {r.libelle}
-                        </span>
-                        {m.organisation && <span className="text-encre-douce">{m.organisation}</span>}
-                        <span className="text-[#8C7D74]">{heure}</span>
-                        {!equipe && (
-                          <BoutonSignalerAbus type="message" id={m.id} canal={canal} icone onSignale={() => setMasques((l) => [...l, m.id])} />
-                        )}
-                      </p>
-                      <p
-                        className={`whitespace-pre-wrap break-words rounded-[4px_18px_18px_18px] border px-[13px] py-2.5 text-[15.5px] leading-[1.4] text-encre lg:px-3.5 ${
-                          equipe ? "border-coeur-bord bg-[#FFFBFA]" : "border-sable bg-papier"
-                        }`}
-                      >
-                        <TexteAvecLiens texte={m.texte} />
-                      </p>
-                    </div>
-                  </li>
-                )}
+                  </div>
+                </li>
               </Fragment>
             );
           })}

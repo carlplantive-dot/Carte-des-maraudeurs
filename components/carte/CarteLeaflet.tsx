@@ -5,7 +5,10 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster";
+import "maplibre-gl/dist/maplibre-gl.css";
+import "@maplibre/maplibre-gl-leaflet";
 import { htmlEpingle, htmlPastille } from "@/lib/marqueurs";
+import { STYLE_CARTE_CREME, webglDisponible } from "@/lib/styleCarte";
 import { CENTRE_COEUR, LIMITES_CARTE } from "@/lib/zone";
 import { Lieu } from "@/components/carte/lieux";
 
@@ -76,11 +79,20 @@ export default function CarteLeaflet({ lieux, selection, onSelection, position, 
       maxBounds: L.latLngBounds([sud - 0.03, ouest - 0.05], [nord + 0.03, est + 0.05]),
     });
     L.control.zoom({ position: "bottomright", zoomInTitle: "Zoomer", zoomOutTitle: "Dézoomer" }).addTo(map);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      className: "tuiles-douces",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map);
+    if (webglDisponible()) {
+      // Fond « crème » aux couleurs de l'application (tuiles vectorielles).
+      L.maplibreGL({ style: STYLE_CARTE_CREME, attributionControl: false }).addTo(map);
+      map.attributionControl.addAttribution(
+        '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      );
+    } else {
+      // Appareil sans WebGL : l'ancien fond, adouci.
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        className: "tuiles-douces",
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).addTo(map);
+    }
 
     const groupe = L.markerClusterGroup({
       showCoverageOnHover: false,

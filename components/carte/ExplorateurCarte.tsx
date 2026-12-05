@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Crosshair, List, LocateFixed, Map as IconeCarte, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, Crosshair, List, LocateFixed, Map as IconeCarte, Search, SlidersHorizontal, Star, X } from "lucide-react";
 import CarteLeaflet from "@/components/carte/CarteLeaflet";
 import FicheLieu from "@/components/carte/FicheLieu";
 import {
@@ -18,7 +18,7 @@ import {
   TypeLieu,
 } from "@/components/carte/lieux";
 import Icone from "@/components/Icone";
-import { BadgeBientot, BadgeEnCours, BadgeExemple, BadgeLieuCle } from "@/components/ui/Badges";
+import { BadgeExemple } from "@/components/ui/Badges";
 import type { Paroisse } from "@/data/paroisses";
 import { STATUTS_BESOIN } from "@/data/besoins";
 import { useIntervalleVisible, useMaintenant } from "@/lib/client/hooks";
@@ -433,9 +433,9 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
             <span className="h-2 w-2 rounded-full" style={{ background: TYPES[type].couleur }} aria-hidden />
             {TYPES[type].libelle} · {lieux.length}
           </h3>
-          <ul className="grid grid-cols-1 gap-2 2xl:grid-cols-2">
-            {lieux.map((l) => (
-              <li key={l.cle}>
+          <ul className="overflow-hidden rounded-[18px] bg-papier shadow-douce">
+            {lieux.map((l, i) => (
+              <li key={l.cle} className={i > 0 ? "border-t border-sable" : undefined}>
                 <ElementListe
                   lieu={l}
                   instant={instant}
@@ -697,6 +697,36 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   );
 }
 
+/** La ligne d'état d'une action : ouverte en ce moment, bientôt, horaires du jour ou fermée. */
+function EtatDuJour({ action, instant, variable }: { action: Maraude; instant: InstantParis; variable: boolean }) {
+  const enCours = isEnCours(action, instant);
+  const bientot = !enCours && commenceBientot(action, instant);
+  let texte: string;
+  let ferme = false;
+  if (action.plages) {
+    const plages = libellePlages(action, instant.jour);
+    if (plages) texte = `${enCours ? "En ce moment" : bientot ? "Bientôt" : "Aujourd’hui"} · ${plages}`;
+    else {
+      texte = `Fermé aujourd’hui · ${resumeJours(action.jours)}`;
+      ferme = true;
+    }
+  } else {
+    texte = `${enCours ? "En ce moment · " : bientot ? "Bientôt · " : ""}${resumeJours(action.jours)} · ${plageHoraire(action)}`;
+  }
+  const couleur = enCours ? "text-sauge-fonce" : bientot ? "text-or-fonce" : ferme ? "text-encre-pale" : "text-encre-douce";
+  const point = enCours ? "bg-[#3D9A5B]" : bientot ? "bg-or" : ferme ? "bg-sable-fonce" : "bg-encre-pale";
+  return (
+    <span className={`mt-1 flex items-start gap-1.5 text-sm font-semibold ${couleur}`}>
+      <span className={`mt-[7px] h-2 w-2 flex-shrink-0 rounded-full ${point}`} aria-hidden />
+      <span>
+        {texte}
+        {variable && <span className="font-normal text-encre-pale"> · lieu variable</span>}
+      </span>
+    </span>
+  );
+}
+
+/** Une fiche de la liste, resserrée : nom, état du jour, organisme et public, besoins. */
 function ElementListe({
   lieu,
   instant,
@@ -710,27 +740,25 @@ function ElementListe({
   distance?: string;
   onClick: () => void;
 }) {
+  const action = estAction(lieu) ? lieu.action : null;
   return (
     <button
       type="button"
       onClick={onClick}
       aria-current={actif || undefined}
-      className={`flex w-full items-start gap-3 rounded-2xl border bg-papier p-3 text-left shadow-douce transition-colors ${
-        actif ? "border-or" : "border-transparent hover:border-or/60"
-      }`}
+      className={`block w-full px-4 py-3.5 text-left transition-colors ${actif ? "bg-or-pale" : "hover:bg-creme"}`}
     >
-      <span
-        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl"
-        style={{ background: lieu.fond, color: lieu.couleur }}
-      >
-        <Icone nom={lieu.icone} className="h-5 w-5" />
+      <span className="flex items-start gap-2">
+        <span className="min-w-0 flex-1 font-display text-base font-bold leading-snug text-encre">{lieu.titre}</span>
+        {lieu.cle_quartier && (
+          <span className="mt-0.5 flex-shrink-0 text-or" title="Lieu clé du quartier">
+            <Star className="h-4 w-4 fill-current" aria-hidden />
+            <span className="sr-only">Lieu clé</span>
+          </span>
+        )}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-semibold leading-snug text-encre">{lieu.titre}</span>
-          {lieu.cle_quartier && <BadgeLieuCle />}
-          {estAction(lieu) && isEnCours(lieu.action, instant) && <BadgeEnCours />}
-          {estAction(lieu) && !isEnCours(lieu.action, instant) && commenceBientot(lieu.action, instant) && <BadgeBientot />}
+      {(lieu.type === "besoin" || (lieu.type === "commerce" && lieu.commerce.exemple)) && (
+        <span className="mt-1 flex flex-wrap gap-1.5">
           {lieu.type === "besoin" && (
             <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATUTS_BESOIN[lieu.besoin.statut].classes}`}>
               {STATUTS_BESOIN[lieu.besoin.statut].libelle}
@@ -738,37 +766,22 @@ function ElementListe({
           )}
           {lieu.type === "commerce" && lieu.commerce.exemple && <BadgeExemple />}
         </span>
-        <span className="block truncate text-sm text-encre-douce">{lieu.sousTitre}</span>
-        {estAction(lieu) && (
-          <span className="mt-0.5 block text-sm text-encre-douce">
-            {lieu.action.plages ? (
-              libellePlages(lieu.action, instant.jour) ? (
-                <>Aujourd’hui : {libellePlages(lieu.action, instant.jour)}</>
-              ) : (
-                <>Fermé aujourd’hui · {resumeJours(lieu.action.jours)}</>
-              )
-            ) : (
-              <>
-                {resumeJours(lieu.action.jours)} · {plageHoraire(lieu.action)}
-              </>
-            )}
-            {!lieu.surLaCarte && <span className="text-encre-pale"> · lieu variable</span>}
-          </span>
-        )}
-        {estAction(lieu) && lieu.action.public && (
-          <span className="mt-0.5 line-clamp-1 block text-xs text-encre-pale">Pour : {lieu.action.public}</span>
-        )}
-        {lieu.aides.length > 0 && lieu.type !== "besoin" && (
-          <span className="mt-1.5 flex flex-wrap gap-1" aria-label={`Répond à : ${lieu.aides.map((a) => AIDES[a].libelle).join(", ")}`}>
-            {lieu.aides.map((a) => (
-              <span key={a} className="inline-flex h-6 w-6 items-center justify-center rounded-full" style={{ background: AIDES[a].bg, color: AIDES[a].color }} title={AIDES[a].libelle}>
-                <Icone nom={AIDES[a].icone} className="h-3.5 w-3.5" />
-              </span>
-            ))}
-          </span>
-        )}
-        {distance && <span className="mt-0.5 block text-xs font-semibold text-or-fonce">{distance}</span>}
+      )}
+      {estAction(lieu) && <EtatDuJour action={lieu.action} instant={instant} variable={!lieu.surLaCarte} />}
+      <span className="mt-0.5 line-clamp-2 text-sm text-encre-douce">
+        {lieu.sousTitre}
+        {action?.public && <span className="text-encre-pale"> · Pour : {action.public}</span>}
       </span>
+      {lieu.aides.length > 0 && lieu.type !== "besoin" && (
+        <span className="mt-2 flex flex-wrap gap-1" aria-label={`Répond à : ${lieu.aides.map((a) => AIDES[a].libelle).join(", ")}`}>
+          {lieu.aides.map((a) => (
+            <span key={a} className="inline-flex h-7 w-7 items-center justify-center rounded-full" style={{ background: AIDES[a].bg, color: AIDES[a].color }} title={AIDES[a].libelle}>
+              <Icone nom={AIDES[a].icone} className="h-4 w-4" />
+            </span>
+          ))}
+        </span>
+      )}
+      {distance && <span className="mt-1 block text-xs font-semibold text-or-fonce">{distance}</span>}
     </button>
   );
 }

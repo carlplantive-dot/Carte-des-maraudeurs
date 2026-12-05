@@ -9,7 +9,7 @@ import AvisDemo from "@/components/ui/AvisDemo";
 import { CANAUX, ROLE_PAR_CANAL } from "@/data/canaux";
 import { joursAvantNoel } from "@/data/noel";
 import { listerMessages } from "@/lib/communaute";
-import { apercusCanaux, CARTE_DU_CANAL, contactsDuCanal } from "@/lib/echanges";
+import { apercusCanaux, CARTE_DU_CANAL, contactsDuCanal, tourneesDuSoir } from "@/lib/echanges";
 import { store } from "@/lib/store";
 import { instantParis } from "@/lib/time";
 import { CanalId } from "@/types/communaute";
@@ -26,7 +26,7 @@ function accroche(description: string): string {
  * Ordinateur : trois colonnes, les canaux, la conversation et les contacts.
  */
 export default async function VueEchanges({ canal, mode }: { canal: CanalId; mode: "liste" | "conversation" }) {
-  const [apercus, initial, contacts] = await Promise.all([apercusCanaux(), listerMessages(canal), contactsDuCanal(canal)]);
+  const [apercus, initial, contacts, ceSoir] = await Promise.all([apercusCanaux(), listerMessages(canal), contactsDuCanal(canal), tourneesDuSoir()]);
   const instant = instantParis();
   const joursNoel = joursAvantNoel(instant.annee, instant.mois, instant.quantieme);
   const infos = CANAUX[canal];
@@ -110,6 +110,7 @@ export default async function VueEchanges({ canal, mode }: { canal: CanalId; mod
         initial={initial}
         roleParDefaut={ROLE_PAR_CANAL[canal]}
         surOrdinateurSeulement={mode === "liste"}
+        ceSoir={canal === "coordination" ? ceSoir : undefined}
       />
     </section>
   );
@@ -124,7 +125,7 @@ export default async function VueEchanges({ canal, mode }: { canal: CanalId; mod
           <PuceProfil />
         </div>
         <div className="lg:hidden">
-          <ListeCanaux apercus={apercus} variante="telephone" joursNoel={joursNoel} />
+          <ListeCanaux apercus={apercus} variante="telephone" joursNoel={joursNoel} ceSoir={ceSoir} />
         </div>
         <div className="hidden min-h-0 flex-1 overflow-y-auto lg:block">
           <ListeCanaux apercus={apercus} actif={canal} variante="ordinateur" joursNoel={joursNoel} />

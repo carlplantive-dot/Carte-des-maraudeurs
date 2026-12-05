@@ -207,7 +207,7 @@ body {
 /* ── Leaflet ──────────────────────────────────────────────────────────── */
 .leaflet-container {
   font-family: inherit;
-  background: #efe7da;
+  background: #fbf4e8;
 }
 .leaflet-container:focus {
   outline: none;

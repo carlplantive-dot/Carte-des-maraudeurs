@@ -13,6 +13,7 @@ export const APPARENCE_CANAL: Record<CanalId, { icone: LucideIcon; couleur: stri
 };
 
 const TAILLES = {
+  xs: { boite: "h-7 w-7 rounded-[9px]", icone: "h-4 w-4", px: 28 },
   sm: { boite: "h-10 w-10 rounded-[13px]", icone: "h-5 w-5", px: 40 },
   md: { boite: "h-[46px] w-[46px] rounded-[15px]", icone: "h-[22px] w-[22px]", px: 46 },
   lg: { boite: "h-[52px] w-[52px] rounded-2xl", icone: "h-6 w-6", px: 52 },

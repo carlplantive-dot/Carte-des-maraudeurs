@@ -2,8 +2,9 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import IconeCanal from "@/components/echanges/IconeCanal";
-import { CANAUX, CANAUX_AUSSI, CANAUX_FAMILLES } from "@/data/canaux";
+import IconeCanal, { APPARENCE_CANAL } from "@/components/echanges/IconeCanal";
+import type { Tournee } from "@/lib/echanges";
+import { CANAUX, CANAUX_AUSSI, CANAUX_ECHANGES, CANAUX_FAMILLES } from "@/data/canaux";
 import { useMonte } from "@/lib/client/hooks";
 import { cleVu } from "@/lib/client/vu";
 import { CanalId } from "@/types/communaute";
@@ -25,6 +26,8 @@ interface Props {
   variante: "telephone" | "ordinateur";
   /** Jours avant le Noël des sans-abris. */
   joursNoel?: number;
+  /** Les maraudes prévues ce soir, montrées sur la carte du canal Maraudes (téléphone). */
+  ceSoir?: Tournee[];
 }
 
 /** Les messages arrivés depuis la dernière visite du canal (rien à la première visite). */
@@ -60,7 +63,7 @@ function Pastille({ n, petite }: { n: number; petite?: boolean }) {
   );
 }
 
-export default function ListeCanaux({ apercus, actif, variante, joursNoel }: Props) {
+export default function ListeCanaux({ apercus, actif, variante, joursNoel, ceSoir = [] }: Props) {
   const nonLus = useNonLus(apercus, actif);
   const ordinateur = variante === "ordinateur";
 
@@ -127,6 +130,105 @@ export default function ListeCanaux({ apercus, actif, variante, joursNoel }: Pro
       {ids.map((id, i) => ligne(id, i === ids.length - 1))}
     </ul>
   );
+
+  const badgeNoel = (id: CanalId) =>
+    id === "noel" && joursNoel !== undefined ? (
+      <span className="flex-shrink-0 rounded-full bg-nuit px-2 text-xs font-bold text-or-vif">{joursNoel === 0 ? "Jour J" : `J-${joursNoel}`}</span>
+    ) : null;
+
+  if (!ordinateur) {
+    // Téléphone : le canal Maraudes en grand, avec les tournées du soir, puis les autres canaux en tuiles.
+    const [premier, ...autres] = CANAUX_ECHANGES;
+    const apercuPremier = apercus[premier];
+    const nPremier = nonLus[premier] ?? 0;
+    const visibles = ceSoir.slice(0, 3);
+    return (
+      <nav aria-label="Canaux" className="flex flex-col gap-2.5 px-4">
+        <Link
+          href={`/echanges/${premier}`}
+          className="block rounded-[22px] bg-nuit p-4 text-white shadow-[0_14px_30px_-20px_rgb(21_32_59/0.8)] transition-colors hover:bg-nuit-claire"
+        >
+          <span className="flex items-center gap-3">
+            <IconeCanal canal={premier} taille="md" />
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[17px] font-bold leading-tight">{CANAUX[premier].nom}</span>
+              <span className="truncate text-[13.5px] text-nuit-doux">
+                {apercuPremier ? (
+                  <>
+                    <strong className="font-semibold text-nuit-lien">{apercuPremier.auteur} :</strong> {apercuPremier.texte}
+                  </>
+                ) : (
+                  CANAUX[premier].description
+                )}
+              </span>
+            </span>
+            <span className="flex flex-shrink-0 flex-col items-end gap-1">
+              {apercuPremier && <span className={`text-[13px] ${nPremier > 0 ? "font-bold text-or-vif" : "text-nuit-doux"}`}>{apercuPremier.heure}</span>}
+              {nPremier > 0 && <Pastille n={nPremier} />}
+            </span>
+          </span>
+          <span className="mt-3.5 block text-xs font-bold uppercase tracking-[0.16em] text-or">
+            Ce soir · {ceSoir.length === 0 ? "aucune maraude prévue" : `${ceSoir.length} maraude${ceSoir.length > 1 ? "s" : ""} prévue${ceSoir.length > 1 ? "s" : ""}`}
+          </span>
+          {visibles.length > 0 && (
+            <span className="mt-1.5 flex flex-col">
+              {visibles.map((t) => (
+                <span key={t.id} className="flex items-start gap-3 border-t border-white/10 py-2">
+                  <span className="w-12 flex-shrink-0 font-display text-[15px] font-extrabold">{t.heure}</span>
+                  <span className="flex min-w-0 flex-1 flex-col text-sm leading-snug">
+                    <span className="truncate font-semibold text-white">{t.lieu}</span>
+                    <span className="truncate text-[13px] text-nuit-doux">{t.association}</span>
+                  </span>
+                </span>
+              ))}
+              {ceSoir.length > visibles.length && (
+                <span className="border-t border-white/10 pt-2 text-[13px] font-semibold text-nuit-doux">
+                  Et {ceSoir.length - visibles.length} autre{ceSoir.length - visibles.length > 1 ? "s" : ""} dans le canal
+                </span>
+              )}
+            </span>
+          )}
+        </Link>
+        <ul className="grid grid-cols-2 gap-2.5">
+          {autres.map((id) => {
+            const apercu = apercus[id];
+            const n = nonLus[id] ?? 0;
+            const a = APPARENCE_CANAL[id];
+            return (
+              <li key={id}>
+                <Link
+                  href={`/echanges/${id}`}
+                  className="relative flex h-full min-h-[104px] flex-col gap-1.5 rounded-[18px] border border-black/[0.03] p-3 text-encre transition hover:brightness-[0.98]"
+                  style={{ background: a.image ? "#FFFFFF" : a.fond }}
+                >
+                  <span className={`flex items-start gap-2 ${n > 0 ? "pr-6" : ""}`}>
+                    <IconeCanal canal={id} taille="xs" />
+                    <span className="min-w-0 text-[15px] font-bold leading-tight">{CANAUX[id].nom}</span>
+                  </span>
+                  {badgeNoel(id) && <span className="flex">{badgeNoel(id)}</span>}
+                  <span className="line-clamp-2 text-[13.5px] leading-snug text-encre-douce">
+                    {apercu ? (
+                      <>
+                        <strong className="font-semibold text-encre">{apercu.auteur} :</strong> {apercu.texte}
+                      </>
+                    ) : (
+                      CANAUX[id].description
+                    )}
+                  </span>
+                  {apercu && <span className={`mt-auto text-xs ${n > 0 ? "font-bold text-coeur" : "text-encre-douce"}`}>{apercu.heure}</span>}
+                  {n > 0 && (
+                    <span className="absolute right-2.5 top-2.5">
+                      <Pastille n={n} petite />
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    );
+  }
 
   return (
     <nav aria-label="Canaux" className={ordinateur ? "px-2.5" : "px-4"}>

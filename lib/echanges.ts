@@ -8,10 +8,10 @@ import { paroisses } from "@/data/paroisses";
 import { CATEGORIES } from "@/lib/categories";
 import { listerCommercesApprouves, listerMessages } from "@/lib/communaute";
 import { domaine, moyensDeContact } from "@/lib/contact";
-import { capitale, initiales, pluriel } from "@/lib/format";
+import { adresseCourte, capitale, initiales, pluriel } from "@/lib/format";
 import { getActionsCoeur } from "@/lib/initiatives";
 import { lienCarteOrganisme, organismesDepuisActions } from "@/lib/organismes";
-import { aLieuLe, instantParis } from "@/lib/time";
+import { aLieuLe, compareHoraire, formatHeure as heureLisible, getMomentJournee, instantParis } from "@/lib/time";
 import { CanalId, Commerce } from "@/types/communaute";
 
 /**
@@ -156,4 +156,35 @@ export async function contactsDuCanal(canal: CanalId): Promise<ContactsCanal | n
     };
   }
   return null;
+}
+
+/** Une maraude prévue ce soir, pour le bandeau « Ce soir » du canal Maraudes. */
+export interface Tournee {
+  id: number;
+  /** « 20h », « 19h45 » */
+  heure: string;
+  nom: string;
+  association: string;
+  /** Le secteur parcouru, sinon le point de départ. */
+  lieu: string;
+}
+
+/** Les maraudes du secteur qui partent ce soir ou cette nuit (horaires connus). */
+export async function tourneesDuSoir(): Promise<Tournee[]> {
+  const { actions } = await getActionsCoeur();
+  const instant = instantParis();
+  return actions
+    .filter((a) => genreAction(a) === "maraude" && aLieuLe(a, instant.jour, instant.mois))
+    .filter((a) => {
+      const moment = getMomentJournee(a);
+      return moment === "Soir" || moment === "Nuit";
+    })
+    .sort(compareHoraire)
+    .map((a) => ({
+      id: a.id,
+      heure: heureLisible(a.horaire_debut),
+      nom: a.nom,
+      association: a.association,
+      lieu: a.secteur || adresseCourte(a.adresse),
+    }));
 }
