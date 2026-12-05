@@ -6,7 +6,11 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Cœur de Paris",
     description:
       "Au cœur de Paris, des portes ouvertes, des mains tendues, des cœurs qui veillent : la carte des maraudes, repas, accueils, commerces solidaires et paroisses du Châtelet et des alentours.",
+    id: "/",
     start_url: "/",
+    scope: "/",
+    // Toucher l'icône de l'appli ramène toujours à l'accueil, même si une page était restée ouverte.
+    launch_handler: { client_mode: ["navigate-existing", "auto"] },
     display: "standalone",
     orientation: "portrait",
     background_color: "#FFFAF2",
