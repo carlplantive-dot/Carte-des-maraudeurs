@@ -4,7 +4,6 @@ import {
   Building2,
   CalendarClock,
   CalendarHeart,
-  Church,
   Clock,
   Footprints,
   HandCoins,
@@ -12,7 +11,6 @@ import {
   Map,
   MapPin,
   Megaphone,
-  MessagesSquare,
   Phone,
   Search,
 } from "lucide-react";
@@ -167,49 +165,8 @@ export default async function Accueil() {
       <div aria-hidden className="h-[150px] bg-[linear-gradient(180deg,#0B1428_0%,#2B2F55_22%,#7A5A78_48%,#E8B89A_76%,#FFFAF2_100%)]" />
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-        {/* ── L'événement à venir ──────────────────────────────────────── */}
-        {prochain && (
-          <section aria-labelledby="titre-evenement" className="pt-2 sm:pt-6">
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 id="titre-evenement" className={`inline-flex items-center gap-2 ${SURTITRE} text-coeur`}>
-                <CalendarHeart className="h-4 w-4" aria-hidden />
-                L’événement à venir
-              </h2>
-              <Link href="/evenements" className="text-sm font-bold text-coeur hover:text-coeur-fonce">
-                Tous les événements
-              </Link>
-            </div>
-            {prochain.noel ? (
-              <BanniereNoel instant={instant} />
-            ) : (
-              <Link
-                href={prochain.href}
-                className="flex flex-col gap-3 rounded-3xl bg-nuit p-[18px] text-white shadow-[0_16px_32px_-18px_rgb(21_32_59/0.7)] sm:p-7"
-              >
-                <span className="font-display text-[21px] font-bold leading-tight tracking-[-0.01em] sm:text-3xl">{prochain.titre}</span>
-                <span className="flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
-                  <span className="inline-flex items-center gap-1.5 first-letter:uppercase">
-                    <Clock className="h-4 w-4 text-or-vif" aria-hidden />
-                    <strong className="font-bold">{prochain.dateEnLettres}</strong>
-                    {prochain.horaires && `, ${prochain.horaires}`}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 text-or-vif" aria-hidden />
-                    {prochain.lieu}
-                  </span>
-                </span>
-                <span className="text-[15px] leading-[1.45] text-nuit-pale">{prochain.resume}</span>
-                <span className="mt-1 flex h-12 items-center justify-center gap-2 rounded-full bg-or text-base font-bold text-nuit sm:w-60">
-                  Je participe
-                  <ArrowRight className="h-[18px] w-[18px]" aria-hidden />
-                </span>
-              </Link>
-            )}
-          </section>
-        )}
-
         {/* ── Les maraudes du jour ─────────────────────────────────────── */}
-        <section aria-labelledby="titre-maraudes" className="pt-9 sm:pt-14">
+        <section aria-labelledby="titre-maraudes" className="pt-2 sm:pt-6">
           <p className={`${SURTITRE} text-coeur`}>
             {programme.titre}, {programme.jour.toLowerCase()}
           </p>
@@ -295,34 +252,47 @@ export default async function Accueil() {
         </div>
       </section>
 
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 px-4 pt-8 sm:px-6 sm:pt-14 md:grid-cols-2 md:gap-4">
-        {/* ── Les paroisses ────────────────────────────────────────────── */}
-        <section aria-labelledby="titre-paroisses" className="flex flex-col gap-4 rounded-3xl border border-sable bg-papier p-5">
-          <div className="flex items-center gap-3.5">
-            <span className="flex h-[52px] w-[52px] flex-shrink-0 items-center justify-center rounded-2xl bg-paroisse-pale text-paroisse">
-              <Church className="h-[26px] w-[26px]" aria-hidden />
-            </span>
-            <h2 id="titre-paroisses" className="font-display text-[22px] font-bold leading-[1.15] tracking-[-0.01em]">
-              Les paroisses du cœur de Paris
-            </h2>
-          </div>
-          <div className="mt-auto grid grid-cols-2 gap-2">
-            <Link
-              href="/paroisses"
-              className="flex h-[46px] items-center justify-center gap-2 rounded-full border border-sable-fonce text-[15px] font-bold text-encre transition-colors hover:border-paroisse"
-            >
-              <Church className="h-[17px] w-[17px] text-paroisse" aria-hidden />
-              Leurs accueils
-            </Link>
-            <Link
-              href="/echanges/paroisses"
-              className="flex h-[46px] items-center justify-center gap-2 rounded-full border border-sable-fonce text-[15px] font-bold text-encre transition-colors hover:border-paroisse"
-            >
-              <MessagesSquare className="h-[17px] w-[17px] text-paroisse" aria-hidden />
-              Dialoguer
-            </Link>
-          </div>
-        </section>
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 px-4 pt-8 sm:px-6 sm:pt-14 md:grid-cols-3 md:gap-4">
+        {/* ── L'événement à venir ──────────────────────────────────────── */}
+        {prochain && (
+          <section aria-labelledby="titre-evenement" className="min-w-0 md:col-span-2">
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <h2 id="titre-evenement" className={`inline-flex items-center gap-2 ${SURTITRE} text-coeur`}>
+                <CalendarHeart className="h-4 w-4" aria-hidden />
+                L’événement à venir
+              </h2>
+              <Link href="/evenements" className="text-sm font-bold text-coeur hover:text-coeur-fonce">
+                Tous les événements
+              </Link>
+            </div>
+            {prochain.noel ? (
+              <BanniereNoel instant={instant} />
+            ) : (
+              <Link
+                href={prochain.href}
+                className="flex flex-col gap-3 rounded-3xl bg-nuit p-[18px] text-white shadow-[0_16px_32px_-18px_rgb(21_32_59/0.7)] sm:p-7"
+              >
+                <span className="font-display text-[21px] font-bold leading-tight tracking-[-0.01em] sm:text-3xl">{prochain.titre}</span>
+                <span className="flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
+                  <span className="inline-flex items-center gap-1.5 first-letter:uppercase">
+                    <Clock className="h-4 w-4 text-or-vif" aria-hidden />
+                    <strong className="font-bold">{prochain.dateEnLettres}</strong>
+                    {prochain.horaires && `, ${prochain.horaires}`}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-4 w-4 text-or-vif" aria-hidden />
+                    {prochain.lieu}
+                  </span>
+                </span>
+                <span className="text-[15px] leading-[1.45] text-nuit-pale">{prochain.resume}</span>
+                <span className="mt-1 flex h-12 items-center justify-center gap-2 rounded-full bg-or text-base font-bold text-nuit sm:w-60">
+                  Je participe
+                  <ArrowRight className="h-[18px] w-[18px]" aria-hidden />
+                </span>
+              </Link>
+            )}
+          </section>
+        )}
 
         {/* ── Intentions de prière ─────────────────────────────────────── */}
         <Link
