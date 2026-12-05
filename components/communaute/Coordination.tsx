@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, HandHelping, Info, Package, Route, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Check, ChevronDown, HandHelping, Info, Package, Route, TriangleAlert, type LucideIcon } from "lucide-react";
 import { ORDRE_TYPES, TYPES_MESSAGE } from "@/data/coordination";
 import { EtatSuivi, Message, TypeMessage } from "@/types/communaute";
 
@@ -93,9 +93,29 @@ export function SuiviActions({ message, onEtat, enCours }: { message: Message; o
   );
 }
 
-export type Onglet = "soir" | "fil" | "carte" | "repas";
+export type Onglet = "soir" | "fil";
 
-export function OngletsCoordination({ onglet, onOnglet, nbSuivre }: { onglet: Onglet; onOnglet: (o: Onglet) => void; nbSuivre: number }) {
+function Pastille({ n, libelle, couleur }: { n: number; libelle: string; couleur: string }) {
+  if (n <= 0) return null;
+  return (
+    <span className={`flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 font-sans text-[11.5px] font-bold text-white ${couleur}`}>
+      {n}
+      <span className="sr-only"> {libelle}</span>
+    </span>
+  );
+}
+
+export function OngletsCoordination({
+  onglet,
+  onOnglet,
+  nbUrgences,
+  nbSuivre,
+}: {
+  onglet: Onglet;
+  onOnglet: (o: Onglet) => void;
+  nbUrgences: number;
+  nbSuivre: number;
+}) {
   const bouton = (id: Onglet, libelle: string, compte?: React.ReactNode) => {
     const actif = onglet === id;
     return (
@@ -104,7 +124,7 @@ export function OngletsCoordination({ onglet, onOnglet, nbSuivre }: { onglet: On
         role="tab"
         aria-selected={actif}
         onClick={() => onOnglet(id)}
-        className={`flex h-10 items-center justify-center gap-1.5 rounded-[11px] font-display text-[15px] font-bold transition-colors ${
+        className={`flex h-10 items-center justify-center gap-1.5 rounded-[11px] font-display text-[15.5px] font-bold transition-colors ${
           actif ? "bg-papier text-encre shadow-[0_1px_3px_rgb(0_0_0/0.1)]" : "text-encre-douce hover:text-encre"
         }`}
       >
@@ -115,21 +135,38 @@ export function OngletsCoordination({ onglet, onOnglet, nbSuivre }: { onglet: On
   };
   return (
     <div className="flex-shrink-0 border-b border-sable bg-papier px-3 py-2 lg:px-6">
-      <div role="tablist" aria-label="Coordination solidaire" className="mx-auto grid max-w-[760px] grid-cols-4 rounded-[14px] bg-creme-fonce p-[3px]">
-        {bouton(
-          "soir",
-          "Ce soir",
-          nbSuivre > 0 && (
-            <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-coeur px-1 font-sans text-[11.5px] font-bold text-white">
-              {nbSuivre}
-              <span className="sr-only"> à suivre</span>
-            </span>
-          )
-        )}
-        {bouton("fil", "Fil")}
-        {bouton("carte", "Carte")}
-        {bouton("repas", "Repas")}
+      <div role="tablist" aria-label="Coordination solidaire" className="mx-auto grid max-w-[520px] grid-cols-2 rounded-[14px] bg-creme-fonce p-[3px]">
+        {bouton("soir", "Ce soir", <Pastille n={nbUrgences} libelle={nbUrgences > 1 ? "urgences" : "urgence"} couleur="bg-coeur" />)}
+        {bouton("fil", "Fil des maraudeurs", <Pastille n={nbSuivre} libelle="à suivre" couleur="bg-or-sombre" />)}
       </div>
+    </div>
+  );
+}
+
+/** En haut du fil : les dons et besoins pas encore réglés, repliés. */
+export function ASuivreReplie({
+  messages,
+  maintenant,
+  onEtat,
+  enCours,
+}: {
+  messages: Message[];
+  maintenant: number | null;
+  onEtat: (m: Message, etat: EtatSuivi) => void;
+  enCours: string | null;
+}) {
+  return (
+    <div className="flex-shrink-0 px-3 pt-3 lg:px-6">
+      <details className="group mx-auto max-w-[760px] rounded-2xl border border-or-clair bg-or-pale">
+        <summary className="flex cursor-pointer list-none items-center gap-2.5 px-3.5 py-2.5 [&::-webkit-details-marker]:hidden">
+          <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-or-sombre px-1.5 text-[13px] font-bold text-white">{messages.length}</span>
+          <span className="min-w-0 flex-1 text-[14.5px] font-bold text-encre">À suivre : {messages.length > 1 ? "besoins et dons pas encore réglés" : "pas encore réglé"}</span>
+          <ChevronDown className="h-[18px] w-[18px] flex-shrink-0 text-encre-douce transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="max-h-[45dvh] overflow-y-auto border-t border-or-clair px-2.5 py-2.5">
+          <ListeASuivre messages={messages} maintenant={maintenant} onEtat={onEtat} enCours={enCours} />
+        </div>
+      </details>
     </div>
   );
 }

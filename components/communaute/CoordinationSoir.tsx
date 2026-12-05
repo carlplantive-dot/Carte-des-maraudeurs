@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, HandHelping, MessageSquare, Phone, Route, Soup, TriangleAlert, Users, X } from "lucide-react";
+import { ChevronDown, HandHelping, Map as MapIcon, MessageSquare, Moon, Phone, Route, Soup, TriangleAlert, Users, X } from "lucide-react";
 import { ListeASuivre } from "@/components/communaute/Coordination";
 import { etatRepas, type EquipeSoir, type EtatRepas, heureCourte, minutesParis } from "@/data/coordination";
 import { NOM_ZONE, ZONES, type Zone, type ZoneId } from "@/data/zones";
@@ -172,46 +172,69 @@ function CarteFaim({ repas, minutes }: { repas: RepasDuJour[]; minutes: number }
 
 const ORDRE_ETATS: EtatRepas[] = ["encours", "avenir", "inconnu", "fini"];
 
-export function OngletRepas({ repas, maintenant }: { repas: RepasDuJour[]; maintenant: number | null }) {
-  const minutes = maintenant ? minutesParis(maintenant) : 0;
-  // Ce qui sert encore d'abord : en cours, à venir, puis ce qui est terminé.
-  const ordonnes = maintenant ? [...repas].sort((a, b) => ORDRE_ETATS.indexOf(etatRepas(a, minutes)) - ORDRE_ETATS.indexOf(etatRepas(b, minutes))) : repas;
+function LigneRepas({ r, etat, premiere }: { r: RepasDuJour; etat: EtatRepas; premiere: boolean }) {
+  const e = LIBELLE_ETAT[etat];
   return (
-    <div className="mx-auto flex max-w-[760px] flex-col gap-3">
-      {maintenant && <CarteFaim repas={repas} minutes={minutes} />}
-      <p className="px-1 text-xs font-bold uppercase tracking-[0.14em] text-encre-douce">
-        Aujourd’hui · {repas.length} repas dans le secteur
-      </p>
-      {ordonnes.length === 0 ? (
-        <p className="rounded-2xl border border-sable bg-papier px-4 py-4 text-[15px] text-encre-douce">Aucun repas connu aujourd’hui dans les fiches.</p>
-      ) : (
-        <ul className="overflow-hidden rounded-2xl border border-sable bg-papier">
-          {ordonnes.map((r, i) => {
-            const etat = maintenant ? etatRepas(r, minutes) : "inconnu";
-            const e = LIBELLE_ETAT[etat];
-            return (
-              <li key={r.id} className={i ? "border-t border-sable" : ""}>
-                <Link href={`/action/${r.id}`} className={`flex items-center gap-3 px-3.5 py-3 hover:bg-creme ${etat === "fini" ? "opacity-55" : ""}`}>
-                  <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ background: e.couleur }} aria-hidden />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-[13.5px] font-semibold text-encre-douce">{horaire(r)}</span>
-                    <span className="text-[16px] font-bold leading-snug text-encre">{r.nom}</span>
-                    <span className="truncate text-[13.5px] text-encre-douce">{r.lieu}</span>
-                  </span>
-                  <span className="flex-shrink-0 text-[13px] font-bold" style={{ color: e.couleur }}>
-                    {e.texte}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
+    <li className={premiere ? "" : "border-t border-sable"}>
+      <Link href={`/action/${r.id}`} className={`flex items-center gap-3 px-3.5 py-2.5 hover:bg-creme ${etat === "fini" ? "opacity-55" : ""}`}>
+        <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ background: e.couleur }} aria-hidden />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-[13.5px] font-semibold text-encre-douce">{horaire(r)}</span>
+          <span className="text-[15.5px] font-bold leading-snug text-encre">{r.nom}</span>
+          <span className="truncate text-[13.5px] text-encre-douce">{r.lieu}</span>
+        </span>
+        <span className="flex-shrink-0 text-[13px] font-bold" style={{ color: e.couleur }}>
+          {e.texte}
+        </span>
+      </Link>
+    </li>
   );
 }
 
-// ── Ce soir et la carte ──────────────────────────────────────────────────────
+/** Les repas servis aujourd'hui : ce qui sert encore d'abord, ce qui est fini replié. */
+function SectionRepas({ repas, maintenant }: { repas: RepasDuJour[]; maintenant: number | null }) {
+  const minutes = maintenant ? minutesParis(maintenant) : 0;
+  const etat = (r: RepasDuJour): EtatRepas => (maintenant ? etatRepas(r, minutes) : "inconnu");
+  const ordonnes = [...repas].sort((a, b) => ORDRE_ETATS.indexOf(etat(a)) - ORDRE_ETATS.indexOf(etat(b)));
+  const restants = ordonnes.filter((r) => etat(r) !== "fini");
+  const finis = ordonnes.filter((r) => etat(r) === "fini");
+  return (
+    <section aria-labelledby="titre-repas" className="flex flex-col gap-2.5">
+      <TitreSection id="titre-repas" icone={<Soup className="h-[18px] w-[18px]" aria-hidden />} couleur="#C27C12" fond="#FDF2DE" compte={`${repas.length} aujourd’hui`}>
+        Repas servis
+      </TitreSection>
+      {maintenant && <CarteFaim repas={repas} minutes={minutes} />}
+      {repas.length === 0 ? (
+        <p className="rounded-2xl border border-sable bg-papier px-4 py-4 text-[15px] text-encre-douce">Aucun repas connu aujourd’hui dans les fiches.</p>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-sable bg-papier">
+          {restants.length > 0 && (
+            <ul>
+              {restants.map((r, i) => (
+                <LigneRepas key={r.id} r={r} etat={etat(r)} premiere={i === 0} />
+              ))}
+            </ul>
+          )}
+          {finis.length > 0 && (
+            <details className={`group ${restants.length ? "border-t border-sable" : ""}`}>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-[14px] font-bold text-encre-douce [&::-webkit-details-marker]:hidden">
+                {finis.length} repas terminé{finis.length > 1 ? "s" : ""}
+                <ChevronDown className="h-[18px] w-[18px] transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              <ul className="border-t border-sable">
+                {finis.map((r, i) => (
+                  <LigneRepas key={r.id} r={r} etat="fini" premiere={i === 0} />
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+// ── Ce soir ──────────────────────────────────────────────────────────────────
 
 interface Couverture {
   equipes: EquipeSoir[];
@@ -219,8 +242,36 @@ interface Couverture {
   sansPassage: Zone[];
 }
 
+function TitreSection({
+  id,
+  icone,
+  couleur,
+  fond,
+  compte,
+  children,
+}: {
+  id: string;
+  icone: React.ReactNode;
+  couleur: string;
+  fond: string;
+  compte?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center gap-2.5 px-1">
+      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px]" style={{ background: fond, color: couleur }}>
+        {icone}
+      </span>
+      <h2 id={id} className="min-w-0 flex-1 font-display text-[18px] font-extrabold leading-tight text-encre">
+        {children}
+      </h2>
+      {compte && <span className="flex-shrink-0 text-[14px] font-bold text-encre-douce">{compte}</span>}
+    </div>
+  );
+}
+
 function SansPassage({ zones }: { zones: Zone[] }) {
-  if (zones.length === 0) return <p className="text-[14.5px] font-semibold text-sauge-fonce">Toutes les zones ont une équipe ce soir.</p>;
+  if (zones.length === 0) return <p className="px-1 text-[14.5px] font-semibold text-sauge-fonce">Toutes les zones ont une équipe ce soir.</p>;
   return (
     <p className="rounded-xl border border-coeur-bord bg-[#FFF4F2] px-3 py-2 text-[14.5px] leading-snug text-coeur-fonce">
       <strong>Sans passage annoncé :</strong> {zones.map((z) => z.nom).join(", ")}.
@@ -228,157 +279,121 @@ function SansPassage({ zones }: { zones: Zone[] }) {
   );
 }
 
+/**
+ * L'onglet « Ce soir » : les zones couvertes, les maraudes du soir et les
+ * repas servis aujourd'hui, sur une seule page. Une urgence que personne n'a
+ * encore prise passe avant tout.
+ */
 export function OngletSoir({
   couverture,
+  tournees,
   repas,
-  suivis,
+  urgentes,
   maintenant,
-  onCarte,
-  onRepas,
   onItineraire,
   onEtat,
   enCours,
 }: {
   couverture: Couverture;
+  tournees: Tournee[];
   repas: RepasDuJour[];
-  suivis: Message[];
+  urgentes: Message[];
   maintenant: number | null;
-  onCarte: () => void;
-  onRepas: () => void;
   onItineraire: () => void;
   onEtat: (m: Message, etat: EtatSuivi) => void;
   enCours: string | null;
 }) {
-  const minutes = maintenant ? minutesParis(maintenant) : 0;
-  const { enCours: repasEnCours, prochain } = maintenantPourManger(repas, minutes);
-  const repasPhare = repasEnCours[0] ?? prochain;
   const couvertes = ZONES.length - couverture.sansPassage.length;
-  // Une urgence que personne n'a encore prise passe avant tout le reste.
-  const urgentes = suivis.filter((m) => m.type === "urgence" && m.suivi?.etat === "ouvert");
-  const autres = suivis.filter((m) => !urgentes.includes(m));
   return (
-    <div className="mx-auto flex max-w-[760px] flex-col gap-3">
-      {urgentes.length > 0 && <ListeASuivre messages={urgentes} maintenant={maintenant} onEtat={onEtat} enCours={enCours} />}
-      <section aria-labelledby="titre-zones" className="rounded-[20px] border border-sable bg-papier p-3">
-        <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
-          <h2 id="titre-zones" className="font-display text-[17px] font-extrabold text-encre">
-            Les zones ce soir
-          </h2>
-          <span className={`text-[14px] font-bold ${couvertes === ZONES.length ? "text-sauge-fonce" : "text-encre-douce"}`}>
-            {couvertes} sur {ZONES.length} couvertes
-          </span>
+    <div className="mx-auto grid max-w-[760px] grid-cols-[minmax(0,1fr)] gap-5 lg:max-w-[1120px] lg:grid-cols-2 lg:items-start lg:gap-6">
+      {urgentes.length > 0 && (
+        <div className="lg:col-span-2">
+          <ListeASuivre messages={urgentes} maintenant={maintenant} onEtat={onEtat} enCours={enCours} />
         </div>
-        <button type="button" onClick={onCarte} aria-label="Voir la carte des zones et des équipes" className="mx-auto block w-full overflow-hidden rounded-2xl lg:max-w-[440px]">
-          <CarteZones couleurs={couverture.couleurs} itineraires={couverture.equipes} />
-        </button>
+      )}
+
+      <section aria-labelledby="titre-zones" className="flex flex-col gap-2.5">
+        <TitreSection
+          id="titre-zones"
+          icone={<MapIcon className="h-[18px] w-[18px]" aria-hidden />}
+          couleur="#24577E"
+          fond="#E4EEF6"
+          compte={<span className={couvertes === ZONES.length ? "text-sauge-fonce" : ""}>{couvertes} sur {ZONES.length}</span>}
+        >
+          Zones couvertes ce soir
+        </TitreSection>
+        <div className="overflow-hidden rounded-[20px] border border-sable bg-papier">
+          <div className="mx-auto w-full lg:max-w-[430px]">
+            <CarteZones couleurs={couverture.couleurs} itineraires={couverture.equipes} />
+          </div>
+          {couverture.equipes.length > 0 && (
+            <ul className="border-t border-sable px-3.5">
+              {couverture.equipes.map((e, i) => (
+                <li key={e.nom} className={`flex items-start gap-2.5 py-2.5 ${i ? "border-t border-sable" : ""}`}>
+                  <span className="mt-1 h-3.5 w-3.5 flex-shrink-0 rounded" style={{ background: e.couleur }} aria-hidden />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <strong className="truncate font-display text-[15.5px] text-encre">{e.nom}</strong>
+                      {e.depart && <span className="flex-shrink-0 text-[13.5px] font-bold text-or-sombre">{heureCourte(e.depart)}</span>}
+                    </span>
+                    <span className="text-[14px] leading-snug text-encre-douce">{e.zones.map((z) => NOM_ZONE[z]).join(" → ")}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <SansPassage zones={couverture.sansPassage} />
         <button
           type="button"
           onClick={onItineraire}
-          className="mx-auto mt-2.5 flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-or lg:max-w-[440px] text-[16px] font-bold text-nuit transition-colors hover:bg-or-vif"
+          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-or text-[16px] font-bold text-nuit transition-colors hover:bg-or-vif"
         >
           <Route className="h-5 w-5" aria-hidden />
           Annoncer mon itinéraire
         </button>
+        <p className="px-1 text-[13px] text-encre-pale">Un itinéraire annoncé est un plan, pas une position : personne n’est suivi.</p>
       </section>
 
-      {maintenant && (
-        <button type="button" onClick={onRepas} className="flex items-center gap-3 rounded-[18px] bg-[#FDF2DE] px-3.5 py-3 text-left">
-          <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#C27C12] text-white">
-            <Soup className="h-5 w-5" aria-hidden />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-xs font-bold uppercase tracking-[0.1em] text-or-sombre">
-              {repasEnCours.length ? "Repas en cours" : "Prochain repas"}
-            </span>
-            <span className="truncate text-[15.5px] text-encre">
-              {repasPhare ? (
-                <>
-                  <strong>{repasEnCours.length ? `jusqu’à ${heureCourte(repasPhare.fin) || "la fin"}` : heureCourte(repasPhare.debut)}</strong> · {repasPhare.nom}
-                </>
-              ) : (
-                "Plus de repas aujourd’hui"
-              )}
-            </span>
-          </span>
-          <ArrowRight className="h-5 w-5 flex-shrink-0 text-or-sombre" aria-hidden />
-        </button>
-      )}
+      <div className="flex flex-col gap-5">
+        <section aria-labelledby="titre-maraudes" className="flex flex-col gap-2.5">
+          <TitreSection
+            id="titre-maraudes"
+            icone={<Moon className="h-[18px] w-[18px]" aria-hidden />}
+            couleur="#15203B"
+            fond="#E6E8F0"
+            compte={tournees.length > 0 ? `${tournees.length} prévue${tournees.length > 1 ? "s" : ""}` : undefined}
+          >
+            Maraudes du soir
+          </TitreSection>
+          {tournees.length === 0 ? (
+            <p className="rounded-2xl border border-sable bg-papier px-4 py-3.5 text-[14.5px] text-encre-douce">Aucune maraude des fiches n’a d’horaire connu ce soir. Les équipes qui annoncent leur itinéraire apparaissent sur la carte des zones.</p>
+          ) : (
+            <ul className="overflow-hidden rounded-2xl border border-sable bg-papier">
+              {tournees.map((t, i) => (
+                <li key={t.id} className={i ? "border-t border-sable" : ""}>
+                  <Link href={`/action/${t.id}`} className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-creme">
+                    <span className="w-[54px] flex-shrink-0 font-display text-[16px] font-extrabold text-encre">{t.heure}</span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-[15px] font-semibold text-encre">{t.lieu}</span>
+                      <span className="truncate text-[13px] text-encre-douce">{t.association}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link
+            href="/echanges/coordination/contacts"
+            className="flex h-11 items-center justify-center gap-2 rounded-2xl border border-sable-fonce bg-papier text-[14.5px] font-bold text-encre hover:border-or"
+          >
+            <Users className="h-[18px] w-[18px]" aria-hidden />
+            Contacts des maraudes et associations
+          </Link>
+        </section>
 
-      <section aria-labelledby="titre-suivre" className="flex flex-col gap-2">
-        <h2 id="titre-suivre" className={`px-1 text-xs font-bold uppercase tracking-[0.14em] ${autres.length ? "text-coeur-fonce" : "text-encre-douce"}`}>
-          {urgentes.length ? "Aussi à suivre" : "À suivre"}
-          {autres.length ? ` · ${autres.length}` : ""}
-        </h2>
-        <ListeASuivre messages={autres} maintenant={maintenant} onEtat={onEtat} enCours={enCours} />
-      </section>
-    </div>
-  );
-}
-
-export function OngletCarte({
-  couverture,
-  tournees,
-  onItineraire,
-}: {
-  couverture: Couverture;
-  tournees: Tournee[];
-  onItineraire: () => void;
-}) {
-  return (
-    <div className="mx-auto flex max-w-[760px] flex-col gap-3">
-      <div className="mx-auto w-full overflow-hidden rounded-[20px] border border-sable lg:max-w-[560px]">
-        <CarteZones couleurs={couverture.couleurs} itineraires={couverture.equipes} />
+        <SectionRepas repas={repas} maintenant={maintenant} />
       </div>
-      <SansPassage zones={couverture.sansPassage} />
-      {couverture.equipes.length > 0 && (
-        <ul className="rounded-2xl border border-sable bg-papier px-3.5">
-          {couverture.equipes.map((e, i) => (
-            <li key={e.nom} className={`flex items-start gap-2.5 py-2.5 ${i ? "border-t border-sable" : ""}`}>
-              <span className="mt-1 h-3.5 w-3.5 flex-shrink-0 rounded" style={{ background: e.couleur }} aria-hidden />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="flex items-baseline justify-between gap-2">
-                  <strong className="truncate font-display text-[15.5px] text-encre">{e.nom}</strong>
-                  {e.depart && <span className="flex-shrink-0 text-[13.5px] font-bold text-or-sombre">{heureCourte(e.depart)}</span>}
-                </span>
-                <span className="text-[14px] leading-snug text-encre-douce">{e.zones.map((z) => NOM_ZONE[z]).join(" → ")}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <button
-        type="button"
-        onClick={onItineraire}
-        className="flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-or text-[16px] font-bold text-nuit transition-colors hover:bg-or-vif"
-      >
-        <Route className="h-5 w-5" aria-hidden />
-        Annoncer mon itinéraire
-      </button>
-      <p className="mt-1 px-1 text-xs font-bold uppercase tracking-[0.14em] text-encre-douce">
-        Prévues ce soir dans les fiches · {tournees.length}
-      </p>
-      {tournees.length === 0 ? (
-        <p className="px-1 text-[14.5px] text-encre-douce">Aucune maraude du secteur n’a d’horaire connu ce soir.</p>
-      ) : (
-        <ul className="overflow-hidden rounded-2xl border border-sable bg-papier">
-          {tournees.map((t, i) => (
-            <li key={t.id} className={i ? "border-t border-sable" : ""}>
-              <Link href={`/action/${t.id}`} className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-creme">
-                <span className="w-[54px] flex-shrink-0 font-display text-[16px] font-extrabold text-encre">{t.heure}</span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[15px] font-semibold text-encre">{t.lieu}</span>
-                  <span className="truncate text-[13px] text-encre-douce">{t.association}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Link href="/echanges/coordination/contacts" className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-sable-fonce bg-papier text-[15px] font-bold text-encre hover:border-or">
-        <Users className="h-[18px] w-[18px]" aria-hidden />
-        Contacts des maraudes et associations
-      </Link>
-      <p className="px-1 text-[13px] text-encre-pale">Un itinéraire annoncé est un plan, pas une position : personne n’est suivi.</p>
     </div>
   );
 }

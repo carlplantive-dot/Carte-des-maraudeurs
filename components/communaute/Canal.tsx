@@ -6,6 +6,7 @@ import { ChevronDown, Info, Send, TriangleAlert } from "lucide-react";
 import { LogoMarque } from "@/components/brand/Logo";
 import BoutonSignalerAbus from "@/components/communaute/BoutonSignalerAbus";
 import {
+  ASuivreReplie,
   BandeauUrgence,
   ChoixType,
   EtiquetteType,
@@ -21,8 +22,6 @@ import {
   FeuilleBesoin,
   FeuilleItineraire,
   type Identite,
-  OngletCarte,
-  OngletRepas,
   OngletSoir,
 } from "@/components/communaute/CoordinationSoir";
 import { aSuivre, couvertureDuSoir, TYPES_MESSAGE } from "@/data/coordination";
@@ -43,9 +42,9 @@ interface Props {
    * téléphone) : pas de rafraîchissement ni de « vu » tant qu'elle est cachée.
    */
   surOrdinateurSeulement?: boolean;
-  /** Coordination : les maraudes prévues ce soir dans les fiches (onglet « Carte »). */
+  /** Coordination : les maraudes prévues ce soir dans les fiches (onglet « Ce soir »). */
   ceSoir?: Tournee[];
-  /** Coordination : les repas du jour (onglet « Repas »). */
+  /** Coordination : les repas du jour (onglet « Ce soir »). */
   repas?: RepasDuJour[];
   /** Canal Maraudes : ouvrir la zone d'écriture sur ce type (lien « Itinéraire », « Urgence »… des Échanges). */
   typeInitial?: TypeMessage;
@@ -295,30 +294,28 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
   };
 
   const suivis = coordination ? aSuivre(visibles, maintenant ?? undefined) : [];
-  const urgenceOuverte = suivis.find((m) => m.type === "urgence" && m.suivi?.etat === "ouvert");
+  // Une urgence que personne n'a encore prise : en tête de « Ce soir ». Le reste se suit dans le fil.
+  const urgentes = suivis.filter((m) => m.type === "urgence" && m.suivi?.etat === "ouvert");
+  const urgenceOuverte = urgentes[0];
+  const autresSuivis = suivis.filter((m) => !urgentes.includes(m));
   const couverture = couvertureDuSoir(coordination ? visibles : [], maintenant ?? undefined);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-creme">
-      {coordination && <OngletsCoordination onglet={onglet} onOnglet={setOnglet} nbSuivre={suivis.length} />}
-      {coordination && onglet !== "fil" && (
+      {coordination && <OngletsCoordination onglet={onglet} onOnglet={setOnglet} nbUrgences={urgentes.length} nbSuivre={autresSuivis.length} />}
+      {coordination && onglet === "soir" && (
         <>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-3 lg:px-6">
-            {onglet === "soir" && (
-              <OngletSoir
-                couverture={couverture}
-                repas={repas}
-                suivis={suivis}
-                maintenant={maintenant}
-                onCarte={() => setOnglet("carte")}
-                onRepas={() => setOnglet("repas")}
-                onItineraire={() => setFeuille("itineraire")}
-                onEtat={changerEtat}
-                enCours={enCours}
-              />
-            )}
-            {onglet === "carte" && <OngletCarte couverture={couverture} tournees={ceSoir ?? []} onItineraire={() => setFeuille("itineraire")} />}
-            {onglet === "repas" && <OngletRepas repas={repas} maintenant={maintenant} />}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-5 pt-3.5 lg:px-6 lg:pt-5">
+            <OngletSoir
+              couverture={couverture}
+              tournees={ceSoir ?? []}
+              repas={repas}
+              urgentes={urgentes}
+              maintenant={maintenant}
+              onItineraire={() => setFeuille("itineraire")}
+              onEtat={changerEtat}
+              enCours={enCours}
+            />
           </div>
           <BarreGestes onBesoin={() => setFeuille("besoin")} onEcrire={() => setOnglet("fil")} />
         </>
@@ -328,6 +325,8 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
       {(!coordination || onglet === "fil") &&
         (urgenceOuverte ? (
           <BandeauUrgence message={urgenceOuverte} maintenant={maintenant} onVoir={() => setOnglet("soir")} />
+        ) : coordination && autresSuivis.length > 0 ? (
+          <ASuivreReplie messages={autresSuivis} maintenant={maintenant} onEtat={changerEtat} enCours={enCours} />
         ) : (
           <Consigne canal={canal} />
         ))}
