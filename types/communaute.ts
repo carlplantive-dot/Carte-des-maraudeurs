@@ -28,12 +28,29 @@ export type RoleAuteur =
   | "personne-accompagnee"
   | "equipe";
 
+/** Canal Maraudes : la nature d'un message de coordination. */
+export type TypeMessage = "trajet" | "distribuer" | "besoin" | "urgence" | "info";
+
+/** Où en est un don, un besoin ou une urgence signalé dans le canal Maraudes. */
+export type EtatSuivi = "ouvert" | "pris" | "regle";
+
+export interface SuiviMessage {
+  etat: EtatSuivi;
+  /** Prénom de celui qui s'en occupe, ou qui l'a réglé. */
+  par?: string;
+  majLe?: string;
+}
+
 export interface Message extends Element {
   canal: CanalId;
   auteur: string;
   role: RoleAuteur;
   organisation?: string;
   texte: string;
+  /** Canal Maraudes seulement. */
+  type?: TypeMessage;
+  /** Dons, besoins et urgences : restent « à suivre » jusqu'à « Réglé ». */
+  suivi?: SuiviMessage;
 }
 
 // ── Signalements de besoin ─────────────────────────────────────────────────

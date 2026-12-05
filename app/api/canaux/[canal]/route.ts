@@ -1,8 +1,9 @@
 import { CANAUX, ROLES_PUBLICS } from "@/data/canaux";
+import { ORDRE_TYPES, TYPES_MESSAGE } from "@/data/coordination";
 import { choix, erreur, estRobot, json, lireCorps, limiteDepassee, nouvelId, texte, traiter } from "@/lib/api";
 import { listerMessages } from "@/lib/communaute";
 import { COLLECTIONS, store } from "@/lib/store";
-import { CanalId, Message } from "@/types/communaute";
+import { CanalId, EtatSuivi, Message } from "@/types/communaute";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +43,35 @@ export async function POST(request: Request, { params }: { params: Promise<{ can
       organisation: texte(corps.organisation, { nom: "le nom de votre structure", max: 60 }),
       texte: texte(corps.texte, { nom: "votre message", requis: true, min: 2, max: 1200, multiligne: true })!,
     };
+    // Canal Maraudes : itinéraire, don, besoin, urgence ou info.
+    if (canal === "coordination" && corps.type) {
+      message.type = choix(corps.type, ORDRE_TYPES, "le type de message");
+      if (TYPES_MESSAGE[message.type].suivi) message.suivi = { etat: "ouvert" };
+    }
     await store.ajouter(COLLECTIONS.messages(canal), message, 800);
     return json({ message }, 201);
+  });
+}
+
+const ETATS: EtatSuivi[] = ["ouvert", "pris", "regle"];
+
+/** Canal Maraudes : « J'y vais », « Je m'en occupe » ou « Réglé » sur un don, un besoin, une urgence. */
+export async function PATCH(request: Request, { params }: { params: Promise<{ canal: string }> }) {
+  return traiter(async () => {
+    const { canal } = await params;
+    if (canal !== "coordination") return erreur("Canal inconnu.", 404);
+    const corps = await lireCorps(request);
+    if (await limiteDepassee(request, "suivi-minute", 20, 60)) {
+      return erreur("Beaucoup de mises à jour d’un coup : merci de patienter un peu.", 429);
+    }
+    const id = texte(corps.id, { nom: "le message", requis: true, max: 40 })!;
+    const etat = choix(corps.etat, ETATS, "l’état");
+    const par = texte(corps.par, { nom: "votre prénom", requis: etat !== "ouvert", min: 2, max: 40 });
+    const maj = await store.modifier<Message>(COLLECTIONS.messages(canal), id, (m) => {
+      if (!m.type || !TYPES_MESSAGE[m.type].suivi) return m;
+      return { ...m, suivi: etat === "ouvert" ? { etat } : { etat, par, majLe: new Date().toISOString() } };
+    });
+    if (!maj || maj.masque) return erreur("Ce message n’existe plus.", 404);
+    return json({ message: maj });
   });
 }

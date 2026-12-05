@@ -2,18 +2,29 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Info, Plus, Send } from "lucide-react";
+import { ChevronDown, Info, Send, TriangleAlert } from "lucide-react";
 import { LogoMarque } from "@/components/brand/Logo";
 import BoutonSignalerAbus from "@/components/communaute/BoutonSignalerAbus";
+import {
+  BandeauUrgence,
+  ChoixType,
+  EtiquetteType,
+  ListeASuivre,
+  ListeEquipes,
+  type Onglet,
+  OngletsCoordination,
+  SuiviActions,
+} from "@/components/communaute/Coordination";
 import { Avatar, ChampsProfil, Profil, useProfil } from "@/components/echanges/Profil";
 import { PotDeMiel } from "@/components/formulaires/Champs";
 import { CANAUX, RAPPEL_CANAL, ROLES } from "@/data/canaux";
+import { aSuivre, TYPES_MESSAGE } from "@/data/coordination";
 import { useIntervalleVisible, useMaintenant, useRequeteMedia, useStockageLocal } from "@/lib/client/hooks";
 import { requete } from "@/lib/client/requete";
 import { cleVu } from "@/lib/client/vu";
 import { dateLongue } from "@/lib/format";
 import type { Tournee } from "@/lib/echanges";
-import { CanalId, Message, RoleAuteur } from "@/types/communaute";
+import { CanalId, EtatSuivi, Message, RoleAuteur, TypeMessage } from "@/types/communaute";
 
 interface Props {
   canal: CanalId;
@@ -25,8 +36,12 @@ interface Props {
    * téléphone) : pas de rafraîchissement ni de « vu » tant qu'elle est cachée.
    */
   surOrdinateurSeulement?: boolean;
-  /** Canal Maraudes : les maraudes prévues ce soir, en bandeau au-dessus des messages. */
+  /** Canal Maraudes : les maraudes prévues ce soir (onglet « Équipes »). */
   ceSoir?: Tournee[];
+  /** Canal Maraudes : ouvrir la zone d'écriture sur ce type (lien « Itinéraire », « Urgence »… des Échanges). */
+  typeInitial?: TypeMessage;
+  /** Canal Maraudes : l'onglet ouvert à l'arrivée (« À suivre » depuis les Échanges). */
+  ongletInitial?: Onglet;
 }
 
 const URL_REGEX = /(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"»])/g;
@@ -98,42 +113,9 @@ function Consigne({ canal }: { canal: CanalId }) {
   );
 }
 
-/** « Ce soir » : les maraudes prévues, et de quoi annoncer sa propre tournée. */
-function BandeauCeSoir({ tournees, onAnnoncer }: { tournees: Tournee[]; onAnnoncer: () => void }) {
-  return (
-    <div className="flex-shrink-0 bg-nuit px-3 pb-3 pt-1 text-white lg:px-6 lg:pt-3">
-      <div className="mx-auto max-w-[760px]">
-        <p className="mb-2 px-1 text-xs font-bold uppercase tracking-[0.16em] text-or">
-          Ce soir{tournees.length === 0 ? " · aucune maraude prévue" : ""}
-        </p>
-        <ul className="sans-barre -mx-3 flex gap-2 overflow-x-auto px-3 lg:mx-0 lg:px-0">
-          {tournees.map((t) => (
-            <li key={t.id} className="w-[158px] flex-shrink-0 rounded-[14px] bg-nuit-claire px-3 py-2.5">
-              <Link href={`/action/${t.id}`} className="flex flex-col gap-0.5">
-                <span className="font-display text-[17px] font-extrabold leading-tight">{t.heure}</span>
-                <span className="line-clamp-2 text-sm font-semibold leading-snug text-nuit-lien">{t.lieu}</span>
-                <span className="truncate text-[12.5px] text-nuit-doux">{t.association}</span>
-              </Link>
-            </li>
-          ))}
-          <li className="flex-shrink-0">
-            <button
-              type="button"
-              onClick={onAnnoncer}
-              className="flex h-full min-h-[86px] w-[84px] flex-col items-center justify-center gap-1 rounded-[14px] border border-dashed border-white/30 text-[13px] font-bold text-or hover:bg-white/5"
-            >
-              <Plus className="h-5 w-5" aria-hidden />
-              Ma tournée
-            </button>
-          </li>
-        </ul>
-      </div>
-    </div>
-  );
-}
-
 /** Une conversation de canal : la consigne, les messages, et la zone d'écriture. */
-export default function Canal({ canal, initial, roleParDefaut = "benevole", surOrdinateurSeulement = false, ceSoir }: Props) {
+export default function Canal({ canal, initial, roleParDefaut = "benevole", surOrdinateurSeulement = false, ceSoir, typeInitial, ongletInitial = "fil" }: Props) {
+  const coordination = canal === "coordination";
   const infos = CANAUX[canal];
   const [version, setVersion] = useState(initial.version);
   const [messages, setMessages] = useState(initial.messages);
@@ -147,10 +129,13 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
   const [auteur, setAuteur] = useState("");
   const [role, setRole] = useState<RoleAuteur>(roleParDefaut);
   const [organisation, setOrganisation] = useState("");
-  const [texte, setTexte] = useState("");
+  const [texte, setTexte] = useState(() => (canal === "coordination" && typeInitial ? TYPES_MESSAGE[typeInitial].modele : ""));
   const [site, setSite] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [type, setType] = useState<TypeMessage | null>(coordination ? (typeInitial ?? null) : null);
+  const [onglet, setOnglet] = useState<Onglet>(coordination ? ongletInitial : "fil");
+  const [enCours, setEnCours] = useState<string | null>(null);
   const maintenant = useMaintenant();
   const fil = useRef<HTMLDivElement>(null);
   const zoneTexte = useRef<HTMLTextAreaElement>(null);
@@ -165,7 +150,8 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
   }, [canal, version]);
   const ecranLarge = useRequeteMedia("(min-width: 1024px)");
   const visible = !surOrdinateurSeulement || ecranLarge;
-  useIntervalleVisible(rafraichir, 8_000, visible);
+  // Le canal Maraudes se met à jour plus souvent : on s'y coordonne en direct.
+  useIntervalleVisible(rafraichir, coordination ? 5_000 : 8_000, visible);
 
   // Toujours au plus récent, sauf si la personne remonte lire l'historique.
   useLayoutEffect(() => {
@@ -210,7 +196,7 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
       return;
     }
     setEnvoi(true);
-    const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, { corps: { ...p, texte, site } });
+    const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, { corps: { ...p, texte, site, type: coordination ? (type ?? undefined) : undefined } });
     setEnvoi(false);
     if (!r.ok) {
       setErreur(r.erreur ?? "L’envoi a échoué.");
@@ -220,6 +206,8 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
     setProfilStocke(p);
     setEdition(false);
     setTexte("");
+    setType(null);
+    setOnglet("fil");
     collerEnBas.current = true;
     const nouveau = r.donnees?.message;
     if (nouveau) {
@@ -239,18 +227,76 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
 
   const jours = visibles.map((m) => libelleJour(m.creeLe, maintenant));
 
-  // « Ma tournée » : un message à compléter, prêt dans la zone d'écriture.
-  const annoncerTournee = () => {
-    setTexte((t) => t || "Tournée ce soir : départ à …h de …, secteur : …");
+  // Canal Maraudes : choisir un type propose son modèle, à compléter.
+  const choisirType = useCallback((t: TypeMessage | null) => {
+    setType(t);
+    setTexte((actuel) => {
+      const modeles = Object.values(TYPES_MESSAGE).map((d) => d.modele);
+      if (actuel.trim() && !modeles.includes(actuel)) return actuel;
+      return t ? TYPES_MESSAGE[t].modele : "";
+    });
     requestAnimationFrame(() => zoneTexte.current?.focus());
+  }, []);
+
+  // Depuis les Échanges (« Itinéraire », « Urgence »…) : la zone d'écriture est prête.
+  useEffect(() => {
+    if (coordination && typeInitial) zoneTexte.current?.focus();
+  }, [coordination, typeInitial]);
+
+  const annoncerItineraire = () => {
+    setOnglet("fil");
+    choisirType("trajet");
   };
+
+  // « J'y vais », « Je m'en occupe », « Réglé »
+  const changerEtat = async (m: Message, etat: EtatSuivi) => {
+    if (!profil) {
+      setErreur("Écrivez d’abord votre prénom ci-dessous, pour que les équipes sachent qui s’en occupe.");
+      setEdition(true);
+      return;
+    }
+    setErreur(null);
+    setEnCours(m.id);
+    const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, { methode: "PATCH", corps: { id: m.id, etat, par: profil.auteur } });
+    setEnCours(null);
+    if (!r.ok || !r.donnees?.message) {
+      setErreur(r.erreur ?? "La mise à jour a échoué.");
+      return;
+    }
+    const maj = r.donnees.message;
+    setMessages((l) => l.map((x) => (x.id === maj.id ? maj : x)));
+  };
+
+  const suivis = coordination ? aSuivre(visibles, maintenant ?? undefined) : [];
+  const urgenceOuverte = suivis.find((m) => m.type === "urgence" && m.suivi?.etat === "ouvert");
+  const debutJour = maintenant ? new Date(maintenant).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }) : null;
+  const itineraires = coordination
+    ? visibles.filter((m) => m.type === "trajet" && (!debutJour || new Date(m.creeLe).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }) === debutJour)).reverse()
+    : [];
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-creme">
-      {ceSoir && <BandeauCeSoir tournees={ceSoir} onAnnoncer={annoncerTournee} />}
-      <Consigne canal={canal} />
+      {coordination && (
+        <OngletsCoordination onglet={onglet} onOnglet={setOnglet} nbSuivre={suivis.length} nbEquipes={ceSoir?.length ?? 0} />
+      )}
+      {coordination && onglet !== "fil" && (
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-3 lg:px-6">
+          {onglet === "suivre" ? (
+            <ListeASuivre messages={suivis} maintenant={maintenant} onEtat={changerEtat} enCours={enCours} />
+          ) : (
+            <ListeEquipes tournees={ceSoir ?? []} itineraires={itineraires} onAnnoncer={annoncerItineraire} />
+          )}
+        </div>
+      )}
+      {(!coordination || onglet === "fil") &&
+        (urgenceOuverte ? (
+          <BandeauUrgence message={urgenceOuverte} maintenant={maintenant} onVoir={() => setOnglet("suivre")} />
+        ) : (
+          <Consigne canal={canal} />
+        ))}
 
       <div
+        hidden={coordination && onglet !== "fil"}
         ref={fil}
         onScroll={(e) => {
           const el = e.currentTarget;
@@ -306,9 +352,15 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
                         <BoutonSignalerAbus type="message" id={m.id} canal={canal} icone onSignale={() => setMasques((l) => [...l, m.id])} />
                       )}
                     </div>
+                    {m.type && (
+                      <span className="mt-0.5 flex">
+                        <EtiquetteType type={m.type} petite />
+                      </span>
+                    )}
                     <p className={`whitespace-pre-wrap break-words text-[15.5px] leading-[1.4] text-encre ${equipe ? "rounded-xl border border-coeur-bord bg-[#FFFBFA] px-3 py-2" : ""}`}>
                       <TexteAvecLiens texte={m.texte} />
                     </p>
+                    {m.suivi && <SuiviActions message={m} onEtat={changerEtat} enCours={enCours === m.id} />}
                   </div>
                 </li>
               </Fragment>
@@ -352,6 +404,15 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
               </p>
             )
           )}
+          {coordination && <ChoixType type={type} onType={choisirType} />}
+          {type === "urgence" && (
+            <p className="flex items-start gap-2 rounded-xl bg-[#FFF4F2] px-3 py-2 text-[13.5px] leading-snug text-coeur-fonce">
+              <TriangleAlert className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden />
+              <span>
+                Danger pour la vie : <strong>appelez d’abord le 15, le 112 ou le 115.</strong> Ici, on prévient les équipes proches. Ni nom ni photo.
+              </span>
+            </p>
+          )}
           <div className="flex items-end gap-2 lg:gap-2.5">
             <label className="min-w-0 flex-1">
               <span className="sr-only">Votre message</span>
@@ -367,7 +428,7 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
                 }}
                 rows={1}
                 maxLength={1200}
-                placeholder="Écrire à tout le canal…"
+                placeholder={type ? TYPES_MESSAGE[type].placeholder : coordination ? "Écrire à toutes les maraudes…" : "Écrire à tout le canal…"}
                 className="block max-h-[140px] min-h-12 w-full resize-none rounded-3xl border border-sable-fonce bg-creme px-[18px] py-3 text-base leading-snug text-encre placeholder:text-encre-pale focus:border-or focus:outline-none focus:ring-4 focus:ring-or/25 lg:min-h-[50px] lg:px-5"
               />
             </label>

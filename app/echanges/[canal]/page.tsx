@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import VueEchanges from "@/components/echanges/VueEchanges";
 import { CANAUX, CANAUX_ECHANGES } from "@/data/canaux";
-import { CanalId } from "@/types/communaute";
+import { ORDRE_TYPES } from "@/data/coordination";
+import { CanalId, TypeMessage } from "@/types/communaute";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +19,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: `${CANAUX[canal].nom} · Échanges`, description: CANAUX[canal].description };
 }
 
-export default async function PageCanal({ params }: Params) {
+export default async function PageCanal({ params, searchParams }: Params & { searchParams: Promise<{ ecrire?: string; vue?: string }> }) {
   const canal = lireCanal((await params).canal);
   if (!canal) notFound();
-  return <VueEchanges canal={canal} mode="conversation" />;
+  // Canal Maraudes : « /echanges/coordination?ecrire=urgence » ouvre la zone d'écriture sur ce type.
+  const { ecrire, vue } = await searchParams;
+  const typeInitial = canal === "coordination" && ORDRE_TYPES.includes(ecrire as TypeMessage) ? (ecrire as TypeMessage) : undefined;
+  const ongletInitial = canal === "coordination" && (vue === "suivre" || vue === "equipes") ? vue : undefined;
+  return <VueEchanges canal={canal} mode="conversation" typeInitial={typeInitial} ongletInitial={ongletInitial} />;
 }

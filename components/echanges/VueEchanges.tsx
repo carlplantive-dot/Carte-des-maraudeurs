@@ -12,7 +12,8 @@ import { listerMessages } from "@/lib/communaute";
 import { apercusCanaux, CARTE_DU_CANAL, contactsDuCanal, tourneesDuSoir } from "@/lib/echanges";
 import { store } from "@/lib/store";
 import { instantParis } from "@/lib/time";
-import { CanalId } from "@/types/communaute";
+import { aSuivre } from "@/data/coordination";
+import { CanalId, TypeMessage } from "@/types/communaute";
 
 /** « Qui passe où ce soir ? Les maraudes… » → « Qui passe où ce soir ? » */
 function accroche(description: string): string {
@@ -25,8 +26,21 @@ function accroche(description: string): string {
  * Téléphone : la liste des canaux (« liste »), ou une conversation plein écran.
  * Ordinateur : trois colonnes, les canaux, la conversation et les contacts.
  */
-export default async function VueEchanges({ canal, mode }: { canal: CanalId; mode: "liste" | "conversation" }) {
+export default async function VueEchanges({
+  canal,
+  mode,
+  typeInitial,
+  ongletInitial,
+}: {
+  canal: CanalId;
+  mode: "liste" | "conversation";
+  typeInitial?: TypeMessage;
+  ongletInitial?: "suivre" | "equipes";
+}) {
   const [apercus, initial, contacts, ceSoir] = await Promise.all([apercusCanaux(), listerMessages(canal), contactsDuCanal(canal), tourneesDuSoir()]);
+  // La coordination des maraudes en tête des Échanges (téléphone) : ce qui reste à suivre.
+  const messagesMaraudes = canal === "coordination" ? initial.messages : (await listerMessages("coordination")).messages;
+  const suivis = aSuivre(messagesMaraudes);
   const instant = instantParis();
   const joursNoel = joursAvantNoel(instant.annee, instant.mois, instant.quantieme);
   const infos = CANAUX[canal];
@@ -111,6 +125,8 @@ export default async function VueEchanges({ canal, mode }: { canal: CanalId; mod
         roleParDefaut={ROLE_PAR_CANAL[canal]}
         surOrdinateurSeulement={mode === "liste"}
         ceSoir={canal === "coordination" ? ceSoir : undefined}
+        typeInitial={typeInitial}
+        ongletInitial={ongletInitial}
       />
     </section>
   );
@@ -125,7 +141,7 @@ export default async function VueEchanges({ canal, mode }: { canal: CanalId; mod
           <PuceProfil />
         </div>
         <div className="lg:hidden">
-          <ListeCanaux apercus={apercus} variante="telephone" joursNoel={joursNoel} ceSoir={ceSoir} />
+          <ListeCanaux apercus={apercus} variante="telephone" joursNoel={joursNoel} ceSoir={ceSoir} suivis={suivis} />
         </div>
         <div className="hidden min-h-0 flex-1 overflow-y-auto lg:block">
           <ListeCanaux apercus={apercus} actif={canal} variante="ordinateur" joursNoel={joursNoel} />
