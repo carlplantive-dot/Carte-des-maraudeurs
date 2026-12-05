@@ -61,11 +61,10 @@ export default function ProgrammeSemaine({ actions, jourInitial, mois }: Props) 
 
   return (
     <div>
-      <div className="sticky top-16 z-20 -mx-4 border-b border-sable bg-creme/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky top-16 z-20 -mx-4 border-b border-sable bg-creme/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="sans-barre -mx-1 flex gap-1.5 overflow-x-auto px-1" role="tablist" aria-label="Jour de la semaine">
           {JOURS.map((j) => {
             const actif = j === jour;
-            const nombre = parJour.get(j)?.length ?? 0;
             return (
               <button
                 key={j}
@@ -73,7 +72,7 @@ export default function ProgrammeSemaine({ actions, jourInitial, mois }: Props) 
                 role="tab"
                 aria-selected={actif}
                 onClick={() => setJour(j)}
-                className={`flex flex-shrink-0 flex-col items-center rounded-2xl border px-3.5 py-1.5 transition-colors sm:px-4 sm:py-2 lg:flex-1 ${
+                className={`flex flex-shrink-0 items-center justify-center rounded-full border px-4 py-2 transition-colors lg:flex-1 ${
                   actif ? "border-encre bg-encre text-white" : "border-sable bg-papier text-encre hover:border-or"
                 }`}
               >
@@ -81,12 +80,11 @@ export default function ProgrammeSemaine({ actions, jourInitial, mois }: Props) 
                   {j}
                   {instant?.jour === j && <span className={actif ? "text-or" : "text-coeur"}> •</span>}
                 </span>
-                <span className={`text-xs ${actif ? "text-white/70" : "text-encre-pale"}`}>{nombre} actions</span>
               </button>
             );
           })}
         </div>
-        <div className="sans-barre -mx-1 mt-3 flex items-center gap-1.5 overflow-x-auto px-1">
+        <div className="sans-barre -mx-1 mt-2 flex items-center gap-1.5 overflow-x-auto px-1">
           {ALL_CATEGORIES.map((c) => {
             const actif = categories.includes(c);
             return (
@@ -125,7 +123,7 @@ export default function ProgrammeSemaine({ actions, jourInitial, mois }: Props) 
         </Link>
       </div>
 
-      <div className="mt-4 flex flex-col gap-10 lg:mt-6" role="tabpanel">
+      <div className="mt-4 flex flex-col gap-8 lg:mt-5" role="tabpanel">
         {groupes.length === 0 && (
           <p className="rounded-2xl border border-dashed border-sable-fonce p-8 text-center text-encre-douce">
             Aucune action ne correspond pour ce {jour.toLowerCase()}.
@@ -133,11 +131,11 @@ export default function ProgrammeSemaine({ actions, jourInitial, mois }: Props) 
         )}
         {groupes.map((g) => (
           <section key={g.id} aria-labelledby={`moment-${g.id}`}>
-            <h2 id={`moment-${g.id}`} className="flex items-baseline gap-3 font-display text-2xl font-semibold">
+            <h2 id={`moment-${g.id}`} className="flex items-baseline gap-3 font-display text-[22px] font-semibold">
               {g.titre}
               <span className="font-sans text-sm font-semibold text-encre-pale">{g.actions.length}</span>
             </h2>
-            <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+            <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
               {g.actions.map((a) => (
                 <li key={a.id}>
                   <CarteAction
