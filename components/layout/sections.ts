@@ -45,9 +45,9 @@ const HORAIRES: Section = {
 
 const ECHANGES: Section = {
   href: "/echanges",
-  titre: "Échanges",
+  titre: "Échanger",
   long: "Les canaux des acteurs",
-  description: "Maraudes, paroisses, commerçants et donateurs : chacun son canal, et les contacts utiles.",
+  description: "Associations, paroisses, commerçants, donateurs, prière : chacun son canal, et les contacts utiles.",
   icone: MessagesSquare,
 };
 

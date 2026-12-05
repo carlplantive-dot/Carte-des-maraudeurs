@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
+import { Flame } from "lucide-react";
 import IconeCanal from "@/components/echanges/IconeCanal";
 import { CANAUX, CANAUX_AUSSI, CANAUX_FAMILLES } from "@/data/canaux";
 import { useMonte } from "@/lib/client/hooks";
@@ -116,7 +117,32 @@ export default function ListeCanaux({ apercus, actif, variante, joursNoel }: Pro
     );
   };
 
-  const liste = (ids: CanalId[]) => (
+  // Les intentions de prière ont leur page : une ligne de plus, dans le même style.
+  const prieres = (
+    <li key="prieres">
+      <Link
+        href="/prieres"
+        className={
+          ordinateur
+            ? "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-encre transition-colors hover:bg-creme"
+            : "flex items-center gap-3 pl-3.5 text-encre transition-colors hover:bg-creme"
+        }
+      >
+        <span
+          className={`flex flex-shrink-0 items-center justify-center bg-or-pale text-or-fonce ${ordinateur ? "h-[46px] w-[46px] rounded-[15px]" : "h-[52px] w-[52px] rounded-2xl"}`}
+          aria-hidden
+        >
+          <Flame className={ordinateur ? "h-[22px] w-[22px]" : "h-6 w-6"} />
+        </span>
+        <span className={`flex min-w-0 flex-1 flex-col ${ordinateur ? "gap-0.5" : "gap-[3px] py-3.5 pr-3.5"}`}>
+          <span className={`truncate font-bold ${ordinateur ? "text-base" : "text-[17px]"}`}>Intentions de prière</span>
+          <span className={`truncate text-encre-douce ${ordinateur ? "text-sm" : "text-[15px]"}`}>Confier une intention, et prier pour celles des autres.</span>
+        </span>
+      </Link>
+    </li>
+  );
+
+  const liste = (ids: CanalId[], fin?: React.ReactNode) => (
     <ul
       className={
         ordinateur
@@ -124,7 +150,8 @@ export default function ListeCanaux({ apercus, actif, variante, joursNoel }: Pro
           : "overflow-hidden rounded-[22px] border border-sable bg-papier shadow-[0_10px_26px_-20px_rgb(57_48_46/0.45)]"
       }
     >
-      {ids.map((id, i) => ligne(id, i === ids.length - 1))}
+      {ids.map((id, i) => ligne(id, !fin && i === ids.length - 1))}
+      {fin}
     </ul>
   );
 
@@ -137,7 +164,7 @@ export default function ListeCanaux({ apercus, actif, variante, joursNoel }: Pro
       >
         Aussi
       </p>
-      {liste(CANAUX_AUSSI)}
+      {liste(CANAUX_AUSSI, prieres)}
     </nav>
   );
 }

@@ -56,6 +56,7 @@ export async function apercusCanaux(): Promise<Partial<Record<CanalId, Apercu>>>
 /** Comment nommer les contacts de chaque canal (« 14 organismes »). */
 export const UNITE_CONTACTS: Partial<Record<CanalId, [string, string]>> = {
   coordination: ["organisme", "organismes"],
+  associations: ["organisme", "organismes"],
   paroisses: ["paroisse", "paroisses"],
   commercants: ["commerce", "commerces"],
   donateurs: ["lieu de dépôt", "lieux de dépôt"],
@@ -64,6 +65,7 @@ export const UNITE_CONTACTS: Partial<Record<CanalId, [string, string]>> = {
 /** La couche de la carte qui montre les contacts d'un canal. */
 export const CARTE_DU_CANAL: Partial<Record<CanalId, string>> = {
   coordination: "/carte?couche=maraude&vue=carte",
+  associations: "/carte?vue=carte",
   paroisses: "/carte?couche=paroisse&vue=carte",
   commercants: "/carte?couche=commerce&vue=carte",
   donateurs: "/carte?couche=commerce&vue=carte",
@@ -110,9 +112,10 @@ export interface ContactsCanal {
 
 /** Les contacts de la famille d'acteurs d'un canal (coordonnées publiques seulement). */
 export async function contactsDuCanal(canal: CanalId): Promise<ContactsCanal | null> {
-  if (canal === "coordination") {
+  if (canal === "coordination" || canal === "associations") {
     const { actions } = await getActionsCoeur();
-    const maraudes = actions.filter((a) => genreAction(a) === "maraude");
+    // Associations : tous les organismes du secteur ; coordination : ceux qui font des maraudes.
+    const maraudes = canal === "coordination" ? actions.filter((a) => genreAction(a) === "maraude") : actions;
     const parId = new Map(maraudes.map((a) => [a.id, a]));
     const instant = instantParis();
     return {

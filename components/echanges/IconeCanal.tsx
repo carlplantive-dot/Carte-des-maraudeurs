@@ -1,10 +1,11 @@
 import Image from "next/image";
-import { CalendarHeart, Church, Footprints, HandCoins, Store, Users, type LucideIcon } from "lucide-react";
+import { CalendarHeart, Church, Footprints, HandCoins, HandHeart, Store, Users, type LucideIcon } from "lucide-react";
 import { CanalId } from "@/types/communaute";
 
 /** L'icône et les couleurs de chaque canal, partout la même (liste, conversation, contacts). */
 export const APPARENCE_CANAL: Record<CanalId, { icone: LucideIcon; couleur: string; fond: string; image?: string }> = {
   coordination: { icone: Footprints, couleur: "#C9242C", fond: "#FCEBEA" },
+  associations: { icone: HandHeart, couleur: "#2F6E9E", fond: "#E5EEF6" },
   paroisses: { icone: Church, couleur: "#4E4592", fond: "#EFEDF7" },
   commercants: { icone: Store, couleur: "#94650C", fond: "#FFF6E3" },
   donateurs: { icone: HandCoins, couleur: "#8A5A2B", fond: "#F6ECE1" },

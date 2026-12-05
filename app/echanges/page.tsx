@@ -7,7 +7,7 @@ import { CanalId } from "@/types/communaute";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Échanges",
+  title: "Échanger",
   description:
     "Les canaux des maraudes, des paroisses, des commerçants et des donateurs du cœur de Paris, avec les contacts utiles de chacun.",
 };

@@ -15,7 +15,7 @@ function lireCanal(canal: string): CanalId | null {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const canal = lireCanal((await params).canal);
   if (!canal) return { title: "Canal introuvable" };
-  return { title: `${CANAUX[canal].nom} · Échanges`, description: CANAUX[canal].description };
+  return { title: `${CANAUX[canal].nom} · Échanger`, description: CANAUX[canal].description };
 }
 
 export default async function PageCanal({ params, searchParams }: Params & { searchParams: Promise<{ ecrire?: string; vue?: string }> }) {

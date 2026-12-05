@@ -20,7 +20,7 @@ const TITRES_TELEPHONE: { prefixe: string; titre: string; sous?: string }[] = [
   { prefixe: "/carte", titre: "Carte des veilleurs", sous: "Lieux, maraudes, paroisses, commerces" },
   { prefixe: "/aide", titre: "Trouver une aide", sous: "Deux questions, puis la carte" },
   { prefixe: "/horaires", titre: "Horaires", sous: "Le programme de la semaine" },
-  { prefixe: "/echanges", titre: "Échanges", sous: "Mes canaux de conversation" },
+  { prefixe: "/echanges", titre: "Échanger", sous: "Mes canaux de conversation" },
   { prefixe: "/coordination", titre: "Coordination solidaire", sous: "Les maraudes du quartier, en direct" },
   { prefixe: "/evenements", titre: "Événements", sous: "Les rendez-vous du quartier" },
   { prefixe: "/noel", titre: "Événements", sous: "Le Noël des sans-abris" },
@@ -139,7 +139,7 @@ export default function Navigation() {
         className={`safe-bottom fixed inset-x-0 bottom-0 z-[1100] border-t lg:hidden ${nuit ? "border-[#22304F] bg-[#0B1428]" : "border-sable bg-papier"}`}
         aria-label="Navigation rapide"
       >
-        <div className="mx-auto grid h-[68px] max-w-md grid-cols-5 items-end px-1 pb-2">
+        <div className="mx-auto grid h-[68px] max-w-md grid-cols-4 items-end px-2 pb-2">
           <Onglet href="/" libelle="Accueil" nuit={nuit} actif={estActif(chemin, "/")} icone={<House className="h-5 w-5" />} />
           <Onglet href="/carte" libelle="Carte" nuit={nuit} actif={estActif(chemin, "/carte")} icone={<Map className="h-5 w-5" />} />
           <Link
@@ -154,21 +154,12 @@ export default function Navigation() {
           </Link>
           <Onglet
             href="/echanges"
-            libelle="Échanges"
+            libelle="Échanger"
             nuit={nuit}
             actif={estActif(chemin, "/echanges")}
             icone={<MessagesSquare className="h-5 w-5" />}
           />
-          <button
-            type="button"
-            onClick={() => setMenuOuvert(true)}
-            className={`flex flex-col items-center gap-1 text-[11px] ${menuOuvert ? `font-bold ${nuit ? "text-or" : "text-coeur"}` : `font-semibold ${nuit ? "text-nuit-texte" : "text-encre-douce"}`}`}
-            aria-expanded={menuOuvert}
-            aria-controls="menu-principal"
-          >
-            <Menu className="h-5 w-5" aria-hidden />
-            Tout voir
-          </button>
+          {/* « Tout voir » n'est plus ici : il reste en haut (les trois traits), pour laisser de la place. */}
         </div>
       </nav>
 

@@ -24,6 +24,13 @@ export const CANAUX: Record<CanalId, Canal> = {
     accueil: `Ce canal sert à coordonner les maraudes entre Châtelet, les Halles, le Marais et les îles : annoncez votre tournée (jour, heure, secteur), relayez une situation à suivre — sans détail permettant d’identifier la personne. ${CHARTE}`,
     consigne: { titre: "Annoncez votre tournée", texte: "jour, heure, secteur." },
   },
+  associations: {
+    id: "associations",
+    nom: "Associations",
+    description: "Les associations du cœur de Paris se parlent : projets, partenariats, besoins, bonnes pratiques.",
+    accueil: `Ce canal relie les associations et structures solidaires du cœur de Paris : présentez vos actions, proposez un partenariat, partagez un besoin ou une bonne pratique. La coordination du soir, elle, se fait dans « Coordination solidaire ». ${CHARTE}`,
+    consigne: { titre: "Présentez votre association", texte: "vos actions, vos besoins, vos idées de partenariat." },
+  },
   paroisses: {
     id: "paroisses",
     nom: "Paroisses",
@@ -62,7 +69,7 @@ export const CANAUX: Record<CanalId, Canal> = {
 };
 
 /** Les canaux d'Échanges, un par famille d'acteurs. */
-export const CANAUX_FAMILLES: CanalId[] = ["coordination", "paroisses", "commercants", "donateurs"];
+export const CANAUX_FAMILLES: CanalId[] = ["coordination", "associations", "paroisses", "commercants", "donateurs"];
 /** Les canaux ouverts à tous et ceux des événements. */
 export const CANAUX_AUSSI: CanalId[] = ["acteurs", "noel"];
 export const CANAUX_ECHANGES: CanalId[] = [...CANAUX_FAMILLES, ...CANAUX_AUSSI];
@@ -70,6 +77,7 @@ export const CANAUX_ECHANGES: CanalId[] = [...CANAUX_FAMILLES, ...CANAUX_AUSSI];
 /** Le profil proposé par défaut pour écrire dans chaque canal. */
 export const ROLE_PAR_CANAL: Record<CanalId, RoleAuteur> = {
   coordination: "association",
+  associations: "association",
   paroisses: "paroisse",
   commercants: "commercant",
   donateurs: "donateur",

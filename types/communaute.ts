@@ -18,7 +18,7 @@ export interface Element {
 
 // ── Canaux de discussion ────────────────────────────────────────────────────
 
-export type CanalId = "acteurs" | "coordination" | "paroisses" | "commercants" | "donateurs" | "noel";
+export type CanalId = "acteurs" | "coordination" | "associations" | "paroisses" | "commercants" | "donateurs" | "noel";
 
 export type RoleAuteur =
   | "association"
