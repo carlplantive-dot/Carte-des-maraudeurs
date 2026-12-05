@@ -405,6 +405,74 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
     </div>
   );
 
+  // Téléphone : les besoins en tuiles de 3 colonnes (mot court, nom complet lu par les lecteurs d'écran).
+  const choixAidesTelephone = (
+    <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Pour quel besoin ?">
+      {TOUTES_AIDES.map((c) => {
+        const actif = aides.includes(c);
+        const n = comptesAides.get(c) ?? 0;
+        return (
+          <button
+            key={c}
+            type="button"
+            aria-pressed={actif}
+            aria-label={`${AIDES[c].libelle}, ${n}`}
+            onClick={() => basculerAide(c)}
+            className={`flex items-center gap-1 rounded-xl border px-1.5 py-2 text-left text-[12.5px] font-semibold leading-tight tracking-[-0.01em] transition-colors ${
+              actif ? "border-encre bg-encre text-white" : "border-sable-fonce bg-papier text-encre"
+            } ${!actif && n === 0 ? "opacity-45" : ""}`}
+          >
+            <span style={{ color: actif ? "#fff" : AIDES[c].color }}>
+              <Icone nom={AIDES[c].icone} className="h-4 w-4 flex-shrink-0" />
+            </span>
+            <span className="min-w-0 flex-1 truncate">{AIDES[c].court}</span>
+            <span className={`text-[10.5px] font-bold ${actif ? "text-white/80" : "text-encre-pale"}`}>{n}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const choixQuandTelephone = (
+    <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Quand ?">
+      {QUAND.map((x) => (
+        <button
+          key={x.id}
+          type="button"
+          role="radio"
+          aria-checked={quand === x.id}
+          onClick={() => setQuand(x.id)}
+          className={`rounded-xl border px-2 py-2 text-[13px] font-semibold transition-colors ${
+            quand === x.id ? "border-encre bg-encre text-white" : "border-sable-fonce bg-papier text-encre"
+          }`}
+        >
+          {x.libelle}
+        </button>
+      ))}
+      <label className="relative">
+        <span className="sr-only">Un autre jour</span>
+        <select
+          value={estJour(quand) ? quand : ""}
+          onChange={(e) => setQuand((e.target.value || "tout") as Quand)}
+          className={`h-full w-full appearance-none rounded-xl border py-2 pl-3 pr-8 text-[13px] font-semibold focus:outline-none focus:ring-4 focus:ring-or/25 ${
+            estJour(quand) ? "border-encre bg-encre text-white" : "border-sable-fonce bg-papier text-encre"
+          }`}
+        >
+          <option value="">Un autre jour…</option>
+          {JOURS.map((j) => (
+            <option key={j} value={j}>
+              {j}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          className={`pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 ${estJour(quand) ? "text-white" : "text-encre-douce"}`}
+          aria-hidden
+        />
+      </label>
+    </div>
+  );
+
   const resume = (
     <div className="flex items-center justify-between gap-3 text-sm">
       <p className="text-encre-douce" aria-live="polite">
@@ -624,21 +692,27 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
             </>
           )}
           {filtresOuverts && (
-            <div className="animate-apparition pointer-events-auto flex max-h-[60dvh] flex-col gap-3 overflow-y-auto rounded-3xl border border-sable bg-papier p-4 shadow-2xl">
-              <p className="text-sm font-bold text-encre">Je cherche</p>
-              {choixFamille}
-              <p className="text-sm font-bold text-encre">Pour quel besoin ?</p>
-              {choixAides}
-              <p className="text-sm font-bold text-encre">Quand ?</p>
-              {choixQuand}
-              {resume}
-              <button
-                type="button"
-                onClick={() => setFiltresOuverts(false)}
-                className="rounded-full bg-encre py-3 text-sm font-bold text-white"
-              >
-                Voir les {filtres.length} lieux
-              </button>
+            <div className="animate-apparition pointer-events-auto flex max-h-[calc(100dvh_-_15rem)] flex-col gap-2 overflow-y-auto rounded-3xl border border-sable bg-papier p-3.5 shadow-2xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Je cherche</p>
+              <div className="[&_button]:px-2.5 [&_button]:py-1">{choixFamille}</div>
+              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Pour quel besoin ?</p>
+              {choixAidesTelephone}
+              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Quand ?</p>
+              {choixQuandTelephone}
+              <div className="mt-1 flex items-center gap-3">
+                {(nbFiltres > 0 || q) && (
+                  <button type="button" onClick={reinitialiser} className="flex-shrink-0 px-1 text-sm font-semibold text-coeur">
+                    Tout effacer
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setFiltresOuverts(false)}
+                  className="flex-1 rounded-full bg-encre py-3 text-sm font-bold text-white"
+                >
+                  Voir les {filtres.length} lieu{filtres.length > 1 ? "x" : ""}
+                </button>
+              </div>
             </div>
           )}
         </div>
