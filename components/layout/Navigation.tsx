@@ -57,6 +57,8 @@ export default function Navigation() {
 
   if (chemin.startsWith("/admin")) return null;
   const titrePage = TITRES_TELEPHONE.find((t) => estActif(chemin, t.prefixe));
+  // Sur l'accueil, la barre du bas garde la nuit des toits (onglet actif en or).
+  const nuit = chemin === "/";
 
   return (
     <>
@@ -132,18 +134,18 @@ export default function Navigation() {
 
       {/* ── Barre d'onglets (mobile) ───────────────────────────────────── */}
       <nav
-        className="safe-bottom fixed inset-x-0 bottom-0 z-[1100] border-t border-sable bg-papier lg:hidden"
+        className={`safe-bottom fixed inset-x-0 bottom-0 z-[1100] border-t lg:hidden ${nuit ? "border-[#22304F] bg-[#0B1428]" : "border-sable bg-papier"}`}
         aria-label="Navigation rapide"
       >
         <div className="mx-auto grid h-[68px] max-w-md grid-cols-5 items-end px-1 pb-2">
-          <Onglet href="/" libelle="Accueil" actif={estActif(chemin, "/")} icone={<House className="h-5 w-5" />} />
-          <Onglet href="/carte" libelle="Carte" actif={estActif(chemin, "/carte")} icone={<Map className="h-5 w-5" />} />
+          <Onglet href="/" libelle="Accueil" nuit={nuit} actif={estActif(chemin, "/")} icone={<House className="h-5 w-5" />} />
+          <Onglet href="/carte" libelle="Carte" nuit={nuit} actif={estActif(chemin, "/carte")} icone={<Map className="h-5 w-5" />} />
           <Link
             href="/signaler"
-            className="group flex flex-col items-center gap-1 text-[11px] font-bold text-coeur"
+            className={`group flex flex-col items-center gap-1 text-[11px] font-bold ${nuit ? "text-[#F07A80]" : "text-coeur"}`}
             aria-current={estActif(chemin, "/signaler") ? "page" : undefined}
           >
-            <span className="-mt-[22px] flex h-[52px] w-[52px] items-center justify-center rounded-full border-4 border-papier bg-coeur text-white shadow-[0_10px_24px_-12px_rgb(201_36_44/0.6)] transition-transform group-active:scale-95">
+            <span className={`-mt-[22px] flex h-[52px] w-[52px] items-center justify-center rounded-full border-4 bg-coeur ${nuit ? "border-[#0B1428]" : "border-papier"} text-white shadow-[0_10px_24px_-12px_rgb(201_36_44/0.6)] transition-transform group-active:scale-95`}>
               <Megaphone className="h-[22px] w-[22px]" aria-hidden />
             </span>
             Signaler
@@ -151,13 +153,14 @@ export default function Navigation() {
           <Onglet
             href="/echanges"
             libelle="Échanges"
+            nuit={nuit}
             actif={estActif(chemin, "/echanges")}
             icone={<MessagesSquare className="h-5 w-5" />}
           />
           <button
             type="button"
             onClick={() => setMenuOuvert(true)}
-            className={`flex flex-col items-center gap-1 text-[11px] ${menuOuvert ? "font-bold text-coeur" : "font-semibold text-encre-douce"}`}
+            className={`flex flex-col items-center gap-1 text-[11px] ${menuOuvert ? `font-bold ${nuit ? "text-or" : "text-coeur"}` : `font-semibold ${nuit ? "text-nuit-texte" : "text-encre-douce"}`}`}
             aria-expanded={menuOuvert}
             aria-controls="menu-principal"
           >
@@ -263,12 +266,14 @@ export default function Navigation() {
   );
 }
 
-function Onglet({ href, libelle, actif, icone }: { href: string; libelle: string; actif: boolean; icone: React.ReactNode }) {
+function Onglet({ href, libelle, actif, icone, nuit }: { href: string; libelle: string; actif: boolean; icone: React.ReactNode; nuit?: boolean }) {
   return (
     <Link
       href={href}
       aria-current={actif ? "page" : undefined}
-      className={`flex flex-col items-center gap-1 text-[11px] transition-colors ${actif ? "font-bold text-coeur" : "font-semibold text-encre-douce"}`}
+      className={`flex flex-col items-center gap-1 text-[11px] transition-colors ${
+        actif ? `font-bold ${nuit ? "text-or" : "text-coeur"}` : `font-semibold ${nuit ? "text-nuit-texte" : "text-encre-douce"}`
+      }`}
     >
       <span aria-hidden>{icone}</span>
       {libelle}
