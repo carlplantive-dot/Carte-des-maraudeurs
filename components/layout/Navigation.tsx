@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CalendarDays, House, HeartHandshake, Map, Menu, Phone, Search, X } from "lucide-react";
+import { ArrowRight, CalendarDays, House, HeartHandshake, Map, Menu, Phone, X } from "lucide-react";
 import { LogoEnLigne, LogoMarque } from "@/components/brand/Logo";
 import { MENU_PRINCIPAL, Section, SECTIONS } from "@/components/layout/sections";
 import { NOM_APPLI } from "@/lib/marque";
@@ -120,22 +120,28 @@ export default function Navigation() {
         </div>
       </header>
 
-      {/* ── Barre d'onglets (mobile) : les quatre rubriques et l'accueil ── */}
+      {/* ── Barre d'onglets (mobile) : l'accueil et les trois rubriques ──
+          « Trouver une aide » se lance depuis l'accueil (et le menu) ; ses
+          réponses mènent à la carte, d'où l'onglet Carte allumé sur /aide. */}
       <nav
         className={`safe-bottom fixed inset-x-0 bottom-0 z-[1100] border-t lg:hidden ${accueil ? "border-[#22304F] bg-[#0B1428]" : "border-nuit-claire bg-nuit"}`}
         aria-label="Navigation rapide"
       >
-        <div className="mx-auto grid h-[68px] max-w-md grid-cols-5 items-end px-1 pb-2">
+        <div className="mx-auto grid h-[68px] max-w-md grid-cols-4 items-end px-2 pb-2">
           <Onglet href="/" libelle="Accueil" actif={estActif(chemin, "/")} icone={<House className="h-[22px] w-[22px]" />} />
-          <Onglet href="/aide" libelle="Trouver" actif={estActif(chemin, "/aide")} icone={<Search className="h-[22px] w-[22px]" />} />
-          <Onglet href="/carte" libelle="Carte" actif={estActif(chemin, "/carte") || estActif(chemin, "/action")} icone={<Map className="h-[22px] w-[22px]" />} />
-          <Onglet href="/programme" libelle="Programme" actif={estActif(chemin, "/programme")} icone={<CalendarDays className="h-[22px] w-[22px]" />} />
+          <Onglet
+            href="/carte"
+            libelle="Carte"
+            actif={estActif(chemin, "/carte") || estActif(chemin, "/aide") || estActif(chemin, "/action")}
+            icone={<Map className="h-[22px] w-[22px]" />}
+          />
           <Onglet
             href="/coordination"
             libelle="Coordination"
             actif={estActif(chemin, "/coordination")}
             icone={<HeartHandshake className="h-[22px] w-[22px]" />}
           />
+          <Onglet href="/programme" libelle="Programme" actif={estActif(chemin, "/programme")} icone={<CalendarDays className="h-[22px] w-[22px]" />} />
         </div>
       </nav>
 

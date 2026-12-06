@@ -50,14 +50,14 @@ export const COORDINATION: Section = {
 };
 
 /** Le menu de l'en-tête sur ordinateur. */
-export const MENU_PRINCIPAL: Section[] = [TROUVER, CARTE, PROGRAMME, COORDINATION];
+export const MENU_PRINCIPAL: Section[] = [TROUVER, CARTE, COORDINATION, PROGRAMME];
 
 /** Toutes les rubriques, dans le menu (téléphone et ordinateur). */
 export const SECTIONS: Section[] = [
   TROUVER,
   CARTE,
-  PROGRAMME,
   COORDINATION,
+  PROGRAMME,
   {
     href: "/contacts",
     titre: "Contacts",

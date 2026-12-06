@@ -18,8 +18,8 @@ const COLONNES = [
   {
     titre: "Coordonner",
     liens: [
-      { href: "/programme", libelle: "Programme des maraudes" },
       { href: "/coordination", libelle: "Coordination des maraudes" },
+      { href: "/programme", libelle: "Programme des maraudes" },
       { href: "/charte", libelle: "Charte & confidentialité" },
     ],
   },

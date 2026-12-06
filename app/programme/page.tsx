@@ -126,38 +126,51 @@ function Statut({ s }: { s: Statut }) {
   return null;
 }
 
-/** Une maraude : l'heure à gauche, en grand ; qui, et d'où, à droite. */
+/**
+ * Une maraude. Sur téléphone, l'heure ouvre la ligne (avec son état à droite)
+ * et le reste prend toute la largeur : moins de retours à la ligne, une
+ * lecture plus posée. Sur tablette, l'heure passe en colonne à gauche ; sur
+ * grand écran (semaine en sept colonnes), elle revient en tête.
+ */
 function LigneMaraude({ l }: { l: Ligne }) {
   const { a, debut, fin, statut } = l;
+  const precision = a.horaire && (!debut || PRECISION.test(a.horaire));
   return (
     <li className={`border-b border-sable last:border-b-0 ${statut === "terminee" ? "opacity-60" : ""}`}>
       <Link
         href={`/action/${a.id}`}
-        className="group grid grid-cols-[4.25rem_1fr] gap-3 px-3.5 py-3.5 transition-colors hover:bg-creme sm:grid-cols-[5rem_1fr] sm:px-5 xl:grid-cols-1 xl:gap-1.5 xl:px-3 xl:py-3"
+        className="group flex flex-col gap-1.5 px-4 py-3 transition-colors hover:bg-creme sm:grid sm:grid-cols-[5rem_1fr] sm:gap-3 sm:px-5 sm:py-3.5 xl:flex xl:gap-1.5 xl:px-3 xl:py-3"
       >
-        <span className="flex flex-col pt-px xl:flex-row xl:items-baseline xl:gap-1.5">
-          {debut ? (
-            <>
-              <span className="font-display text-[19px] font-extrabold leading-none tracking-[-0.02em] text-nuit">{formatHeure(debut)}</span>
-              {fin && <span className="mt-1 text-[13px] font-semibold text-encre-douce xl:mt-0">→ {formatHeure(fin)}</span>}
-            </>
-          ) : (
-            <span className="text-[13px] font-bold leading-tight text-encre-douce">Heure à confirmer</span>
-          )}
-        </span>
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-[16px] font-bold leading-snug text-encre group-hover:text-coeur xl:text-[14.5px]">{a.nom}</span>
+        <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:flex-col sm:items-start sm:justify-start xl:flex-row xl:items-center xl:justify-between">
+          <span className="flex items-baseline gap-1.5 pt-px sm:flex-col sm:gap-1 xl:flex-row xl:gap-1.5">
+            {debut ? (
+              <>
+                <span className="font-display text-[18px] font-extrabold leading-none tracking-[-0.02em] text-nuit sm:text-[19px] xl:text-[17px]">
+                  {formatHeure(debut)}
+                </span>
+                {fin && <span className="text-[13.5px] font-semibold leading-none text-encre-douce">→ {formatHeure(fin)}</span>}
+              </>
+            ) : (
+              <span className="text-[13.5px] font-bold leading-tight text-encre-douce">Heure à confirmer</span>
+            )}
+          </span>
+          <span className="sm:hidden xl:contents">
             <Statut s={statut} />
           </span>
-          <span className="text-[14px] text-encre-douce xl:text-[13px]">{a.association}</span>
-          <span className="mt-0.5 inline-flex items-start gap-1.5 text-[14px] text-encre xl:text-[13px]">
-            <MapPin className="mt-[3px] h-[14px] w-[14px] flex-shrink-0 text-or-fonce" aria-hidden />
+        </span>
+        <span className="flex min-w-0 flex-col gap-[3px]">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-[16px] font-bold leading-[1.3] text-encre group-hover:text-coeur xl:text-[14.5px]">{a.nom}</span>
+            <span className="hidden sm:contents xl:hidden">
+              <Statut s={statut} />
+            </span>
+          </span>
+          <span className="text-[14px] leading-snug text-encre-douce xl:text-[13px]">{a.association}</span>
+          <span className="flex items-start gap-1.5 text-[14px] leading-snug text-encre xl:text-[13px]">
+            <MapPin className="mt-[2px] h-[14px] w-[14px] flex-shrink-0 text-or-fonce" aria-hidden />
             {a.adresse}
           </span>
-          {a.horaire && (!debut || PRECISION.test(a.horaire)) && (
-            <span className="mt-0.5 text-[13.5px] italic text-encre-douce xl:text-[12.5px]">{a.horaire}</span>
-          )}
+          {precision && <span className="text-[13px] italic leading-snug text-encre-douce xl:text-[12.5px]">{a.horaire}</span>}
         </span>
       </Link>
     </li>
@@ -226,31 +239,29 @@ export default async function PageProgramme() {
       </nav>
 
       <div className="mt-4 flex flex-col gap-6 xl:mt-6">
-        {quotidiennes.length > 0 && (
-          <section aria-labelledby="tous-les-jours" className="rounded-[20px] bg-nuit p-3.5 text-white sm:p-4">
-            <h2 id="tous-les-jours" className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.12em] text-or">
-              <Repeat className="h-4 w-4" aria-hidden />
-              Tous les jours, sur appel
-            </h2>
-            <ul className="mt-2 flex flex-col gap-2">
-              {quotidiennes.map((a) => (
-                <li key={a.id} className="flex items-center gap-3">
-                  <Link href={`/action/${a.id}`} className="min-w-0 flex-1">
-                    <span className="block text-[15.5px] font-bold leading-snug">{a.nom}</span>
-                    <span className="block text-[13.5px] leading-snug text-nuit-texte">{a.horaire}</span>
-                  </Link>
-                  <a
-                    href="tel:115"
-                    className="inline-flex h-10 flex-shrink-0 items-center gap-1.5 rounded-full bg-coeur px-3.5 text-[15px] font-bold text-white hover:bg-coeur-fonce"
-                  >
-                    <Phone className="h-4 w-4" aria-hidden />
-                    115
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {/* Les équipes mobiles de nuit, sur appel : une ligne discrète, en tête. */}
+        {quotidiennes.map((a) => (
+          <p
+            key={a.id}
+            className="flex items-center gap-2.5 rounded-2xl border border-sable bg-papier px-3.5 py-2.5 text-[14px] leading-snug text-encre-douce"
+          >
+            <Repeat className="h-4 w-4 flex-shrink-0 text-or-fonce" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <strong className="font-bold text-encre">Chaque nuit, sur appel :</strong>{" "}
+              <Link href={`/action/${a.id}`} className="hover:text-coeur hover:underline">
+                {a.nom} ({a.association})
+              </Link>
+            </span>
+            <a
+              href="tel:115"
+              className="inline-flex h-8 flex-shrink-0 items-center gap-1 rounded-full border border-coeur-bord px-2.5 text-[13.5px] font-bold text-coeur hover:bg-coeur-pale"
+              aria-label="Appeler le 115"
+            >
+              <Phone className="h-3.5 w-3.5" aria-hidden />
+              115
+            </a>
+          </p>
+        ))}
 
         {/* Sur grand écran, la semaine entière d'un coup d'œil : un jour par colonne. */}
         <div className="flex flex-col gap-6 xl:grid xl:grid-cols-7 xl:items-start xl:gap-3">
