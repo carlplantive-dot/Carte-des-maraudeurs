@@ -414,8 +414,8 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
         <PotDeMiel valeur={site} onValeur={setSite} />
         <div className="mx-auto flex max-w-[760px] flex-col gap-2.5 lg:gap-3">
           {identiteAffichee ? (
-            <div className="flex flex-col gap-3 rounded-[18px] border border-or-clair bg-or-pale px-4 py-3.5">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-or-fonce">
+            <div className="flex flex-col gap-2 rounded-[18px] border border-or-clair bg-or-pale px-3.5 py-2.5">
+              <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-or-fonce">
                 {profil ? "Modifier votre nom" : "Pour votre premier message"}
               </p>
               <ChampsProfil

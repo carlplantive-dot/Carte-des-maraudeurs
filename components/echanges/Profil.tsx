@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { ROLES, ROLES_PUBLICS } from "@/data/canaux";
 import { useStockageLocal } from "@/lib/client/hooks";
 import { RoleAuteur } from "@/types/communaute";
@@ -57,58 +57,66 @@ export function ChampsProfil({
   organisation: string;
   onOrganisation: (v: string) => void;
 }) {
+  // La structure est facultative : repliée tant qu'on ne l'ouvre pas.
+  const [voirStructure, setVoirStructure] = useState(false);
   return (
-    <>
-      <div className="flex flex-wrap gap-2.5">
-        <label className="flex flex-[1_1_200px] flex-col gap-1 text-[13.5px] font-bold text-encre">
-          Votre prénom
-          <input
-            value={auteur}
-            onChange={(e) => onAuteur(e.target.value)}
-            placeholder="Prénom ou pseudo"
-            maxLength={40}
-            autoComplete="given-name"
-            className={CHAMP_PROFIL}
-          />
-        </label>
-        <label className="flex flex-[1_1_200px] flex-col gap-1 text-[13.5px] font-bold text-encre">
+    <div className="grid grid-cols-2 gap-x-2.5 gap-y-2 lg:grid-cols-3">
+      <label className="flex min-w-0 flex-col gap-1 text-[13.5px] font-bold text-encre">
+        Votre prénom
+        <input
+          value={auteur}
+          onChange={(e) => onAuteur(e.target.value)}
+          placeholder="Prénom"
+          maxLength={40}
+          autoComplete="given-name"
+          className={CHAMP_PROFIL}
+        />
+      </label>
+      <label className="flex min-w-0 flex-col gap-1 text-[13.5px] font-bold text-encre">
+        Vous êtes
+        <span className="relative block">
+          <span className="pointer-events-none absolute left-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full" style={{ background: ROLES[role]?.couleur }} aria-hidden />
+          <select
+            value={role}
+            onChange={(e) => onRole(e.target.value as RoleAuteur)}
+            className={`${CHAMP_PROFIL} appearance-none truncate pl-7 pr-8 font-semibold`}
+          >
+            {ROLES_PUBLICS.map((r) => (
+              <option key={r} value={r}>
+                {ROLES[r].libelle}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-encre-douce" aria-hidden />
+        </span>
+      </label>
+      {voirStructure || organisation.trim() !== "" ? (
+        <label className="col-span-2 flex min-w-0 flex-col gap-1 text-[13.5px] font-bold text-encre lg:col-span-1">
           <span>
             Structure <span className="font-normal text-encre-douce">(facultatif)</span>
           </span>
           <input
             value={organisation}
             onChange={(e) => onOrganisation(e.target.value)}
+            autoFocus={voirStructure && organisation === ""}
+            placeholder="Association, paroisse…"
             maxLength={60}
             autoComplete="organization"
             className={CHAMP_PROFIL}
           />
         </label>
-      </div>
-      <fieldset className="flex flex-wrap items-center gap-1.5">
-        <legend className="float-left mr-1.5 text-[13.5px] font-bold text-encre">Vous êtes</legend>
-        {ROLES_PUBLICS.map((r) => {
-          const actif = r === role;
-          return (
-            <button
-              key={r}
-              type="button"
-              aria-pressed={actif}
-              onClick={() => onRole(r)}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors ${
-                actif ? "border-encre-douce bg-encre-douce font-bold text-white" : "border-sable-fonce bg-papier font-semibold text-encre hover:border-or"
-              }`}
-            >
-              {actif ? (
-                <Check className="h-3.5 w-3.5" aria-hidden />
-              ) : (
-                <span className="h-2 w-2 rounded-full" style={{ background: ROLES[r].couleur }} aria-hidden />
-              )}
-              {ROLES[r].libelle}
-            </button>
-          );
-        })}
-      </fieldset>
-    </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setVoirStructure(true)}
+          aria-expanded={false}
+          className="col-span-2 flex items-center gap-1 justify-self-start text-[14px] font-bold text-or-fonce hover:underline lg:col-span-1 lg:self-end lg:pb-2.5"
+        >
+          <Plus className="h-4 w-4" aria-hidden />
+          Ma structure <span className="font-normal text-encre-douce">(facultatif)</span>
+        </button>
+      )}
+    </div>
   );
 }
 
