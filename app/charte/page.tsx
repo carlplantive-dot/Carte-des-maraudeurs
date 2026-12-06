@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { EyeOff, HeartHandshake, Lock, ShieldCheck, Siren, Trash2 } from "lucide-react";
 import EnTete from "@/components/ui/EnTete";
 
 export const metadata: Metadata = {
   title: "Charte & confidentialité",
-  description: "Les règles des espaces d’échange de Cœur de Paris et ce que nous faisons (et ne faisons pas) de vos données.",
+  description: "Les règles des espaces d’échange de Veille Paris Centre et ce que nous faisons (et ne faisons pas) de vos données.",
 };
 
 const REGLES = [
@@ -39,7 +38,7 @@ export default function PageCharte() {
     <>
       <EnTete icone={ShieldCheck} surtitre="Charte & confidentialité" titre="Un lieu sûr, pour tous">
         <p>
-          Cœur de Paris réunit des personnes très différentes autour d’un même souci : ceux qui vivent dehors. Voici les
+          Veille Paris Centre réunit des personnes très différentes autour d’un même souci : ceux qui vivent dehors. Voici les
           règles qui nous permettent de nous parler en confiance, et ce que nous faisons de vos informations.
         </p>
       </EnTete>
@@ -66,9 +65,9 @@ export default function PageCharte() {
           <div>
             <h3 className="font-semibold text-encre">Ce qui est public</h3>
             <p className="mt-1">
-              Les messages des canaux (prénom ou pseudo, rôle, structure, texte), les besoins signalés par une structure
-              (type, repère, description) et les intentions de prière déposées sur le mur. Les besoins disparaissent du fil
-              au bout de 7 jours.
+              Les messages de la coordination (prénom ou pseudo, rôle, structure, texte), les itinéraires annoncés et les
+              besoins signalés par une équipe (type, repère, description). Les besoins disparaissent du fil au bout de 7
+              jours. Jamais de nom ni de photo des personnes aidées.
             </p>
           </div>
           <div>
@@ -77,20 +76,17 @@ export default function PageCharte() {
               Ce qui reste privé
             </h3>
             <p className="mt-1">
-              Les signalements qui concernent une personne : leur repère, leur description, leur position (arrondie à
-              une centaine de mètres) et le contact de qui a signalé ne sont visibles que par les maraudes du quartier,
-              dans un espace protégé par un code, et par l’équipe. Restent aussi privés les coordonnées des inscrits au
-              Noël des sans-abris, le contact des commerçants qui proposent leur fiche, celui laissé avec une erreur
-              signalée sur une fiche, et les intentions confidentielles. Seule l’équipe de modération y a accès, pour vous
-              recontacter ou vérifier une information.
+              Le contact laissé avec une erreur signalée sur une fiche, et celui des personnes qui proposent de s’engager
+              auprès d’une association. Seule l’équipe de modération y a accès, pour vous recontacter ou vérifier une
+              information.
             </p>
           </div>
           <div>
             <h3 className="font-semibold text-encre">Ce que nous ne gardons pas</h3>
             <p className="mt-1">
               Ni votre adresse IP (seule une empreinte chiffrée et temporaire sert à limiter les abus), ni cookie
-              publicitaire, ni outil de pistage. Votre navigateur retient seulement, chez vous, le prénom utilisé dans les
-              canaux et les intentions pour lesquelles vous avez prié.
+              publicitaire, ni outil de pistage. Votre navigateur retient seulement, chez vous, le prénom utilisé dans la
+              coordination et, si vous l’avez saisi, le code d’équipe.
             </p>
           </div>
           <div>
@@ -99,11 +95,7 @@ export default function PageCharte() {
               Faire retirer un contenu
             </h3>
             <p className="mt-1">
-              Utilisez le bouton « Signaler » sous le contenu, ou demandez-le dans le{" "}
-              <Link href="/echanges" className="font-semibold text-coeur hover:underline">
-                canal des acteurs
-              </Link>{" "}
-              : l’équipe le retirera.
+              Utilisez le bouton « Signaler » sous le contenu : l’équipe le retirera.
             </p>
           </div>
         </section>

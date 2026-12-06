@@ -166,16 +166,10 @@ function FilVerrouille({ onValide }: { onValide: (code: string, donnees: Donnees
         <div className="text-center">
           <h2 className="font-display text-[21px] font-extrabold leading-tight text-nuit">Le fil est réservé aux équipes de maraude</h2>
           <p className="mt-1.5 text-[15px] leading-snug text-encre-douce">
-            Les équipes s’y échangent les lieux précis, les besoins et les urgences. Entrez le code d’équipe (le même que pour l’Espace maraudes) : il reste sur ce téléphone.
+            Les équipes s’y échangent les lieux précis, les besoins et les urgences. Entrez le code d’équipe : il reste sur ce téléphone.
           </p>
         </div>
         <FormulaireCode onValide={onValide} />
-        <p className="text-center text-[14.5px] text-encre-douce">
-          Vous avez croisé quelqu’un qui a besoin d’aide ?{" "}
-          <Link href="/signaler" className="font-bold text-coeur hover:underline">
-            Signalez-le ici
-          </Link>
-        </p>
       </div>
     </div>
   );

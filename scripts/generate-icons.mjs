@@ -1,5 +1,5 @@
 /**
- * Génère les icônes de l'application à partir du logo vectoriel, le C de Cœur
+ * Génère les icônes de l'application à partir du logo vectoriel, la maison, les mains et le cœur
  * (components/brand/Logo.tsx) : PWA, écran d'accueil iOS et favicons.
  * Usage : node scripts/generate-icons.mjs
  */
@@ -11,7 +11,7 @@ import { dirname, join } from "path";
 const racine = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publicDir = join(racine, "public");
 
-// Une seule source pour les formes : le composant du logo (le C de Cœur).
+// Une seule source pour les formes : le composant du logo.
 const source = readFileSync(join(racine, "components/brand/Logo.tsx"), "utf8");
 function trace(nom) {
   const m = source.match(new RegExp(`const ${nom} =\\s*"([^"]+)"`));
@@ -21,12 +21,14 @@ function trace(nom) {
 const OR = "#EEBA4A";
 const NUIT = "#15203B";
 const COEUR = "#C9242C";
-const FORMES = `<path d="${trace("TRACE_C")}" fill="none" stroke="${OR}" stroke-width="8.6" stroke-linecap="round"/><path d="${trace("TRACE_COEUR")}" fill="${COEUR}"/>`;
+const MIROIR = "matrix(-1 0 0 1 64 0)";
+const MAIN = `<path d="${trace("TRACE_DOIGTS")}"/><path d="${trace("TRACE_POUCE")}"/>`;
+const FORMES = `<path d="${trace("TRACE_TOIT")}" fill="none" stroke="${OR}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g fill="${OR}"><path d="${trace("TRACE_CHEMINEE")}"/>${MAIN}<g transform="${MIROIR}">${MAIN}</g></g><path d="${trace("TRACE_COEUR")}" fill="${COEUR}"/>`;
 
-// Cadre serré du C dans le repère du logo (viewBox « 7.5 7.5 49 49 »).
-const MARQUE = { x: 7.5, y: 7.5, cote: 49 };
+// Cadre serré du dessin dans le repère du logo (viewBox « 4 4 56 56 »).
+const MARQUE = { x: 4, y: 4, cote: 56 };
 
-/** SVG carré 1000×1000, fond bleu nuit, le C doré centré et occupant `echelle` de la largeur. */
+/** SVG carré 1000×1000, fond bleu nuit, le logo doré centré et occupant `echelle` de la largeur. */
 function svg({ rayon = 0, echelle }) {
   const s = (1000 * echelle) / MARQUE.cote;
   const decalage = (1000 - MARQUE.cote * s) / 2;
@@ -44,11 +46,11 @@ const icones = [
   // Icônes « any » : carré arrondi bleu nuit
   { nom: "icon-192.png", taille: 192, svg: svg({ rayon: 220, echelle: 0.7 }) },
   { nom: "icon-512.png", taille: 512, svg: svg({ rayon: 220, echelle: 0.7 }) },
-  // Icône « maskable » : fond plein, le C dans la zone de sécurité (cercle de 80 %)
+  // Icône « maskable » : fond plein, le logo dans la zone de sécurité (cercle de 80 %)
   { nom: "icon-maskable-512.png", taille: 512, svg: svg({ echelle: 0.56 }) },
   // iOS arrondit lui-même les angles
   { nom: "apple-touch-icon.png", taille: 180, svg: svg({ echelle: 0.68 }) },
-  // Favicon : carré arrondi, le C le plus grand possible
+  // Favicon : carré arrondi, le logo le plus grand possible
   { nom: "favicon.png", taille: 64, svg: svg({ rayon: 200, echelle: 0.84 }) },
 ];
 

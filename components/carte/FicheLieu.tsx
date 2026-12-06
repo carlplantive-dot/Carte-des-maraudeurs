@@ -162,10 +162,6 @@ export default function FicheLieu({ lieu, maintenant, distance, onFermer, retour
           <Ligne icone={MapPin}>{lieu.commerce.adresse}</Ligne>
           {lieu.commerce.horaires && <Ligne icone={Clock}>{lieu.commerce.horaires}</Ligne>}
           <MoyensContact contact={lieu.commerce.contact} />
-          <Link href="/commerces" className={`${BOUTON_PETIT} self-start`}>
-            Le carnet des commerces
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-          </Link>
         </div>
       )}
 

@@ -6,6 +6,15 @@ const nextConfig: NextConfig = {
       // Anciennes adresses de « Maraude Paris »
       { source: "/maraude/:id", destination: "/action/:id", permanent: true },
       { source: "/aider/resultats", destination: "/carte", permanent: true },
+      // Pages de Cœur de Paris absentes de l'appli des maraudeurs
+      { source: "/horaires", destination: "/programme", permanent: false },
+      { source: "/espace-maraudes", destination: "/coordination", permanent: false },
+      { source: "/echanges/coordination/contacts", destination: "/coordination/contacts", permanent: false },
+      { source: "/echanges/:chemin*", destination: "/coordination", permanent: false },
+      { source: "/signaler", destination: "/coordination", permanent: false },
+      { source: "/paroisses", destination: "/carte?couche=paroisse", permanent: false },
+      { source: "/commerces", destination: "/carte?couche=commerce", permanent: false },
+      { source: "/:page(evenements|noel|prieres|aider)", destination: "/", permanent: false },
     ];
   },
   async headers() {

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Share, X } from "lucide-react";
 import { LogoMarque } from "@/components/brand/Logo";
+import { NOM_APPLI } from "@/lib/marque";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -73,7 +74,7 @@ export default function InstallPrompt() {
           <LogoMarque className="h-7 w-7" fond="nuit" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-encre">Cœur de Paris sur votre téléphone</p>
+          <p className="font-semibold text-encre">{NOM_APPLI} sur votre téléphone</p>
           {invite ? (
             <p className="mt-0.5 text-sm text-encre-douce">La carte, les horaires et les urgences à portée de main, même en maraude.</p>
           ) : (

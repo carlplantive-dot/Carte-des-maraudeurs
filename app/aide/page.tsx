@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Compass, ExternalLink, Map as IconeCarte, Megaphone, Phone, Search } from "lucide-react";
+import { Compass, ExternalLink, Map as IconeCarte, Phone, Search } from "lucide-react";
 import RechercheGuidee from "@/components/aide/RechercheGuidee";
-import { BOUTON_COEUR } from "@/lib/styles";
 import { instantParis } from "@/lib/time";
 
 export const revalidate = 300;
@@ -73,19 +72,8 @@ export default function PageAide() {
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 pb-10 pt-3 sm:px-6 sm:pt-8 lg:pt-5">
         <RechercheGuidee jourDuJour={instant.jour} />
 
-        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-3xl border border-sable bg-papier p-6 shadow-douce">
-            <Megaphone className="h-8 w-8 text-coeur" aria-hidden />
-            <h2 className="mt-3 font-display text-2xl font-semibold">Dites-nous ce qu’il vous faut</h2>
-            <p className="mt-2 leading-relaxed text-encre-douce">
-              Vous pouvez signaler votre besoin : les maraudes du quartier le voient et peuvent venir vers vous.
-            </p>
-            <Link href="/signaler" className={`${BOUTON_COEUR} mt-5`}>
-              Signaler mon besoin
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          </div>
-          <div className="rounded-3xl border border-sable bg-papier p-6 shadow-douce">
+        <section>
+          <div className="rounded-3xl border border-sable bg-papier p-6 shadow-douce md:max-w-md">
             <Compass className="h-8 w-8 text-or-fonce" aria-hidden />
             <h2 className="mt-3 font-display text-2xl font-semibold">Ailleurs en France</h2>
             <p className="mt-2 leading-relaxed text-encre-douce">

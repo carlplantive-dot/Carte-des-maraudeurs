@@ -5,6 +5,7 @@ import Navigation from "@/components/layout/Navigation";
 import PiedDePage from "@/components/layout/PiedDePage";
 import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import InstallPrompt from "@/components/InstallPrompt";
+import { NOM_APPLI, NOM_COURT } from "@/lib/marque";
 
 // Identité « Veille de nuit » : titres en Plus Jakarta Sans, texte en Source Sans 3.
 const jakarta = Plus_Jakarta_Sans({
@@ -24,34 +25,34 @@ const urlDuSite =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 const DESCRIPTION =
-  "De Châtelet à Notre-Dame, sous les pierres du vieux Paris bat un cœur fraternel. Ensemble, veillons sur ceux qui vivent dans nos rues : maraudes, repas, accueils, commerces solidaires, paroisses et voisins du Châtelet et des alentours, réunis en un seul lieu.";
+  "L’appli des maraudeurs du cœur de Paris : trouver une aide pour orienter une personne, le programme des maraudes de la semaine et la coordination des équipes, de Châtelet à Notre-Dame.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(urlDuSite),
   title: {
-    default: "Cœur de Paris — Solidarité au Châtelet et alentours",
-    template: "%s · Cœur de Paris",
+    default: `${NOM_APPLI} — Orienter et se coordonner, de Châtelet à Notre-Dame`,
+    template: `%s · ${NOM_APPLI}`,
   },
   description: DESCRIPTION,
-  applicationName: "Cœur de Paris",
+  applicationName: NOM_APPLI,
   appleWebApp: {
     capable: true,
     // La barre du haut est bleu nuit : le texte de la barre d'état passe en blanc.
     statusBarStyle: "black-translucent",
-    title: "Cœur de Paris",
+    title: NOM_COURT,
   },
   formatDetection: { telephone: false },
   openGraph: {
-    title: "Cœur de Paris",
+    title: NOM_APPLI,
     description: DESCRIPTION,
     locale: "fr_FR",
     type: "website",
-    siteName: "Cœur de Paris",
+    siteName: NOM_APPLI,
   },
   // L'image de partage vient de app/opengraph-image.png (scripts/generate-og-image.mjs).
   twitter: {
     card: "summary_large_image",
-    title: "Cœur de Paris",
+    title: NOM_APPLI,
     description: DESCRIPTION,
   },
   other: {

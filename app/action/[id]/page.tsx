@@ -233,7 +233,7 @@ export default async function PageAction({ params }: Params) {
 
           {paroisse && (
             <Link
-              href={`/paroisses#${paroisse.id}`}
+              href={`/carte?paroisse=${paroisse.id}`}
               className={`${CADRE} group mt-4 flex items-center gap-3 p-4 transition-colors hover:border-paroisse/40`}
             >
               <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-paroisse-pale text-paroisse">

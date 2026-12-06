@@ -1,23 +1,38 @@
+import { NOM_APPLI } from "@/lib/marque";
+
 /**
- * Logo « Cœur de Paris » : le C de Cœur.
+ * Logo de l'application : la maison, les mains et le cœur.
  *
- * Un C qui entoure un cœur rouge : C doré sur le bleu nuit, C bleu nuit sur
- * le crème. Choisi le 5 décembre 2026 avec l'identité « Veille de nuit ».
+ * Le toit et sa cheminée abritent un cœur rouge, que deux mains ouvertes
+ * portent par-dessous. Redessiné en vecteur, sans texte ni cercle, d'après
+ * l'icône de l'association. Toit et mains dorés (plus clairs sur le bleu
+ * nuit), cœur toujours rouge.
  * Les icônes de l'application (scripts/generate-icons.mjs) et l'image de
  * partage (scripts/generate-og-image.mjs) lisent les tracés dans ce fichier.
  */
 
-/** Le C : un arc de rayon 20 centré en (34.5, 32), ouvert à droite. */
-const TRACE_C = "M48.64 17.86A20 20 0 1 0 48.64 46.14";
+/** Le toit : un trait épais, de l'avant-toit gauche au faîte puis à droite. */
+const TRACE_TOIT = "M7 29 32 8l25 21";
+const EPAISSEUR_TOIT = 5;
 
-/** Le cœur, logé dans le C. */
+/** La cheminée, sur le versant droit. */
+const TRACE_CHEMINEE = "M44.4 9.6h5.8v12.6l-5.8-4.6z";
+
+/** La main gauche : les doigts le long du mur, puis le pouce (la droite en est le miroir). */
+const TRACE_DOIGTS =
+  "M9.6 31.6C7.2 32.4 6.2 36 6.6 40 7.4 48 12.5 54.5 21 57.2c3.5 1.1 7 1.6 10 1.6v-2C25 56 18.5 52.5 14.8 46c-2-3.6-2.6-8.5-2.4-12 .1-1.6-1.2-2.8-2.8-2.4z";
+const TRACE_POUCE = "M14.2 38.4c1.4-1 3.2-.6 4.2.6 3.1 4 7.1 9 12.6 12.8v3.4c-7-2.2-13-7.7-16.8-13.4-.8-1.2-.8-2.6 0-3.4z";
+
+/** Le cœur, sous le toit, porté par les mains. */
 const TRACE_COEUR =
-  "M36.5 40.61c-7.06-4.7-10.08-8.32-10.08-12.01 0-2.86 2.27-5.21 5.04-5.21 2.02 0 3.7 1.18 5.04 3.11 1.34-1.93 3.02-3.11 5.04-3.11 2.77 0 5.04 2.35 5.04 5.21 0 3.7-3.02 7.31-10.08 12.01z";
+  "M32 46C22 39 18 33.5 18 28.5c0-4 3-7 6.8-7 3.2 0 5.6 1.9 7.2 4.5 1.6-2.6 4-4.5 7.2-4.5 3.8 0 6.8 3 6.8 7 0 5-4 10.5-14 17.5z";
 
-const EPAISSEUR_C = 8.6;
+/** Le miroir de la main gauche, pour la main droite (repère 64 × 64). */
+const MIROIR = "matrix(-1 0 0 1 64 0)";
 
 export const COULEURS_LOGO = {
   or: "#EEBA4A",
+  ocre: "#D29A3E",
   nuit: "#15203B",
   coeur: "#C9242C",
   encre: "#39302E",
@@ -28,34 +43,38 @@ export type FondLogo = "nuit" | "clair";
 
 interface MarqueProps {
   className?: string;
-  /** C doré sur la nuit, C bleu nuit sur un fond clair. */
+  /** Or clair sur la nuit, ocre sur un fond clair. */
   fond?: FondLogo;
   /** Le cœur bat doucement (désactivé si l'utilisateur réduit les animations). */
   battement?: boolean;
   /** Nom lu par les lecteurs d'écran ; sans titre, le logo est décoratif. */
   titre?: string;
-  /** Cadre serré autour du C (en-têtes) plutôt que le carré complet. */
+  /** Cadre serré autour du dessin (en-têtes) plutôt que le carré complet. */
   serre?: boolean;
 }
 
-/** Le C de Cœur, seul. */
+/** La maison, les mains et le cœur, seuls. */
 export function LogoMarque({ className, fond = "clair", battement, titre, serre = true }: MarqueProps) {
+  const or = fond === "nuit" ? COULEURS_LOGO.or : COULEURS_LOGO.ocre;
   return (
     <svg
-      viewBox={serre ? "7.5 7.5 49 49" : "0 0 64 64"}
+      viewBox={serre ? "4 4 56 56" : "0 0 64 64"}
       className={className}
       role={titre ? "img" : undefined}
       aria-label={titre}
       aria-hidden={titre ? undefined : true}
       xmlns="http://www.w3.org/2000/svg"
     >
-      <path
-        d={TRACE_C}
-        fill="none"
-        stroke={fond === "nuit" ? COULEURS_LOGO.or : COULEURS_LOGO.nuit}
-        strokeWidth={EPAISSEUR_C}
-        strokeLinecap="round"
-      />
+      <path d={TRACE_TOIT} fill="none" stroke={or} strokeWidth={EPAISSEUR_TOIT} strokeLinecap="round" strokeLinejoin="round" />
+      <g fill={or}>
+        <path d={TRACE_CHEMINEE} />
+        <path d={TRACE_DOIGTS} />
+        <path d={TRACE_POUCE} />
+        <g transform={MIROIR}>
+          <path d={TRACE_DOIGTS} />
+          <path d={TRACE_POUCE} />
+        </g>
+      </g>
       <path d={TRACE_COEUR} fill={COULEURS_LOGO.coeur} className={battement ? "coeur-battant" : undefined} />
     </svg>
   );
@@ -66,8 +85,8 @@ export function LogoComplet({ className = "", fond = "clair", battement }: { cla
   return (
     <span className={`inline-flex flex-col items-center gap-3 ${className}`}>
       <LogoMarque className="h-24 w-24" fond={fond} battement={battement} />
-      <span className={`font-display text-3xl font-extrabold tracking-tight ${fond === "nuit" ? "text-white" : "text-encre"}`}>
-        Cœur de Paris
+      <span className={`text-center font-display text-3xl font-extrabold tracking-tight ${fond === "nuit" ? "text-white" : "text-encre"}`}>
+        {NOM_APPLI}
       </span>
     </span>
   );
@@ -77,11 +96,11 @@ export function LogoComplet({ className = "", fond = "clair", battement }: { cla
 export function LogoEnLigne({ className = "", fond = "nuit" }: { className?: string; fond?: FondLogo }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <LogoMarque className="h-8 w-8 flex-shrink-0 lg:h-9 lg:w-9" fond={fond} />
+      <LogoMarque className="h-9 w-9 flex-shrink-0 lg:h-10 lg:w-10" fond={fond} />
       <span
         className={`font-display text-xl font-bold tracking-[-0.01em] lg:text-[22px] ${fond === "nuit" ? "text-white" : "text-encre"}`}
       >
-        Cœur de Paris
+        {NOM_APPLI}
       </span>
     </span>
   );

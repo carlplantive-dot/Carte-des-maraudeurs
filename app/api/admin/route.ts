@@ -69,7 +69,7 @@ export async function POST(request: Request) {
         id: nouvelId(),
         creeLe: new Date().toISOString(),
         canal,
-        auteur: "Équipe Cœur de Paris",
+        auteur: "Équipe Veille Paris Centre",
         role: "equipe",
         texte: texte(corps.texte, { nom: "le message", requis: true, min: 2, max: 2000, multiligne: true })!,
       };

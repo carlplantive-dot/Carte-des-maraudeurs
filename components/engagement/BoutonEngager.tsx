@@ -38,7 +38,7 @@ function basculer<T>(liste: T[], v: T): T[] {
 
 /**
  * Bouton « S’engager » : ouvre un petit questionnaire avant d’orienter la
- * personne vers l’association (ou vers l’équipe Cœur de Paris).
+ * personne vers l’association (ou vers l’équipe Veille Paris Centre).
  */
 export default function BoutonEngager({
   action,
@@ -160,11 +160,11 @@ export default function BoutonEngager({
                     Dernière étape : proposez-vous directement à{" "}
                     <strong className="text-encre">{action.association}</strong>
                     , qui organise « {action.nom} ». Vos réponses sont aussi
-                    transmises à l’équipe Cœur de Paris.
+                    transmises à l’équipe Veille Paris Centre.
                   </p>
                 ) : (
                   <p className="text-encre-douce">
-                    L’équipe Cœur de Paris a bien reçu vos réponses
+                    L’équipe Veille Paris Centre a bien reçu vos réponses
                     {email || telephone
                       ? " et vous recontactera pour vous orienter vers l’action qui vous correspond"
                       : ""}

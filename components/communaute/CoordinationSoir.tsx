@@ -399,7 +399,7 @@ function SignalementsReserves({ suivi }: { suivi: SuiviSignalements }) {
     .join(", ");
   return (
     <Link
-      href="/espace-maraudes"
+      href="/coordination?vue=fil"
       className="flex items-center gap-3 rounded-2xl border border-sable bg-papier px-3 py-2.5 transition-colors hover:border-or"
     >
       <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#EFE9F6] text-[#5F4683]">
@@ -408,7 +408,7 @@ function SignalementsReserves({ suivi }: { suivi: SuiviSignalements }) {
       <span className="min-w-0 flex-1">
         <span className="block text-[15.5px] font-bold leading-snug text-encre">{total > 1 ? `${total} personnes à aider` : "1 personne à aider"}</span>
         <span className="block text-[13.5px] leading-snug text-encre-douce">
-          {total > 1 ? "Signalées" : "Signalée"} sur le site · {etat} · détail dans l’Espace maraudes
+          {total > 1 ? "Signalées" : "Signalée"} sur le site · {etat} · détail avec le code d’équipe
         </span>
       </span>
       <ChevronRight className="h-5 w-5 flex-shrink-0 text-encre-pale" aria-hidden />
@@ -593,9 +593,6 @@ export function OngletSoir({
                 <KeyRound className="h-[18px] w-[18px]" aria-hidden />
                 J’ai un code d’équipe
               </button>
-              <Link href="/signaler" className="text-center text-[14.5px] font-bold text-coeur hover:underline">
-                Une personne a besoin d’aide ? Signalez-la
-              </Link>
             </div>
           ) : nbASuivre ? (
             <>
@@ -614,7 +611,7 @@ export function OngletSoir({
         <OuManger repas={repas} maintenant={maintenant} />
 
         <Link
-          href="/echanges/coordination/contacts"
+          href="/coordination/contacts"
           className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-sable-fonce bg-papier text-[15px] font-bold text-encre hover:border-or"
         >
           <Users className="h-[18px] w-[18px]" aria-hidden />
@@ -1033,13 +1030,6 @@ export function FeuilleZone({
       pied={
         verrouille ? (
           <>
-            <Link
-              href="/signaler"
-              className="flex h-[52px] items-center justify-center gap-2 rounded-2xl bg-nuit font-display text-[16px] font-extrabold text-white hover:bg-nuit-claire"
-            >
-              <HandHelping className="h-5 w-5" aria-hidden />
-              Une personne a besoin d’aide ici
-            </Link>
             <button type="button" onClick={onCode} className="h-10 text-[15px] font-bold text-nuit underline decoration-or decoration-2 underline-offset-4">
               Équipe de maraude ? Entrez votre code
             </button>
@@ -1117,7 +1107,7 @@ export function FormulaireCode({ onValide, message }: { onValide: (code: string,
     const r = await requete<DonneesCoordination>("/api/canaux/coordination", { jeton: code });
     setEnvoi(false);
     if (!r.ok || !r.donnees) return setErreur(r.erreur ?? "Vérification impossible. Réessayez.");
-    if (r.donnees.verrouille || r.donnees.codeInvalide) return setErreur("Ce n’est pas le bon code. Demandez-le à votre responsable ou à Cœur de Paris.");
+    if (r.donnees.verrouille || r.donnees.codeInvalide) return setErreur("Ce n’est pas le bon code. Demandez-le à votre responsable ou à l’équipe Veille Paris Centre.");
     onValide(code, r.donnees);
   };
 
@@ -1151,17 +1141,11 @@ export function FeuilleCode({ onFermer, onValide, message }: { onFermer: () => v
   return (
     <Feuille
       titre="Code d’équipe"
-      sousTitre="Le fil, les lieux précis et les gestes des équipes sont réservés aux maraudes. Le code est le même que pour l’Espace maraudes ; il reste sur ce téléphone."
+      sousTitre="Le fil, les lieux précis et les gestes des équipes sont réservés aux maraudes. Il reste sur ce téléphone."
       onFermer={onFermer}
     >
       <div className="flex flex-col gap-3.5">
         <FormulaireCode onValide={onValide} message={message} />
-        <p className="text-center text-[14.5px] text-encre-douce">
-          Vous avez croisé quelqu’un qui a besoin d’aide ?{" "}
-          <Link href="/signaler" className="font-bold text-coeur hover:underline">
-            Signalez-le ici
-          </Link>
-        </p>
       </div>
     </Feuille>
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { ChevronDown, Crosshair, List, LocateFixed, Map as IconeCarte, Search, SlidersHorizontal, Star, X, Clock } from "lucide-react";
 import CarteLeaflet from "@/components/carte/CarteLeaflet";
 import FicheLieu from "@/components/carte/FicheLieu";
@@ -524,11 +523,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
         Paris et associations){donnees.source === "sheets" ? ", mise à jour chaque heure" : ""}.
       </p>
       <p className="rounded-2xl bg-or-pale px-4 py-3 text-sm text-or-fonce">
-        Une information est fausse ? Ouvrez la fiche et touchez « Signaler une erreur ». Une initiative manque ?{" "}
-        <Link href="/echanges/acteurs" className="font-bold underline-offset-2 hover:underline">
-          Dites-le dans le canal du quartier
-        </Link>
-        .
+        Une information est fausse ? Ouvrez la fiche et touchez « Signaler une erreur ».
       </p>
     </div>
   );

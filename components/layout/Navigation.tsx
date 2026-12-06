@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, House, HeartHandshake, Menu, MessagesSquare, Phone, Plus, Search, X } from "lucide-react";
+import { ArrowRight, CalendarDays, House, HeartHandshake, Map, Menu, Phone, Search, X } from "lucide-react";
 import { LogoEnLigne, LogoMarque } from "@/components/brand/Logo";
-import FeuilleSignaler from "@/components/layout/FeuilleSignaler";
-import { MENU_PRINCIPAL, PORTES, Section, SECTIONS } from "@/components/layout/sections";
+import { MENU_PRINCIPAL, Section, SECTIONS } from "@/components/layout/sections";
+import { NOM_APPLI } from "@/lib/marque";
 
 function estActif(chemin: string, href: string) {
   return href === "/" ? chemin === "/" : chemin === href || chemin.startsWith(`${href}/`);
@@ -18,28 +18,18 @@ function sectionActive(chemin: string, s: Section) {
 
 /** Sur téléphone, la barre du haut porte le titre de la page (le logo reste, cliquable, à gauche). */
 const TITRES_TELEPHONE: { prefixe: string; titre: string; sous?: string }[] = [
-  { prefixe: "/carte", titre: "Carte des veilleurs", sous: "Lieux, maraudes, paroisses, commerces" },
+  { prefixe: "/carte", titre: "Carte", sous: "Lieux d’accueil et maraudes" },
   { prefixe: "/aide", titre: "Trouver une aide", sous: "Deux questions, puis la carte" },
-  { prefixe: "/horaires", titre: "Horaires", sous: "Le programme de la semaine" },
-  { prefixe: "/echanges", titre: "Échanger", sous: "Mes canaux de conversation" },
-  { prefixe: "/coordination", titre: "Coordination solidaire", sous: "Les maraudes du quartier, en direct" },
-  { prefixe: "/evenements", titre: "Événements", sous: "Les rendez-vous du quartier" },
-  { prefixe: "/noel", titre: "Événements", sous: "Le Noël des sans-abris" },
-  { prefixe: "/signaler", titre: "Signaler un besoin" },
-  { prefixe: "/aider", titre: "Je veux aider", sous: "Le quartier a besoin de vous" },
-  { prefixe: "/paroisses", titre: "Paroisses", sous: "Les paroisses du cœur de Paris" },
-  { prefixe: "/prieres", titre: "Prières", sous: "Déposer une intention" },
-  { prefixe: "/commerces", titre: "Commerces", sous: "Les commerces au grand cœur" },
+  { prefixe: "/programme", titre: "Programme des maraudes", sous: "Qui part quand, et d’où" },
+  { prefixe: "/coordination", titre: "Coordination", sous: "Les maraudes du quartier, en direct" },
   { prefixe: "/contacts", titre: "Contacts", sous: "Les organismes à contacter" },
   { prefixe: "/charte", titre: "Charte", sous: "Charte & confidentialité" },
-  { prefixe: "/espace-maraudes", titre: "Espace maraudes" },
-  { prefixe: "/action", titre: "Fiche", sous: "Cœur de Paris" },
+  { prefixe: "/action", titre: "Fiche", sous: NOM_APPLI },
 ];
 
 export default function Navigation() {
   const chemin = usePathname() ?? "/";
   const [menuOuvert, setMenuOuvert] = useState(false);
-  const [signalerOuvert, setSignalerOuvert] = useState(false);
   const boutonFermer = useRef<HTMLButtonElement>(null);
   const fermer = () => setMenuOuvert(false);
 
@@ -68,12 +58,12 @@ export default function Navigation() {
       {/* ── En-tête bleu nuit ───────────────────────────────────────────── */}
       <header className="sticky top-0 z-[1200] bg-nuit pt-[env(safe-area-inset-top)] text-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:gap-6 lg:px-7">
-          <Link href="/" aria-label="Cœur de Paris, accueil" className={`flex-shrink-0 rounded-xl ${titrePage ? "hidden lg:block" : ""}`}>
+          <Link href="/" aria-label={`${NOM_APPLI}, accueil`} className={`flex-shrink-0 rounded-xl ${titrePage ? "hidden lg:block" : ""}`}>
             <LogoEnLigne fond="nuit" />
           </Link>
           {titrePage && (
             <div className="flex min-w-0 items-center gap-2.5 lg:hidden">
-              <Link href="/" aria-label="Cœur de Paris, accueil" className="flex-shrink-0 rounded-xl">
+              <Link href="/" aria-label={`${NOM_APPLI}, accueil`} className="flex-shrink-0 rounded-xl">
                 <LogoMarque className="h-8 w-8" fond="nuit" />
               </Link>
               <p className="flex min-w-0 flex-col" aria-hidden>
@@ -83,7 +73,7 @@ export default function Navigation() {
             </div>
           )}
 
-          <nav className="ml-auto hidden items-center gap-0.5 lg:flex" aria-label="Navigation principale">
+          <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
             {MENU_PRINCIPAL.map((s) => {
               const actif = sectionActive(chemin, s);
               const principal = s.href === "/aide";
@@ -93,49 +83,29 @@ export default function Navigation() {
                   href={s.href}
                   aria-current={actif ? "page" : undefined}
                   className={[
-                    "inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[15.5px] transition-colors",
-                    actif ? "bg-white/15 font-bold text-white" : "font-semibold text-white hover:bg-white/10",
+                    "inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[15.5px] transition-colors",
+                    principal
+                      ? "bg-or font-bold text-nuit hover:bg-or-vif"
+                      : actif
+                        ? "bg-white/15 font-bold text-white"
+                        : "font-semibold text-white hover:bg-white/10",
                   ].join(" ")}
                 >
-                  {principal && <s.icone className="h-5 w-5" aria-hidden />}
-                  {s.titre}
+                  <s.icone className={`h-5 w-5 ${principal ? "" : actif ? "text-or" : "text-white/70"}`} aria-hidden />
+                  {principal ? s.long : s.titre}
                 </Link>
               );
             })}
-            <button
-              type="button"
-              onClick={() => setMenuOuvert(true)}
-              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[15.5px] font-semibold text-white transition-colors hover:bg-white/10"
-              aria-expanded={menuOuvert}
-              aria-controls="menu-principal"
-            >
-              <Menu className="h-5 w-5" aria-hidden />
-              Tout voir
-            </button>
-          </nav>
-
-          <div className="hidden flex-shrink-0 items-center gap-2 lg:flex">
             <Link
-              href="/coordination"
-              aria-current={estActif(chemin, "/coordination") ? "page" : undefined}
-              className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[15.5px] transition-colors ${
-                estActif(chemin, "/coordination") ? "bg-white/15 font-bold text-white" : "font-semibold text-white hover:bg-white/10"
+              href="/contacts"
+              aria-current={estActif(chemin, "/contacts") ? "page" : undefined}
+              className={`inline-flex h-11 items-center whitespace-nowrap rounded-full px-4 text-[15.5px] transition-colors ${
+                estActif(chemin, "/contacts") ? "bg-white/15 font-bold text-white" : "font-semibold text-white hover:bg-white/10"
               }`}
             >
-              <HeartHandshake className="h-5 w-5 text-or" aria-hidden />
-              Coordination
+              Contacts
             </Link>
-            <button
-              type="button"
-              onClick={() => setSignalerOuvert(true)}
-              aria-haspopup="dialog"
-              aria-expanded={signalerOuvert}
-              className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-or pl-3.5 pr-[18px] text-[15.5px] font-bold text-nuit transition-colors hover:bg-or-vif"
-            >
-              <Plus className="h-5 w-5" strokeWidth={2.6} aria-hidden />
-              Signaler
-            </button>
-          </div>
+          </nav>
 
           <button
             type="button"
@@ -150,46 +120,24 @@ export default function Navigation() {
         </div>
       </header>
 
-      {/* ── Barre d'onglets (mobile) : « Signaler » au centre ──────────── */}
+      {/* ── Barre d'onglets (mobile) : les quatre rubriques et l'accueil ── */}
       <nav
         className={`safe-bottom fixed inset-x-0 bottom-0 z-[1100] border-t lg:hidden ${accueil ? "border-[#22304F] bg-[#0B1428]" : "border-nuit-claire bg-nuit"}`}
         aria-label="Navigation rapide"
       >
         <div className="mx-auto grid h-[68px] max-w-md grid-cols-5 items-end px-1 pb-2">
-          <Onglet href="/" libelle="Accueil" actif={estActif(chemin, "/")} icone={<House className="h-5 w-5" />} />
-          <Onglet
-            href="/carte"
-            libelle="Trouver"
-            actif={estActif(chemin, "/carte") || estActif(chemin, "/aide")}
-            icone={<Search className="h-5 w-5" />}
-          />
-          <button
-            type="button"
-            onClick={() => setSignalerOuvert(true)}
-            aria-haspopup="dialog"
-            aria-expanded={signalerOuvert}
-            className="group flex flex-col items-center gap-1 whitespace-nowrap text-[11.5px] font-bold text-white"
-          >
-            <span
-              className={`-mt-[26px] flex h-14 w-14 items-center justify-center rounded-full border-4 bg-or text-nuit shadow-[0_10px_24px_-12px_rgb(238_186_74/0.6)] transition-transform group-active:scale-95 ${
-                accueil ? "border-[#0B1428]" : "border-nuit"
-              }`}
-            >
-              <Plus className="h-[26px] w-[26px]" strokeWidth={2.6} aria-hidden />
-            </span>
-            Signaler
-          </button>
+          <Onglet href="/" libelle="Accueil" actif={estActif(chemin, "/")} icone={<House className="h-[22px] w-[22px]" />} />
+          <Onglet href="/aide" libelle="Trouver" actif={estActif(chemin, "/aide")} icone={<Search className="h-[22px] w-[22px]" />} />
+          <Onglet href="/carte" libelle="Carte" actif={estActif(chemin, "/carte") || estActif(chemin, "/action")} icone={<Map className="h-[22px] w-[22px]" />} />
+          <Onglet href="/programme" libelle="Programme" actif={estActif(chemin, "/programme")} icone={<CalendarDays className="h-[22px] w-[22px]" />} />
           <Onglet
             href="/coordination"
             libelle="Coordination"
             actif={estActif(chemin, "/coordination")}
-            icone={<HeartHandshake className="h-5 w-5" />}
+            icone={<HeartHandshake className="h-[22px] w-[22px]" />}
           />
-          <Onglet href="/echanges" libelle="Échanger" actif={estActif(chemin, "/echanges")} icone={<MessagesSquare className="h-5 w-5" />} />
         </div>
       </nav>
-
-      {signalerOuvert && <FeuilleSignaler onFermer={() => setSignalerOuvert(false)} />}
 
       {/* ── Menu complet ───────────────────────────────────────────────── */}
       {menuOuvert && (
@@ -207,25 +155,6 @@ export default function Navigation() {
                 <X className="h-5 w-5" aria-hidden />
                 <span className="sr-only">Fermer le menu</span>
               </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 px-5 pt-5">
-              <Link
-                href={PORTES.trouver.href}
-                onClick={fermer}
-                className="flex items-center gap-2 rounded-2xl bg-or px-4 py-3 text-sm font-bold text-encre"
-              >
-                <PORTES.trouver.icone className="h-4 w-4 flex-shrink-0" aria-hidden />
-                {PORTES.trouver.titre}
-              </Link>
-              <Link
-                href={PORTES.aider.href}
-                onClick={fermer}
-                className="flex items-center gap-2 rounded-2xl bg-coeur px-4 py-3 text-sm font-bold text-white"
-              >
-                <PORTES.aider.icone className="h-4 w-4 flex-shrink-0" aria-hidden />
-                {PORTES.aider.titre}
-              </Link>
             </div>
 
             <ul className="flex flex-col gap-1 px-3 py-4">

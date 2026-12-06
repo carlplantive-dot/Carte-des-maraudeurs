@@ -1,14 +1,13 @@
 import { genreAction } from "@/components/carte/lieux";
-import type { Apercu } from "@/components/echanges/ListeCanaux";
 import type { FicheContact } from "@/components/echanges/Contacts";
-import { CANAUX_ECHANGES } from "@/data/canaux";
+
 import { commerces as exemples, OFFRES_COMMERCE, TYPES_COMMERCE } from "@/data/commerces";
 import { NOEL } from "@/data/noel";
 import { paroisses } from "@/data/paroisses";
 import { CATEGORIES, getCategorie } from "@/lib/categories";
-import { listerCommercesApprouves, listerMessages } from "@/lib/communaute";
+import { listerCommercesApprouves } from "@/lib/communaute";
 import { domaine, moyensDeContact } from "@/lib/contact";
-import { adresseCourte, capitale, initiales, pluriel } from "@/lib/format";
+import { adresseCourte, initiales, pluriel } from "@/lib/format";
 import { getActionsCoeur } from "@/lib/initiatives";
 import { lienCarteOrganisme, organismesDepuisActions } from "@/lib/organismes";
 import { aLieuLe, compareHoraire, formatHeure as heureLisible, getMomentJournee, instantParis } from "@/lib/time";
@@ -18,42 +17,6 @@ import { CanalId, Commerce } from "@/types/communaute";
  * Ce que montrent les Échanges : le dernier message de chaque canal (la liste,
  * façon messagerie) et les contacts de la famille d'acteurs de chaque canal.
  */
-
-const cleJour = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }); // AAAA-MM-JJ
-const formatHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
-const formatJourCourt = new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: "Europe/Paris" });
-const formatDateCourte = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", timeZone: "Europe/Paris" });
-
-/** « 19:06 » aujourd'hui, « Hier », « Lun. » dans la semaine, sinon « 12/11 ». */
-function libelleQuand(iso: string, maintenant: Date): string {
-  const date = new Date(iso);
-  const jour = cleJour.format(date);
-  if (jour === cleJour.format(maintenant)) return formatHeure.format(date);
-  if (jour === cleJour.format(new Date(maintenant.getTime() - 86_400_000))) return "Hier";
-  if (maintenant.getTime() - date.getTime() < 6 * 86_400_000) return capitale(formatJourCourt.format(date));
-  return formatDateCourte.format(date);
-}
-
-/** Le dernier message de chaque canal, et les dates des plus récents (pour les « non lus »). */
-export async function apercusCanaux(): Promise<Partial<Record<CanalId, Apercu>>> {
-  const maintenant = new Date();
-  // La coordination a sa page, et son fil peut être réservé aux équipes : pas d'aperçu ici.
-  const canaux = CANAUX_ECHANGES.filter((c) => c !== "coordination");
-  const listes = await Promise.all(canaux.map((c) => listerMessages(c, 30)));
-  const apercus: Partial<Record<CanalId, Apercu>> = {};
-  canaux.forEach((canal, i) => {
-    const messages = listes[i].messages;
-    const dernier = messages[messages.length - 1];
-    if (!dernier) return;
-    apercus[canal] = {
-      auteur: dernier.auteur,
-      texte: dernier.texte.replace(/\s+/g, " ").slice(0, 140),
-      heure: libelleQuand(dernier.creeLe, maintenant),
-      recents: messages.map((m) => m.creeLe),
-    };
-  });
-  return apercus;
-}
 
 /** Comment nommer les contacts de chaque canal (« 14 organismes »). */
 export const UNITE_CONTACTS: Partial<Record<CanalId, [string, string]>> = {

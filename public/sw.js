@@ -1,5 +1,5 @@
 /**
- * Service Worker — Cœur de Paris
+ * Service Worker — Veille Paris Centre
  * Stratégie :
  *   - Ressources statiques du site → Cache First
  *   - Pages                        → Network First, puis cache, puis page /offline
@@ -7,13 +7,14 @@
  *                                    sauf la liste des actions (Network First)
  */
 
-const CACHE_NAME = "cdp-v2"; // v2 : identité « Veille de nuit », nouvelles icônes
+const CACHE_NAME = "vpc-v1"; // Veille Paris Centre : nouvelle appli, nouvelles icônes
 const OFFLINE_URL = "/offline";
 
 const PRECACHE_URLS = [
   "/",
   "/aide",
-  "/horaires",
+  "/programme",
+  "/coordination",
   "/contacts",
   "/offline",
   "/icon-192.png",
@@ -115,7 +116,7 @@ self.addEventListener("push", (event) => {
   if (!event.data) return;
   const data = event.data.json();
   event.waitUntil(
-    self.registration.showNotification(data.title ?? "Cœur de Paris", {
+    self.registration.showNotification(data.title ?? "Veille Paris Centre", {
       body: data.body ?? "",
       icon: "/icon-192.png",
       badge: "/icon-192.png",

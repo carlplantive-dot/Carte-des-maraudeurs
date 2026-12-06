@@ -1,24 +1,8 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Building2,
-  CalendarClock,
-  CalendarHeart,
-  Clock,
-  Footprints,
-  HandCoins,
-  HandHeart,
-  Map,
-  MapPin,
-  Megaphone,
-  Phone,
-  Search,
-} from "lucide-react";
+import { CalendarDays, Clock, Map, MapPin, Phone, Search } from "lucide-react";
 import Toits from "@/components/brand/Toits";
-import BanniereNoel from "@/components/noel/BanniereNoel";
 import { genreAction } from "@/components/carte/lieux";
 import { PastilleCategorie, StatutAction } from "@/components/ui/CarteAction";
-import { evenementsAVenir } from "@/data/evenements";
 import { getActionsCoeur } from "@/lib/initiatives";
 import { aLieuLe, commenceBientot, compareHoraire, instantParis, isEnCours, JOURS, plageHoraire } from "@/lib/time";
 import { QUARTIERS } from "@/lib/zone";
@@ -57,13 +41,6 @@ const NUMEROS = [
   { n: "112", t: "Tout téléphone" },
 ];
 
-const FACONS_D_AIDER = [
-  { href: "/aider#maraudes", icone: Footprints, titre: "Participer à des maraudes" },
-  { href: "/evenements", icone: CalendarHeart, titre: "Participer à un événement" },
-  { href: "/aider#donner", icone: HandCoins, titre: "Devenir donateur" },
-  { href: "/aider#organisme", icone: Building2, titre: "M’inscrire en tant qu’organisme" },
-];
-
 /** Petit titre en capitales des sections. */
 const SURTITRE = "text-[13px] font-bold uppercase tracking-[0.14em]";
 const TITRE_SECTION = "font-display text-[25px] font-extrabold leading-[1.15] tracking-[-0.02em] sm:text-[32px]";
@@ -87,8 +64,6 @@ export default async function Accueil() {
   const { actions } = await getActionsCoeur();
   // Sur l'accueil, les maraudes seulement : les lieux d'accueil se trouvent par « Trouver une aide ».
   const programme = programmeDuJour(actions.filter((a) => genreAction(a) === "maraude"));
-  const { instant } = programme;
-  const [prochain] = evenementsAVenir(instant);
   const quartiers = [...QUARTIERS.slice(0, 5), "Les îles"];
 
   return (
@@ -126,11 +101,11 @@ export default async function Accueil() {
               Trouver une aide
             </Link>
             <Link
-              href="/aider"
-              className="flex h-[50px] items-center justify-center gap-2.5 rounded-full border border-white/30 bg-white/[0.06] text-[17px] sm:text-[18px] font-bold text-white transition-colors hover:border-white/50 hover:bg-white/[0.12] sm:h-[76px] sm:flex-1 lg:h-[clamp(56px,9.5svh,76px)]"
+              href="/programme"
+              className="flex h-[54px] items-center justify-center gap-2.5 rounded-full border border-white/30 bg-white/[0.06] text-[17px] sm:text-[18px] font-bold text-white transition-colors hover:border-white/50 hover:bg-white/[0.12] sm:h-[76px] sm:flex-1 lg:h-[clamp(56px,9.5svh,76px)]"
             >
-              <HandHeart className="h-[22px] w-[22px]" aria-hidden />
-              Je veux servir
+              <CalendarDays className="h-[22px] w-[22px]" aria-hidden />
+              Programme des maraudes
             </Link>
           </div>
           <div className="flex w-full max-w-md flex-col gap-2 pt-1">
@@ -171,13 +146,9 @@ export default async function Accueil() {
             {programme.titre}, {programme.jour.toLowerCase()}
           </p>
           <h2 id="titre-maraudes" className={`mt-1 ${TITRE_SECTION}`}>
-            Les maraudes du jour
+            {programme.titre === "Demain" ? "Les maraudes de demain" : "Les maraudes du jour"}
           </h2>
           <div className="my-3.5 flex flex-wrap gap-2">
-            <Link href="/horaires" className={PUCE}>
-              <CalendarClock className="h-[17px] w-[17px]" aria-hidden />
-              Toute la semaine
-            </Link>
             <Link href={`/carte?couche=maraude&jour=${programme.jour}`} className={PUCE}>
               <Map className="h-[17px] w-[17px]" aria-hidden />
               Sur la carte
@@ -214,7 +185,7 @@ export default async function Accueil() {
           ) : (
             <p className="rounded-[22px] border border-dashed border-sable-fonce p-6 text-center text-encre-douce">
               Aucune maraude n’est encore inscrite pour ce jour. Consultez{" "}
-              <Link href="/horaires" className="font-semibold text-coeur hover:underline">
+              <Link href="/programme" className="font-semibold text-coeur hover:underline">
                 le programme de la semaine
               </Link>
               .
@@ -223,116 +194,12 @@ export default async function Accueil() {
         </section>
       </div>
 
-      {/* ── Je veux aider ────────────────────────────────────────────── */}
-      <section id="agir" aria-labelledby="titre-agir" className="mt-10 scroll-mt-20 border-y border-sable bg-creme-fonce sm:mt-16">
-        <div className="mx-auto max-w-6xl px-4 pb-[34px] pt-8 sm:px-6 sm:py-14">
-          <p className={`${SURTITRE} text-coeur`}>Je veux aider</p>
-          <h2 id="titre-agir" className={`mt-1 ${TITRE_SECTION}`}>
-            Le quartier a besoin de vous
-          </h2>
-          <Link href="/aider" className="mt-2.5 inline-flex items-center gap-1.5 text-[15px] font-bold text-coeur hover:text-coeur-fonce">
-            Toutes les façons d’aider
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-          <ul className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-4">
-            {FACONS_D_AIDER.map((f) => (
-              <li key={f.href}>
-                <Link
-                  href={f.href}
-                  className="group flex h-full min-h-[128px] flex-col justify-between gap-3.5 rounded-[20px] border border-sable bg-papier p-4 text-encre transition hover:-translate-y-0.5 hover:border-or/70"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-coeur-pale text-coeur">
-                    <f.icone className="h-[22px] w-[22px]" aria-hidden />
-                  </span>
-                  <span className="font-display text-base font-bold leading-[1.2] tracking-[-0.01em] group-hover:text-coeur">{f.titre}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 px-4 pt-8 sm:px-6 sm:pt-14 md:grid-cols-3 md:gap-4">
-        {/* ── L'événement à venir ──────────────────────────────────────── */}
-        {prochain && (
-          <section aria-labelledby="titre-evenement" className="min-w-0 md:col-span-2">
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 id="titre-evenement" className={`inline-flex items-center gap-2 ${SURTITRE} text-coeur`}>
-                <CalendarHeart className="h-4 w-4" aria-hidden />
-                L’événement à venir
-              </h2>
-              <Link href="/evenements" className="text-sm font-bold text-coeur hover:text-coeur-fonce">
-                Tous les événements
-              </Link>
-            </div>
-            {prochain.noel ? (
-              <BanniereNoel instant={instant} />
-            ) : (
-              <Link
-                href={prochain.href}
-                className="flex flex-col gap-3 rounded-3xl bg-nuit p-[18px] text-white shadow-[0_16px_32px_-18px_rgb(21_32_59/0.7)] sm:p-7"
-              >
-                <span className="font-display text-[21px] font-bold leading-tight tracking-[-0.01em] sm:text-3xl">{prochain.titre}</span>
-                <span className="flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
-                  <span className="inline-flex items-center gap-1.5 first-letter:uppercase">
-                    <Clock className="h-4 w-4 text-or-vif" aria-hidden />
-                    <strong className="font-bold">{prochain.dateEnLettres}</strong>
-                    {prochain.horaires && `, ${prochain.horaires}`}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 text-or-vif" aria-hidden />
-                    {prochain.lieu}
-                  </span>
-                </span>
-                <span className="text-[15px] leading-[1.45] text-nuit-pale">{prochain.resume}</span>
-                <span className="mt-1 flex h-12 items-center justify-center gap-2 rounded-full bg-or text-base font-bold text-nuit sm:w-60">
-                  Je participe
-                  <ArrowRight className="h-[18px] w-[18px]" aria-hidden />
-                </span>
-              </Link>
-            )}
-          </section>
-        )}
-
-        {/* ── Intentions de prière ─────────────────────────────────────── */}
-        <Link
-          href="/prieres"
-          className="group relative flex flex-col justify-center gap-3.5 overflow-hidden rounded-3xl bg-encre px-5 py-[22px] text-white transition-colors hover:bg-[#2f2725]"
-        >
-          <svg viewBox="0 0 40 90" className="absolute bottom-0 right-[22px] h-[90px] w-10" aria-hidden>
-            <path className="flamme" d="M20 4c5 8 9 13 9 19a9 9 0 0 1-18 0c0-6 4-11 9-19z" fill="#EEBA4A" />
-            <path className="flamme" d="M20 14c2.4 4 4 6.5 4 9.4a4 4 0 0 1-8 0c0-2.9 1.6-5.4 4-9.4z" fill="#FEE74B" />
-            <rect x="10" y="38" width="20" height="52" rx="3" fill="#FBF1E1" />
-          </svg>
-          <span className="max-w-[250px] font-display text-[22px] font-bold leading-[1.15] tracking-[-0.01em]">
-            Déposer une intention de prière
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-[15px] font-bold text-or-vif">
-            Allumer une bougie
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-          </span>
-        </Link>
-      </div>
-
       {/* ── Envoi ─────────────────────────────────────────────────────── */}
-      <section className="mx-auto flex w-full max-w-lg flex-col items-center gap-4 px-5 pb-10 pt-11 text-center sm:pb-14 sm:pt-16">
+      <section className="mx-auto flex w-full max-w-lg flex-col items-center gap-4 px-5 pb-10 pt-12 text-center sm:pb-14 sm:pt-16">
         <p className="font-display text-[22px] font-extrabold leading-[1.3] tracking-[-0.015em] text-encre sm:text-[28px]">
           Ici, personne n’est de passage&nbsp;:<br />
           chacun est attendu.
         </p>
-        <Link
-          href="/signaler"
-          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-coeur text-base font-bold text-white shadow-[0_12px_28px_-14px_rgb(201_36_44/0.6)] transition-colors hover:bg-coeur-fonce"
-        >
-          <Megaphone className="h-[18px] w-[18px]" aria-hidden />
-          Signaler un besoin
-        </Link>
-        <Link
-          href="/echanges"
-          className="flex h-[50px] w-full items-center justify-center rounded-full border border-sable-fonce bg-papier text-base font-bold text-encre transition-colors hover:border-or hover:bg-or-pale"
-        >
-          Rejoindre les acteurs du quartier
-        </Link>
       </section>
     </>
   );

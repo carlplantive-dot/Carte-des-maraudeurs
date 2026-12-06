@@ -179,7 +179,7 @@ export default function Moderation() {
             <Lock className="h-5 w-5 text-coeur" aria-hidden />
             Espace de modération
           </h1>
-          <p className="text-sm text-encre-douce">Réservé à l’équipe de Cœur de Paris. Saisissez le code d’accès (variable ADMIN_TOKEN).</p>
+          <p className="text-sm text-encre-douce">Réservé à l’équipe de Veille Paris Centre. Saisissez le code d’accès (variable ADMIN_TOKEN).</p>
           <label>
             <span className="sr-only">Code d’accès</span>
             <input type="password" value={saisie} onChange={(e) => setSaisie(e.target.value)} className={CHAMP} autoComplete="current-password" placeholder="Code d’accès" />
@@ -203,9 +203,7 @@ export default function Moderation() {
     { id: "erreurs", libelle: "Erreurs sur les fiches", n: aCorriger },
     { id: "besoins", libelle: "Besoins", n: tableau.besoins.length },
     { id: "messages", libelle: "Messages", n: Object.values(tableau.messages).reduce((n, l) => n + l.length, 0) },
-    { id: "intentions", libelle: "Intentions", n: tableau.intentions.length },
     { id: "commerces", libelle: "Commerces", n: enAttente || undefined },
-    { id: "noel", libelle: "Noël", n: tableau.noel.length },
     { id: "engagements", libelle: "Engagements", n: engagements.length },
     { id: "publier", libelle: "Publier" },
   ];
@@ -607,7 +605,7 @@ function Publier({ onPublier }: { onPublier: (canal: CanalId, texte: string) => 
       }}
       className="flex max-w-2xl flex-col gap-4 rounded-3xl border border-sable bg-papier p-6 shadow-douce"
     >
-      <p className="text-sm text-encre-douce">Publier une annonce au nom de l’« Équipe Cœur de Paris » (mise en avant dans le canal).</p>
+      <p className="text-sm text-encre-douce">Publier une annonce au nom de l’« Équipe Veille Paris Centre » (mise en avant dans le canal).</p>
       <select value={canal} onChange={(e) => setCanal(e.target.value as CanalId)} className={CHAMP}>
         {(Object.keys(CANAUX) as CanalId[]).map((c) => (
           <option key={c} value={c}>

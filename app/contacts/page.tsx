@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, BookUser, ExternalLink, MapPin, MessageSquareText, Phone } from "lucide-react";
+import { BookUser, ExternalLink, MapPin, MessageSquareText, Phone } from "lucide-react";
 import AnnuaireOrganismes from "@/components/contacts/AnnuaireOrganismes";
 import EnTete from "@/components/ui/EnTete";
 import { RESSOURCES, URGENCES } from "@/data/urgences";
@@ -24,11 +23,7 @@ export default async function PageContacts() {
       <EnTete icone={BookUser} surtitre="Contacts" titre="Les organismes à contacter">
         <p>
           Les numéros d’urgence, puis toutes les associations et structures qui agissent au cœur de Paris, avec leurs
-          coordonnées. Pour les paroisses, voyez{" "}
-          <Link href="/paroisses" className="font-semibold text-coeur hover:underline">
-            leur page dédiée
-          </Link>
-          .
+          coordonnées.
         </p>
       </EnTete>
 
@@ -107,10 +102,6 @@ export default async function PageContacts() {
               </li>
             ))}
           </ul>
-          <Link href="/echanges" className="mt-6 inline-flex items-center gap-1.5 font-semibold text-coeur hover:underline">
-            Une coordonnée a changé ? Prévenez les acteurs du quartier
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
         </section>
       </div>
     </>

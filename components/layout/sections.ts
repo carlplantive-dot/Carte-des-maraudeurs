@@ -1,25 +1,10 @@
-import {
-  BookUser,
-  CalendarClock,
-  CalendarHeart,
-  Church,
-  Flame,
-  HandHeart,
-  HeartHandshake,
-  House,
-  Map,
-  Megaphone,
-  MessagesSquare,
-  Search,
-  Store,
-  type LucideIcon,
-} from "lucide-react";
+import { BookUser, CalendarDays, HeartHandshake, House, Map, Search, type LucideIcon } from "lucide-react";
 
 export interface Section {
   href: string;
-  /** Libellé court (navigation). */
+  /** Libellé court (barre du bas, en-tête). */
   titre: string;
-  /** Titre long (menu, accueil). */
+  /** Titre long (menu). */
   long: string;
   description: string;
   icone: LucideIcon;
@@ -27,109 +12,60 @@ export interface Section {
   aussi?: string[];
 }
 
-const TROUVER: Section = {
+/**
+ * L'application répond à deux besoins : trouver les aides pour orienter une
+ * personne, et coordonner les maraudes du quartier. Quatre rubriques, dans
+ * l'ordre où le maraudeur s'en sert.
+ */
+export const TROUVER: Section = {
   href: "/aide",
-  titre: "Trouver une aide",
+  titre: "Trouver",
   long: "Trouver une aide",
   description: "Deux questions simples, puis les lieux et les maraudes qui répondent au besoin.",
   icone: Search,
 };
 
-const HORAIRES: Section = {
-  href: "/horaires",
-  titre: "Horaires",
-  long: "Horaires des maraudes",
-  description: "Qui passe où, et quand : le programme de la semaine, jour par jour.",
-  icone: CalendarClock,
+export const CARTE: Section = {
+  href: "/carte",
+  titre: "Carte",
+  long: "La carte et la liste",
+  description: "Lieux d’accueil et maraudes du secteur, avec leurs horaires du jour.",
+  icone: Map,
 };
 
-const ECHANGES: Section = {
-  href: "/echanges",
-  titre: "Échanger",
-  long: "Les canaux des acteurs",
-  description: "Associations, paroisses, commerçants, donateurs, prière : chacun son canal, et les contacts utiles.",
-  icone: MessagesSquare,
+export const PROGRAMME: Section = {
+  href: "/programme",
+  titre: "Programme",
+  long: "Programme des maraudes",
+  description: "Qui part quand, et d’où : les maraudes de la semaine, jour par jour.",
+  icone: CalendarDays,
 };
 
-const EVENEMENTS: Section = {
-  href: "/evenements",
-  titre: "Événements",
-  long: "Les événements à venir",
-  description: "Le Noël des sans-abris et les autres rendez-vous du quartier.",
-  icone: CalendarHeart,
-  aussi: ["/noel"],
+export const COORDINATION: Section = {
+  href: "/coordination",
+  titre: "Coordination",
+  long: "Coordination des maraudes",
+  description: "Qui passe où ce soir, les zones à couvrir, les besoins à suivre et le fil des équipes.",
+  icone: HeartHandshake,
 };
 
-/** Le menu principal sur ordinateur, avant « Tout voir ». */
-export const MENU_PRINCIPAL: Section[] = [TROUVER, HORAIRES, ECHANGES, EVENEMENTS];
+/** Le menu de l'en-tête sur ordinateur. */
+export const MENU_PRINCIPAL: Section[] = [TROUVER, CARTE, PROGRAMME, COORDINATION];
 
-/** Toutes les rubriques, dans le menu « Tout voir » (téléphone et ordinateur). */
+/** Toutes les rubriques, dans le menu (téléphone et ordinateur). */
 export const SECTIONS: Section[] = [
-  {
-    href: "/carte",
-    titre: "Carte",
-    long: "La carte et la liste",
-    description: "Lieux d’accueil, maraudes, paroisses et commerces solidaires, avec leurs horaires du jour.",
-    icone: Map,
-  },
-  HORAIRES,
-  EVENEMENTS,
-  ECHANGES,
-  {
-    href: "/coordination",
-    titre: "Coordination",
-    long: "Coordination solidaire",
-    description: "Les maraudes se coordonnent en direct : zones couvertes ce soir, repas du jour, besoins à suivre.",
-    icone: HeartHandshake,
-  },
-  {
-    href: "/signaler",
-    titre: "Signaler",
-    long: "Signaler un besoin",
-    description: "Une personne a besoin d'aide ? Votre structure manque de quelque chose ? Dites-le.",
-    icone: Megaphone,
-  },
-  {
-    href: "/paroisses",
-    titre: "Paroisses",
-    long: "Les paroisses du cœur de Paris",
-    description: "Leurs accueils, leurs repas, et un canal de dialogue ouvert à tous.",
-    icone: Church,
-  },
-  {
-    href: "/prieres",
-    titre: "Prières",
-    long: "Déposer une intention",
-    description: "Confier une intention de prière, et prier pour celles des autres.",
-    icone: Flame,
-  },
-  {
-    href: "/commerces",
-    titre: "Commerces",
-    long: "Commerces au grand cœur",
-    description: "Le carnet d'adresses des commerçants qui donnent et accueillent.",
-    icone: Store,
-  },
+  TROUVER,
+  CARTE,
+  PROGRAMME,
+  COORDINATION,
   {
     href: "/contacts",
     titre: "Contacts",
     long: "Organismes à contacter",
-    description: "Associations, services et numéros d'urgence, avec leurs coordonnées.",
+    description: "Associations, services et numéros d’urgence, avec leurs coordonnées.",
     icone: BookUser,
   },
 ];
-
-/** Les deux portes, en tête du menu « Tout voir ». */
-export const PORTES = {
-  trouver: TROUVER,
-  aider: {
-    href: "/aider",
-    titre: "Je veux aider",
-    long: "Je veux aider",
-    description: "Maraudes, événements, dons, inscription d’un organisme.",
-    icone: HandHeart,
-  } satisfies Section,
-};
 
 export const ACCUEIL: Section = {
   href: "/",

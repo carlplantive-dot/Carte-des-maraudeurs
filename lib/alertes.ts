@@ -42,7 +42,7 @@ async function verifier(service: string, reponses: Response[]): Promise<boolean>
 async function envoyer({ a, sujet, html, texte }: Courriel): Promise<boolean> {
   const expediteur = process.env.ALERTES_EXPEDITEUR;
   if (!expediteur || a.length === 0) return false;
-  const nom = "Cœur de Paris";
+  const nom = "Veille Paris Centre";
   try {
     if (process.env.BREVO_API_KEY) {
       // Un envoi par destinataire : personne ne voit l'adresse des autres.
@@ -128,7 +128,7 @@ export async function alerterNouveauBesoin(b: Besoin) {
         html: gabarit(
           "Un nouveau signalement dans le quartier",
           bloc.html,
-          `Vous recevez ce message car « ${echapper(a.nom)} » est inscrite aux alertes de Cœur de Paris. <a href="${lienDesabonnement(a)}">Ne plus les recevoir</a>.`
+          `Vous recevez ce message car « ${echapper(a.nom)} » est inscrite aux alertes de Veille Paris Centre. <a href="${lienDesabonnement(a)}">Ne plus les recevoir</a>.`
         ),
       })
     )
@@ -149,12 +149,12 @@ export async function envoyerRecapitulatif(): Promise<{ envoyes: number; enAtten
     abonnes.map((a) =>
       envoyer({
         a: [a.email],
-        sujet: `Cœur de Paris · ${titre}`,
+        sujet: `Veille Paris Centre · ${titre}`,
         texte: `${titre}.\n\n${blocs.map((b) => b.texte).join("\n\n")}\n\nPour dire qui s’en occupe : ${URL_DU_SITE}/espace-maraudes\n\nNe plus recevoir ces messages : ${lienDesabonnement(a)}`,
         html: gabarit(
           titre,
           blocs.map((b) => b.html).join(""),
-          `Vous recevez ce message car « ${echapper(a.nom)} » est inscrite aux alertes de Cœur de Paris. <a href="${lienDesabonnement(a)}">Ne plus les recevoir</a>.`
+          `Vous recevez ce message car « ${echapper(a.nom)} » est inscrite aux alertes de Veille Paris Centre. <a href="${lienDesabonnement(a)}">Ne plus les recevoir</a>.`
         ),
       })
     )

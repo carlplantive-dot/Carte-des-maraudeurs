@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import { NOM_APPLI, NOM_COURT } from "@/lib/marque";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Cœur de Paris",
-    short_name: "Cœur de Paris",
+    name: NOM_APPLI,
+    short_name: NOM_COURT,
     description:
-      "Au cœur de Paris, des portes ouvertes, des mains tendues, des cœurs qui veillent : la carte des maraudes, repas, accueils, commerces solidaires et paroisses du Châtelet et des alentours.",
+      "L’appli des maraudeurs du cœur de Paris : trouver une aide pour orienter, le programme des maraudes et la coordination des équipes.",
     id: "/",
     start_url: "/",
     scope: "/",
@@ -23,10 +24,10 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Coordination solidaire", url: "/coordination" },
-      { name: "Signaler un besoin", url: "/signaler" },
+      { name: "Trouver une aide", url: "/aide" },
+      { name: "Programme des maraudes", url: "/programme" },
+      { name: "Coordination", url: "/coordination" },
       { name: "La carte", url: "/carte" },
-      { name: "J'ai besoin d'aide", url: "/aide" },
     ],
   };
 }
