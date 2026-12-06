@@ -1,4 +1,4 @@
-import { COULEURS_EQUIPES, ZONES, ZoneId } from "@/data/zones";
+import { COULEURS_EQUIPES, ZONES, ZoneId, zonesConnues } from "@/data/zones";
 import { Message, TypeMessage } from "@/types/communaute";
 
 /**
@@ -102,7 +102,8 @@ export function couvertureDuSoir(messages: Message[], maintenant = Date.now()) {
   const limite = maintenant - DUREE_SOIREE_MS;
   const parEquipe = new Map<string, EquipeSoir>();
   for (const m of messages) {
-    if (m.type !== "trajet" || !m.zones?.length || Date.parse(m.creeLe) < limite) continue;
+    const zones = zonesConnues(m.zones);
+    if (m.type !== "trajet" || !zones.length || Date.parse(m.creeLe) < limite) continue;
     const nom = m.organisation || m.auteur;
     const cle = nom.toLowerCase();
     const avant = parEquipe.get(cle);
@@ -110,7 +111,7 @@ export function couvertureDuSoir(messages: Message[], maintenant = Date.now()) {
       nom,
       auteur: m.auteur,
       couleur: avant?.couleur ?? COULEURS_EQUIPES[parEquipe.size % COULEURS_EQUIPES.length],
-      zones: m.zones,
+      zones,
       depart: m.depart,
       creeLe: m.creeLe,
     });

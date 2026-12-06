@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronDown, HandHelping, Map as MapIcon, MessageSquare, Moon, Phone, Route, Soup, TriangleAlert, Users, X } from "lucide-react";
 import { ListeASuivre } from "@/components/communaute/Coordination";
 import { etatRepas, type EquipeSoir, type EtatRepas, heureCourte, minutesParis } from "@/data/coordination";
-import { NOM_ZONE, ZONES, type Zone, type ZoneId } from "@/data/zones";
+import { AXES, COURT_ZONE, HAUTEUR_SCHEMA as H, LARGEUR_SCHEMA as L, SEINE, ZONES, type Zone, type ZoneId } from "@/data/zones";
 import type { RepasDuJour, Tournee } from "@/lib/echanges";
 import { EtatSuivi, Message } from "@/types/communaute";
 
@@ -36,15 +36,15 @@ export function CarteZones({
   const motif = `hachures-${useId().replace(/:/g, "")}`;
   const centre = Object.fromEntries(ZONES.map((z) => [z.id, z])) as Record<ZoneId, Zone>;
   return (
-    <svg viewBox="0 0 360 250" className={`block h-auto w-full ${className}`} role={onZone ? "group" : "img"} aria-label="Schéma des zones du secteur">
+    <svg viewBox={`0 0 ${L} ${H}`} className={`block h-auto w-full ${className}`} role={onZone ? "group" : "img"} aria-label="Schéma des zones du secteur">
       <defs>
         <pattern id={motif} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="7" height="7" fill="#F4EEE4" />
           <line x1="0" y1="0" x2="0" y2="7" stroke="#DCCDB5" strokeWidth="2.4" />
         </pattern>
       </defs>
-      <rect width="360" height="250" rx="14" fill="#F6F0E6" />
-      <path d="M0 138Q90 142 180 150T360 176V200Q270 192 180 178T0 164Z" fill="#CFE0EC" />
+      <rect width={L} height={H} fill="#FFFFFF" />
+      <path d={SEINE} fill="#CFE0EC" />
       {ZONES.map((z) => {
         const c = couleurs[z.id];
         const choisie = numeros.includes(z.id);
@@ -76,11 +76,14 @@ export function CarteZones({
           />
         );
       })}
+      {AXES.map((a) => (
+        <polyline key={a.nom} points={a.points} fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinejoin="round" pointerEvents="none" />
+      ))}
       {itineraires.map((it, i) =>
         it.zones.length > 1 ? (
           <polyline
             key={i}
-            points={it.zones.map((z) => `${centre[z].x},${centre[z].y + 12}`).join(" ")}
+            points={it.zones.map((z) => `${centre[z].x},${centre[z].y + 9}`).join(" ")}
             fill="none"
             stroke={it.couleur}
             strokeWidth="3.5"
@@ -97,22 +100,22 @@ export function CarteZones({
           y={z.y}
           textAnchor="middle"
           fontFamily="var(--font-source), sans-serif"
-          fontSize="12.5"
+          fontSize="11.5"
           fontWeight="700"
-          fill={couleurs[z.id] || numeros.includes(z.id) ? "#39302E" : "#9A8B82"}
+          fill={couleurs[z.id] || numeros.includes(z.id) ? "#2A2321" : "#8A7B72"}
           stroke="#FFFFFF"
           strokeWidth="3"
           strokeOpacity="0.75"
           paintOrder="stroke"
           pointerEvents="none"
         >
-          {z.nom}
+          {z.court}
         </text>
       ))}
       {numeros.map((z, i) => (
         <g key={z} pointerEvents="none">
-          <circle cx={centre[z].x} cy={centre[z].y + 14} r="10" fill={couleurNumeros} stroke="#fff" strokeWidth="2" />
-          <text x={centre[z].x} y={centre[z].y + 18.5} textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff">
+          <circle cx={centre[z].x} cy={centre[z].y + 12} r="9" fill={couleurNumeros} stroke="#fff" strokeWidth="2" />
+          <text x={centre[z].x} y={centre[z].y + 16} textAnchor="middle" fontSize="11" fontWeight="800" fill="#fff">
             {i + 1}
           </text>
         </g>
@@ -271,10 +274,12 @@ function TitreSection({
 }
 
 function SansPassage({ zones }: { zones: Zone[] }) {
+  if (zones.length === ZONES.length)
+    return <p className="px-1 text-[14.5px] leading-snug text-encre-douce">Aucun itinéraire annoncé pour l’instant : les zones se colorent au fil des annonces.</p>;
   if (zones.length === 0) return <p className="px-1 text-[14.5px] font-semibold text-sauge-fonce">Toutes les zones ont une équipe ce soir.</p>;
   return (
     <p className="rounded-xl border border-coeur-bord bg-[#FFF4F2] px-3 py-2 text-[14.5px] leading-snug text-coeur-fonce">
-      <strong>Sans passage annoncé :</strong> {zones.map((z) => z.nom).join(", ")}.
+      <strong>Sans passage annoncé :</strong> {zones.map((z) => z.court).join(", ")}.
     </p>
   );
 }
@@ -336,7 +341,7 @@ export function OngletSoir({
                       <strong className="truncate font-display text-[15.5px] text-encre">{e.nom}</strong>
                       {e.depart && <span className="flex-shrink-0 text-[13.5px] font-bold text-or-sombre">{heureCourte(e.depart)}</span>}
                     </span>
-                    <span className="text-[14px] leading-snug text-encre-douce">{e.zones.map((z) => NOM_ZONE[z]).join(" → ")}</span>
+                    <span className="text-[14px] leading-snug text-encre-douce">{e.zones.map((z) => COURT_ZONE[z]).join(" → ")}</span>
                   </span>
                 </li>
               ))}
@@ -627,7 +632,7 @@ export function FeuilleItineraire({
   const [envoi, setEnvoi] = useState(false);
 
   const basculer = (z: ZoneId) => setZones((l) => (l.includes(z) ? l.filter((x) => x !== z) : [...l, z]));
-  const resume = [depart ? `Départ ${heureCourte(depart)}` : null, zones.map((z) => NOM_ZONE[z]).join(" → ") || null].filter(Boolean).join(" · ");
+  const resume = [depart ? `Départ ${heureCourte(depart)}` : null, zones.map((z) => COURT_ZONE[z]).join(" → ") || null].filter(Boolean).join(" · ");
 
   const envoyer = async () => {
     setErreur(null);
