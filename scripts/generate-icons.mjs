@@ -21,9 +21,8 @@ function trace(nom) {
 const OR = "#EEBA4A";
 const NUIT = "#15203B";
 const COEUR = "#C9242C";
-const MIROIR = "matrix(-1 0 0 1 64 0)";
-const MAIN = `<path d="${trace("TRACE_DOIGTS")}"/><path d="${trace("TRACE_POUCE")}"/>`;
-const FORMES = `<path d="${trace("TRACE_TOIT")}" fill="none" stroke="${OR}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g fill="${OR}"><path d="${trace("TRACE_CHEMINEE")}"/>${MAIN}<g transform="${MIROIR}">${MAIN}</g></g><path d="${trace("TRACE_COEUR")}" fill="${COEUR}"/>`;
+const REFLET = "#FCE64C";
+const FORMES = `<path d="${trace("TRACE_OR")}" fill="${OR}" fill-rule="evenodd"/><path d="${trace("TRACE_REFLET")}" fill="${REFLET}"/><path d="${trace("TRACE_COEUR")}" fill="${COEUR}"/>`;
 
 // Cadre serré du dessin dans le repère du logo (viewBox « 4 4 56 56 »).
 const MARQUE = { x: 4, y: 4, cote: 56 };
