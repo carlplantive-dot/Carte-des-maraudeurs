@@ -52,9 +52,7 @@ const html = `<!doctype html>
 <body>
   <div class="contenu">
     <svg class="marque" viewBox="4 4 56 56" width="290" height="290" aria-hidden="true">
-      <path d="${trace("TRACE_OR")}" fill="#EEBA4A" fill-rule="evenodd"/>
-      <path d="${trace("TRACE_REFLET")}" fill="#FCE64C"/>
-      <path d="${trace("TRACE_COEUR")}" fill="#C9242C"/>
+      <path d="${trace("TRACE_TOIT")}" fill="none" stroke="#EEBA4A" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><path d="${trace("TRACE_OR")}" fill="#EEBA4A"/><path d="${trace("TRACE_COEUR")}" fill="#C9242C"/>
     </svg>
     <div>
       <p class="surtitre">Châtelet · Les Halles · Le Marais · Les îles</p>
