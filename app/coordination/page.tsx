@@ -4,7 +4,9 @@ import type { Onglet } from "@/components/communaute/Coordination";
 import AvisDemo from "@/components/ui/AvisDemo";
 import { CANAUX, ROLE_PAR_CANAL } from "@/data/canaux";
 import { ORDRE_TYPES } from "@/data/coordination";
-import { listerMessages } from "@/lib/communaute";
+import { espaceMaraudesActive } from "@/lib/api";
+import { estGeste } from "@/lib/client/gestes";
+import { lireCoordination } from "@/lib/communaute";
 import { repasDuJour, tourneesDuSoir } from "@/lib/echanges";
 import { store } from "@/lib/store";
 import { TypeMessage } from "@/types/communaute";
@@ -20,28 +22,25 @@ export const metadata: Metadata = {
 const ONGLET_DE: Record<string, Onglet> = { soir: "soir", carte: "soir", repas: "soir", suivre: "soir", fil: "fil" };
 
 /**
- * La coordination solidaire : le canal des maraudes, en page à part (bouton
- * rouge de la barre du bas). Pensée pour servir en tournée, au pouce.
+ * La coordination solidaire : le canal des maraudes, en page à part (onglet
+ * de la barre du bas). Pensée pour servir en tournée, au pouce. Quand un code
+ * d'équipe existe, le public n'en voit que l'essentiel (qui passe où, les
+ * repas) : le fil et les lieux précis ne s'ouvrent qu'avec le code.
  */
-export default async function PageCoordination({ searchParams }: { searchParams: Promise<{ ecrire?: string; vue?: string }> }) {
-  const { ecrire, vue } = await searchParams;
-  const [initial, ceSoir, repas] = await Promise.all([listerMessages("coordination"), tourneesDuSoir(), repasDuJour()]);
+export default async function PageCoordination({ searchParams }: { searchParams: Promise<{ ecrire?: string; vue?: string; geste?: string }> }) {
+  const { ecrire, vue, geste } = await searchParams;
+  const [initial, ceSoir, repas] = await Promise.all([
+    lireCoordination(espaceMaraudesActive() ? "public" : "fil"),
+    tourneesDuSoir(),
+    repasDuJour(),
+  ]);
   const typeInitial = ORDRE_TYPES.includes(ecrire as TypeMessage) ? (ecrire as TypeMessage) : undefined;
   const ongletInitial = vue && Object.hasOwn(ONGLET_DE, vue) ? ONGLET_DE[vue] : undefined;
   const persistant = store.infos().persistant;
 
   return (
     <div className="flex h-[calc(100dvh_-_4rem_-_4.75rem_-_env(safe-area-inset-bottom))] min-h-[30rem] flex-col bg-creme lg:h-[calc(100dvh_-_72px)]">
-      <h1 className="sr-only lg:hidden">{CANAUX.coordination.nom}</h1>
-      <div className="hidden flex-shrink-0 border-b border-sable bg-papier px-3 lg:block lg:px-6">
-        <div className="mx-auto flex max-w-[1120px] items-center gap-3 py-2 lg:py-3">
-          <h1 className="font-display text-[24px] font-extrabold leading-tight text-encre">{CANAUX.coordination.nom}</h1>
-          <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[14px] font-semibold text-encre-douce">
-            <span className="h-2 w-2 flex-shrink-0 rounded-full bg-[#3FAE6A]" aria-hidden />
-            <span className="truncate">En direct · les maraudes du quartier</span>
-          </span>
-        </div>
-      </div>
+      <h1 className="sr-only">{CANAUX.coordination.nom}</h1>
       {!persistant && (
         <div className="flex-shrink-0 px-3 pt-3 lg:px-6">
           <div className="mx-auto max-w-[760px]">
@@ -57,6 +56,7 @@ export default async function PageCoordination({ searchParams }: { searchParams:
         repas={repas}
         typeInitial={typeInitial}
         ongletInitial={ongletInitial}
+        gesteInitial={estGeste(geste) ? geste : undefined}
       />
     </div>
   );

@@ -61,6 +61,37 @@ export interface Message extends Element {
   lieu?: string;
 }
 
+/**
+ * Coordination : un signalement de passant (une personne croisée qui a besoin
+ * d'aide), montré aux seules équipes, sans le contact de qui l'a signalé.
+ */
+export interface SignalementEquipes {
+  id: string;
+  creeLe: string;
+  /** « moi » : la personne demande elle-même ; sinon un passant l'a croisée. */
+  pourQui: PourQui;
+  lieu: string;
+  description: string;
+  types: TypeBesoin[];
+  personnes?: number;
+  urgence: "aujourdhui" | "cette-semaine";
+  statut: StatutBesoin;
+  priseEnChargePar?: string;
+}
+
+/** Ce que renvoie la Coordination : tout pour les équipes, l'essentiel public sinon. */
+export interface DonneesCoordination {
+  version: number;
+  /** Version des signalements de passants (équipes seulement). */
+  versionSignalements?: number;
+  messages: Message[];
+  /** Vrai quand il faut le code d'équipe pour lire le fil et écrire. */
+  verrouille?: boolean;
+  /** Public : combien de choses sont à suivre, sans leur détail. */
+  compteASuivre?: number;
+  signalements?: SignalementEquipes[];
+}
+
 // ── Signalements de besoin ─────────────────────────────────────────────────
 
 export type TypeBesoin =

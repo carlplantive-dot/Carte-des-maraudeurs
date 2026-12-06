@@ -6,12 +6,15 @@ import {
   BesoinPublic,
   CanalId,
   Commerce,
+  DonneesCoordination,
   CommercePropose,
   InscriptionNoel,
   Intention,
   Message,
+  SignalementEquipes,
   SuiviSignalements,
 } from "@/types/communaute";
+import { aSuivre } from "@/data/coordination";
 
 /** Lectures publiques partagées par les pages (rendu serveur) et les routes d'API. */
 
@@ -61,6 +64,57 @@ export async function listerBesoinsPublics(): Promise<{ version: number; besoins
 export async function listerBesoinsMaraudes(): Promise<{ version: number; besoins: Besoin[] }> {
   const { version, besoins } = await besoinsRecents();
   return { version, besoins: besoins.filter(concernePersonne) };
+}
+
+/**
+ * La Coordination solidaire. Les équipes (code d'équipe) voient tout le fil et
+ * les signalements de passants. Le public ne voit que les itinéraires annoncés
+ * (qui passe dans quelles zones) et le nombre de choses à suivre : jamais un
+ * lieu précis ni un message.
+ */
+export async function lireCoordination(acces: "public" | "fil" | "equipe"): Promise<DonneesCoordination> {
+  const { version, messages } = await listerMessages("coordination");
+  // Sans code d'équipe configuré, le fil reste ouvert à tous (comme avant), sans les signalements.
+  if (acces === "fil") return { version, messages };
+  if (acces === "public") {
+    const { besoins } = await besoinsRecents();
+    const ouverts = besoins.filter((b) => concernePersonne(b) && b.statut !== "resolu").length;
+    return {
+      version,
+      verrouille: true,
+      compteASuivre: aSuivre(messages).length + ouverts,
+      messages: messages
+        .filter((m) => m.type === "trajet" && m.zones?.length)
+        .map((m) => ({
+          id: m.id,
+          creeLe: m.creeLe,
+          canal: m.canal,
+          auteur: m.auteur,
+          role: m.role,
+          organisation: m.organisation,
+          texte: "",
+          type: m.type,
+          zones: m.zones,
+          depart: m.depart,
+        })),
+    };
+  }
+  const { version: versionSignalements, besoins } = await listerBesoinsMaraudes();
+  const signalements: SignalementEquipes[] = besoins
+    .filter((b) => b.statut !== "resolu")
+    .map((b) => ({
+      id: b.id,
+      creeLe: b.creeLe,
+      pourQui: b.pourQui,
+      lieu: b.lieu,
+      description: b.description,
+      types: b.types,
+      personnes: b.personnes,
+      urgence: b.urgence,
+      statut: b.statut,
+      priseEnChargePar: b.priseEnChargePar,
+    }));
+  return { version, versionSignalements, messages, signalements };
 }
 
 export async function listerIntentionsPubliques(limite = 120) {

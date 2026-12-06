@@ -37,9 +37,11 @@ function libelleQuand(iso: string, maintenant: Date): string {
 /** Le dernier message de chaque canal, et les dates des plus récents (pour les « non lus »). */
 export async function apercusCanaux(): Promise<Partial<Record<CanalId, Apercu>>> {
   const maintenant = new Date();
-  const listes = await Promise.all(CANAUX_ECHANGES.map((c) => listerMessages(c, 30)));
+  // La coordination a sa page, et son fil peut être réservé aux équipes : pas d'aperçu ici.
+  const canaux = CANAUX_ECHANGES.filter((c) => c !== "coordination");
+  const listes = await Promise.all(canaux.map((c) => listerMessages(c, 30)));
   const apercus: Partial<Record<CanalId, Apercu>> = {};
-  CANAUX_ECHANGES.forEach((canal, i) => {
+  canaux.forEach((canal, i) => {
     const messages = listes[i].messages;
     const dernier = messages[messages.length - 1];
     if (!dernier) return;

@@ -36,8 +36,8 @@ export const TYPES_MESSAGE: Record<TypeMessage, DefinitionType> = {
     modele: "À prendre : … (combien), au …, avant …h.",
     placeholder: "Ce qu’il y a à prendre, où, jusqu’à quand…",
     suivi: true,
-    prendre: "Je m’en occupe",
-    pris: (p) => `${p} s’en occupe`,
+    prendre: "Je prends",
+    pris: (p) => `Pris par ${p}`,
   },
   besoin: {
     libelle: "Besoin",

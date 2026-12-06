@@ -6,6 +6,7 @@ import { BellRing, Check, Lock, LogOut, Mail, Megaphone, RefreshCw } from "lucid
 import { Champ, MessageErreur, MessageSucces } from "@/components/formulaires/Champs";
 import { BesoinAffiche, CarteBesoin, FILTRES, Filtre } from "@/components/communaute/EspaceBesoins";
 import { useIntervalleVisible, useMaintenant } from "@/lib/client/hooks";
+import { lireCode, memoriserCode } from "@/lib/client/codeMaraudes";
 import { requete, type Reponse } from "@/lib/client/requete";
 import { BOUTON_COEUR, BOUTON_PETIT, CARTE, CHAMP, ETIQUETTE, puce } from "@/lib/styles";
 import { JOURS } from "@/lib/time";
@@ -16,25 +17,6 @@ interface Donnees {
   besoins: BesoinAffiche[];
   alertes: boolean;
   abonnes: number;
-}
-
-const CLE_CODE = "cdp-code-maraudes";
-
-function lireCode(): string | null {
-  try {
-    return localStorage.getItem(CLE_CODE);
-  } catch {
-    return null;
-  }
-}
-
-function memoriserCode(code: string | null) {
-  try {
-    if (code) localStorage.setItem(CLE_CODE, code);
-    else localStorage.removeItem(CLE_CODE);
-  } catch {
-    // stockage indisponible : il faudra ressaisir le code
-  }
 }
 
 /**

@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, House, Map, HeartHandshake, Menu, MessagesSquare, Phone, X } from "lucide-react";
+import { ArrowRight, House, HeartHandshake, Menu, MessagesSquare, Phone, Plus, Search, X } from "lucide-react";
 import { LogoEnLigne, LogoMarque } from "@/components/brand/Logo";
+import FeuilleSignaler from "@/components/layout/FeuilleSignaler";
 import { MENU_PRINCIPAL, PORTES, Section, SECTIONS } from "@/components/layout/sections";
 
 function estActif(chemin: string, href: string) {
@@ -38,6 +39,7 @@ const TITRES_TELEPHONE: { prefixe: string; titre: string; sous?: string }[] = [
 export default function Navigation() {
   const chemin = usePathname() ?? "/";
   const [menuOuvert, setMenuOuvert] = useState(false);
+  const [signalerOuvert, setSignalerOuvert] = useState(false);
   const boutonFermer = useRef<HTMLButtonElement>(null);
   const fermer = () => setMenuOuvert(false);
 
@@ -58,8 +60,8 @@ export default function Navigation() {
 
   if (chemin.startsWith("/admin")) return null;
   const titrePage = TITRES_TELEPHONE.find((t) => estActif(chemin, t.prefixe));
-  // Sur l'accueil, la barre du bas garde la nuit des toits (onglet actif en or).
-  const nuit = chemin === "/";
+  // La barre du bas est bleu nuit partout ; sur l'accueil, la nuit plus profonde des toits.
+  const accueil = chemin === "/";
 
   return (
     <>
@@ -112,19 +114,33 @@ export default function Navigation() {
             </button>
           </nav>
 
-          <Link
-            href="/coordination"
-            aria-current={estActif(chemin, "/coordination") ? "page" : undefined}
-            className="ml-auto hidden h-11 flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-coeur px-[18px] text-[15.5px] font-bold text-white shadow-[0_10px_22px_-14px_rgb(201_36_44/0.7)] transition-colors hover:bg-coeur-fonce sm:inline-flex lg:ml-0"
-          >
-            <HeartHandshake className="h-5 w-5" aria-hidden />
-            Coordination solidaire
-          </Link>
+          <div className="hidden flex-shrink-0 items-center gap-2 lg:flex">
+            <Link
+              href="/coordination"
+              aria-current={estActif(chemin, "/coordination") ? "page" : undefined}
+              className={`inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[15.5px] transition-colors ${
+                estActif(chemin, "/coordination") ? "bg-white/15 font-bold text-white" : "font-semibold text-white hover:bg-white/10"
+              }`}
+            >
+              <HeartHandshake className="h-5 w-5 text-or" aria-hidden />
+              Coordination
+            </Link>
+            <button
+              type="button"
+              onClick={() => setSignalerOuvert(true)}
+              aria-haspopup="dialog"
+              aria-expanded={signalerOuvert}
+              className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-or pl-3.5 pr-[18px] text-[15.5px] font-bold text-nuit transition-colors hover:bg-or-vif"
+            >
+              <Plus className="h-5 w-5" strokeWidth={2.6} aria-hidden />
+              Signaler
+            </button>
+          </div>
 
           <button
             type="button"
             onClick={() => setMenuOuvert(true)}
-            className="ml-auto inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:bg-white/10 sm:ml-0 lg:hidden"
+            className="ml-auto inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:bg-white/10 lg:hidden"
             aria-expanded={menuOuvert}
             aria-controls="menu-principal"
           >
@@ -134,34 +150,46 @@ export default function Navigation() {
         </div>
       </header>
 
-      {/* ── Barre d'onglets (mobile) ───────────────────────────────────── */}
+      {/* ── Barre d'onglets (mobile) : « Signaler » au centre ──────────── */}
       <nav
-        className={`safe-bottom fixed inset-x-0 bottom-0 z-[1100] border-t lg:hidden ${nuit ? "border-[#22304F] bg-[#0B1428]" : "border-sable bg-papier"}`}
+        className={`safe-bottom fixed inset-x-0 bottom-0 z-[1100] border-t lg:hidden ${accueil ? "border-[#22304F] bg-[#0B1428]" : "border-nuit-claire bg-nuit"}`}
         aria-label="Navigation rapide"
       >
-        <div className="mx-auto grid h-[68px] max-w-md grid-cols-4 items-end px-2 pb-2">
-          <Onglet href="/" libelle="Accueil" nuit={nuit} actif={estActif(chemin, "/")} icone={<House className="h-5 w-5" />} />
-          <Onglet href="/carte" libelle="Carte" nuit={nuit} actif={estActif(chemin, "/carte")} icone={<Map className="h-5 w-5" />} />
-          <Link
-            href="/coordination"
-            className={`group flex flex-col items-center gap-1 text-[11px] font-bold ${nuit ? "text-[#F07A80]" : "text-coeur"}`}
-            aria-current={estActif(chemin, "/coordination") ? "page" : undefined}
-          >
-            <span className={`-mt-[22px] flex h-[52px] w-[52px] items-center justify-center rounded-full border-4 bg-coeur ${nuit ? "border-[#0B1428]" : "border-papier"} text-white shadow-[0_10px_24px_-12px_rgb(201_36_44/0.6)] transition-transform group-active:scale-95`}>
-              <HeartHandshake className="h-[22px] w-[22px]" aria-hidden />
-            </span>
-            Coordination
-          </Link>
+        <div className="mx-auto grid h-[68px] max-w-md grid-cols-5 items-end px-1 pb-2">
+          <Onglet href="/" libelle="Accueil" actif={estActif(chemin, "/")} icone={<House className="h-5 w-5" />} />
           <Onglet
-            href="/echanges"
-            libelle="Échanger"
-            nuit={nuit}
-            actif={estActif(chemin, "/echanges")}
-            icone={<MessagesSquare className="h-5 w-5" />}
+            href="/carte"
+            libelle="Trouver"
+            actif={estActif(chemin, "/carte") || estActif(chemin, "/aide")}
+            icone={<Search className="h-5 w-5" />}
           />
-          {/* « Tout voir » n'est plus ici : il reste en haut (les trois traits), pour laisser de la place. */}
+          <button
+            type="button"
+            onClick={() => setSignalerOuvert(true)}
+            aria-haspopup="dialog"
+            aria-expanded={signalerOuvert}
+            className="group flex flex-col items-center gap-1 whitespace-nowrap text-[11.5px] font-bold text-white"
+          >
+            <span
+              className={`-mt-[26px] flex h-14 w-14 items-center justify-center rounded-full border-4 bg-or text-nuit shadow-[0_10px_24px_-12px_rgb(238_186_74/0.6)] transition-transform group-active:scale-95 ${
+                accueil ? "border-[#0B1428]" : "border-nuit"
+              }`}
+            >
+              <Plus className="h-[26px] w-[26px]" strokeWidth={2.6} aria-hidden />
+            </span>
+            Signaler
+          </button>
+          <Onglet
+            href="/coordination"
+            libelle="Coordination"
+            actif={estActif(chemin, "/coordination")}
+            icone={<HeartHandshake className="h-5 w-5" />}
+          />
+          <Onglet href="/echanges" libelle="Échanger" actif={estActif(chemin, "/echanges")} icone={<MessagesSquare className="h-5 w-5" />} />
         </div>
       </nav>
+
+      {signalerOuvert && <FeuilleSignaler onFermer={() => setSignalerOuvert(false)} />}
 
       {/* ── Menu complet ───────────────────────────────────────────────── */}
       {menuOuvert && (
@@ -259,16 +287,18 @@ export default function Navigation() {
   );
 }
 
-function Onglet({ href, libelle, actif, icone, nuit }: { href: string; libelle: string; actif: boolean; icone: React.ReactNode; nuit?: boolean }) {
+function Onglet({ href, libelle, actif, icone }: { href: string; libelle: string; actif: boolean; icone: React.ReactNode }) {
   return (
     <Link
       href={href}
       aria-current={actif ? "page" : undefined}
-      className={`flex flex-col items-center gap-1 text-[11px] transition-colors ${
-        actif ? `font-bold ${nuit ? "text-or" : "text-coeur"}` : `font-semibold ${nuit ? "text-nuit-texte" : "text-encre-douce"}`
+      className={`flex flex-col items-center gap-1 whitespace-nowrap text-[11.5px] tracking-[-0.01em] transition-colors ${
+        actif ? "font-bold text-white" : "font-semibold text-nuit-doux hover:text-white"
       }`}
     >
-      <span aria-hidden>{icone}</span>
+      <span aria-hidden className={actif ? "text-or" : undefined}>
+        {icone}
+      </span>
       {libelle}
     </Link>
   );

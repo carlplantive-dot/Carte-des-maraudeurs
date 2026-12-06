@@ -38,7 +38,7 @@ const COLONNES = [
 export default function PiedDePage() {
   const chemin = usePathname() ?? "/";
   // La carte et la messagerie occupent tout l'écran ; la modération a sa propre mise en page.
-  if (chemin.startsWith("/carte") || chemin.startsWith("/admin") || chemin.startsWith("/echanges")) return null;
+  if (["/carte", "/admin", "/echanges", "/coordination"].some((p) => chemin.startsWith(p))) return null;
 
   return (
     <div className="mt-2">

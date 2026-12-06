@@ -2,39 +2,55 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Info, Send, TriangleAlert } from "lucide-react";
+import { ChevronDown, Info, Lock, Plus, Send, TriangleAlert, X } from "lucide-react";
 import { LogoMarque } from "@/components/brand/Logo";
 import BoutonSignalerAbus from "@/components/communaute/BoutonSignalerAbus";
 import {
-  ASuivreReplie,
   BandeauUrgence,
-  ChoixType,
+  type ElementSuivi,
   EtiquetteType,
+  ICONE_TYPE,
+  MenuTypes,
   type Onglet,
   OngletsCoordination,
   SuiviActions,
 } from "@/components/communaute/Coordination";
-import { Avatar, ChampsProfil, Profil, useProfil } from "@/components/echanges/Profil";
-import { PotDeMiel } from "@/components/formulaires/Champs";
-import { CANAUX, RAPPEL_CANAL, ROLES } from "@/data/canaux";
 import {
-  BarreGestes,
   FeuilleBesoin,
+  FeuilleCode,
   FeuilleItineraire,
+  FeuilleQui,
+  FeuilleZone,
+  FormulaireCode,
   type Identite,
   OngletSoir,
 } from "@/components/communaute/CoordinationSoir";
+import { Avatar, ChampsProfil, Profil, useProfil } from "@/components/echanges/Profil";
+import { PotDeMiel } from "@/components/formulaires/Champs";
+import { CANAUX, RAPPEL_CANAL, ROLES } from "@/data/canaux";
 import { aSuivre, couvertureDuSoir, TYPES_MESSAGE } from "@/data/coordination";
+import type { ZoneId } from "@/data/zones";
+import { lireCode, memoriserCode } from "@/lib/client/codeMaraudes";
+import { EVENEMENT_GESTE, type GesteCoordination } from "@/lib/client/gestes";
 import { useIntervalleVisible, useMaintenant, useRequeteMedia, useStockageLocal } from "@/lib/client/hooks";
 import { requete } from "@/lib/client/requete";
-import { cleVu } from "@/lib/client/vu";
+import { marquerVu, useVu } from "@/lib/client/vu";
 import { dateLongue } from "@/lib/format";
 import type { RepasDuJour, Tournee } from "@/lib/echanges";
-import { CanalId, EtatSuivi, Message, RoleAuteur, TypeMessage } from "@/types/communaute";
+import {
+  Besoin,
+  CanalId,
+  DonneesCoordination,
+  EtatSuivi,
+  Message,
+  RoleAuteur,
+  SignalementEquipes,
+  TypeMessage,
+} from "@/types/communaute";
 
 interface Props {
   canal: CanalId;
-  initial: { version: number; messages: Message[] };
+  initial: DonneesCoordination;
   /** Rôle proposé par défaut à un nouveau venu. */
   roleParDefaut?: RoleAuteur;
   /**
@@ -42,18 +58,36 @@ interface Props {
    * téléphone) : pas de rafraîchissement ni de « vu » tant qu'elle est cachée.
    */
   surOrdinateurSeulement?: boolean;
-  /** Coordination : les maraudes prévues ce soir dans les fiches (onglet « Ce soir »). */
+  /** Coordination : les maraudes prévues ce soir dans les fiches. */
   ceSoir?: Tournee[];
-  /** Coordination : les repas du jour (onglet « Ce soir »). */
+  /** Coordination : les repas du jour. */
   repas?: RepasDuJour[];
-  /** Canal Maraudes : ouvrir la zone d'écriture sur ce type (lien « Itinéraire », « Urgence »… des Échanges). */
+  /** Coordination : ouvrir la zone d'écriture sur ce type (anciens liens ?ecrire=…). */
   typeInitial?: TypeMessage;
   /** Coordination : l'onglet ouvert à l'arrivée. */
   ongletInitial?: Onglet;
+  /** Coordination : un geste demandé depuis le bouton « Signaler » d'une autre page. */
+  gesteInitial?: GesteCoordination;
 }
+
+/** La feuille ouverte par-dessus la Coordination. */
+type FeuilleOuverte =
+  | { sorte: "besoin"; zone?: ZoneId }
+  | { sorte: "itineraire"; zones: ZoneId[] }
+  | { sorte: "zone"; zone: ZoneId }
+  | { sorte: "code"; message?: string }
+  | { sorte: "qui" };
+
+/** « J'y vais » demandé avant de connaître le prénom : fait dès qu'on le connaît. */
+type ActionEnAttente =
+  | { sorte: "message"; message: Message; etat: EtatSuivi }
+  | { sorte: "signalement"; signalement: SignalementEquipes; action: "prendre" | "resoudre" };
+
+type Reponse = DonneesCoordination & { inchange?: boolean };
 
 const URL_REGEX = /(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"»])/g;
 const AUCUN: string[] = [];
+const AUCUNE_TOURNEE: Tournee[] = [];
 
 const formatJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Paris" });
 const formatHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
@@ -121,8 +155,60 @@ function Consigne({ canal }: { canal: CanalId }) {
   );
 }
 
-/** Une conversation de canal : la consigne, les messages, et la zone d'écriture. */
-export default function Canal({ canal, initial, roleParDefaut = "benevole", surOrdinateurSeulement = false, ceSoir, repas = [], typeInitial, ongletInitial }: Props) {
+/** Le fil des équipes, quand on n'a pas (encore) le code. */
+function FilVerrouille({ onValide }: { onValide: (code: string, donnees: DonneesCoordination) => void }) {
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-10 pt-8">
+      <div className="mx-auto flex max-w-[420px] flex-col gap-4">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-nuit text-or">
+          <Lock className="h-7 w-7" aria-hidden />
+        </span>
+        <div className="text-center">
+          <h2 className="font-display text-[21px] font-extrabold leading-tight text-nuit">Le fil est réservé aux équipes de maraude</h2>
+          <p className="mt-1.5 text-[15px] leading-snug text-encre-douce">
+            Les équipes s’y échangent les lieux précis, les besoins et les urgences. Entrez le code d’équipe (le même que pour l’Espace maraudes) : il reste sur ce téléphone.
+          </p>
+        </div>
+        <FormulaireCode onValide={onValide} />
+        <p className="text-center text-[14.5px] text-encre-douce">
+          Vous avez croisé quelqu’un qui a besoin d’aide ?{" "}
+          <Link href="/signaler" className="font-bold text-coeur hover:underline">
+            Signalez-le ici
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Ce qu'un passant a signalé, tel que le renvoie l'espace des maraudes. */
+function versSignalement(b: Besoin): SignalementEquipes {
+  return {
+    id: b.id,
+    creeLe: b.creeLe,
+    pourQui: b.pourQui,
+    lieu: b.lieu,
+    description: b.description,
+    types: b.types,
+    personnes: b.personnes,
+    urgence: b.urgence,
+    statut: b.statut,
+    priseEnChargePar: b.priseEnChargePar,
+  };
+}
+
+/** Une conversation de canal ; pour la Coordination, aussi l'onglet « Ce soir » et les gestes des équipes. */
+export default function Canal({
+  canal,
+  initial,
+  roleParDefaut = "benevole",
+  surOrdinateurSeulement = false,
+  ceSoir = AUCUNE_TOURNEE,
+  repas = [],
+  typeInitial,
+  ongletInitial,
+  gesteInitial,
+}: Props) {
   const coordination = canal === "coordination";
   const infos = CANAUX[canal];
   const [version, setVersion] = useState(initial.version);
@@ -137,47 +223,84 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
   const [auteur, setAuteur] = useState("");
   const [role, setRole] = useState<RoleAuteur>(roleParDefaut);
   const [organisation, setOrganisation] = useState("");
-  const [texte, setTexte] = useState(() => (canal === "coordination" && typeInitial ? TYPES_MESSAGE[typeInitial].modele : ""));
+  const [texte, setTexte] = useState("");
   const [site, setSite] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [type, setType] = useState<TypeMessage | null>(coordination ? (typeInitial ?? null) : null);
+  const [type, setType] = useState<TypeMessage | null>(coordination && typeInitial !== "trajet" ? (typeInitial ?? null) : null);
+  const [menuTypes, setMenuTypes] = useState(false);
   const [onglet, setOnglet] = useState<Onglet>(coordination ? (ongletInitial ?? (typeInitial ? "fil" : "soir")) : "fil");
-  const [feuille, setFeuille] = useState<"besoin" | "itineraire" | null>(null);
   const [enCours, setEnCours] = useState<string | null>(null);
+  // Coordination : le code d'équipe, et ce qu'il ouvre.
+  const [code, setCode] = useState<string | null>(null);
+  const [verrouille, setVerrouille] = useState(!!initial.verrouille);
+  const [compteASuivre, setCompteASuivre] = useState(initial.compteASuivre ?? 0);
+  const [signalements, setSignalements] = useState<SignalementEquipes[]>(initial.signalements ?? []);
+  const [versionSignalements, setVersionSignalements] = useState(initial.versionSignalements);
+  const [horsLigne, setHorsLigne] = useState(false);
+  const [majLe, setMajLe] = useState<number | null>(null);
+  const [feuille, setFeuille] = useState<FeuilleOuverte | null>(null);
+  const [gesteEnAttente, setGesteEnAttente] = useState<GesteCoordination | null>(null);
+  const [actionEnAttente, setActionEnAttente] = useState<ActionEnAttente | null>(null);
   const maintenant = useMaintenant();
+  const vu = useVu(canal);
   const fil = useRef<HTMLDivElement>(null);
   const zoneTexte = useRef<HTMLTextAreaElement>(null);
   const collerEnBas = useRef(true);
   const formulaire = useRef<HTMLFormElement>(null);
 
+  const appliquer = useCallback(
+    (d: DonneesCoordination) => {
+      setVersion(d.version);
+      setMessages(d.messages);
+      if (!coordination) return;
+      setVerrouille(!!d.verrouille);
+      setCompteASuivre(d.compteASuivre ?? 0);
+      setSignalements(d.signalements ?? []);
+      setVersionSignalements(d.versionSignalements);
+    },
+    [coordination]
+  );
+
+  /** Le code n'est plus le bon (il a changé) : on referme tout ce qu'il ouvrait. */
+  const codeRefuse = useCallback(() => {
+    memoriserCode(null);
+    setCode(null);
+    setVerrouille(true);
+    setSignalements([]);
+    setVersionSignalements(undefined);
+    setMessages((l) => l.filter((m) => m.type === "trajet" && m.zones?.length).map((m) => ({ ...m, texte: "" })));
+    setVersion(-1); // la prochaine lecture recharge la vue publique
+  }, []);
+
   const rafraichir = useCallback(async () => {
-    const r = await requete<{ version: number; inchange?: boolean; messages?: Message[] }>(`/api/canaux/${canal}?v=${version}`);
-    if (!r.ok || !r.donnees || r.donnees.inchange || !r.donnees.messages) return;
-    setVersion(r.donnees.version);
-    setMessages(r.donnees.messages);
-  }, [canal, version]);
+    const jeton = coordination ? code : null;
+    const vs = jeton && versionSignalements !== undefined ? `&vs=${versionSignalements}` : "";
+    const r = await requete<Reponse>(`/api/canaux/${canal}?v=${version}${vs}`, { jeton: jeton ?? undefined });
+    if (coordination) setHorsLigne(r.statut === 0);
+    if (!r.ok || !r.donnees) return;
+    if (coordination) setMajLe(Date.now());
+    if (jeton && r.donnees.verrouille) return codeRefuse();
+    if (r.donnees.inchange || !r.donnees.messages) return;
+    appliquer(r.donnees);
+  }, [appliquer, canal, code, codeRefuse, coordination, version, versionSignalements]);
   const ecranLarge = useRequeteMedia("(min-width: 1024px)");
   const visible = !surOrdinateurSeulement || ecranLarge;
-  // Le canal Maraudes se met à jour plus souvent : on s'y coordonne en direct.
+  // La coordination se met à jour plus souvent : on s'y coordonne en direct.
   useIntervalleVisible(rafraichir, coordination ? 5_000 : 8_000, visible);
 
   // Toujours au plus récent, sauf si la personne remonte lire l'historique.
   useLayoutEffect(() => {
     const el = fil.current;
     if (el && collerEnBas.current) el.scrollTop = el.scrollHeight;
-  }, [messages]);
+  }, [messages, onglet]);
 
-  // Le dernier message vu : la liste des canaux n'affiche que les nouveaux.
+  // Le dernier message vu (pastilles des nouveaux messages) : seulement quand le fil est sous les yeux.
+  const filOuvert = visible && (!coordination || (onglet === "fil" && !verrouille));
   useEffect(() => {
     const dernier = messages[messages.length - 1];
-    if (!dernier || !visible) return;
-    try {
-      localStorage.setItem(cleVu(canal), dernier.creeLe);
-    } catch {
-      // stockage indisponible : pas de pastilles, rien de grave
-    }
-  }, [canal, messages, visible]);
+    if (dernier && filOuvert) marquerVu(canal, dernier.creeLe);
+  }, [canal, messages, filOuvert]);
 
   // La zone d'écriture grandit avec le texte, jusqu'à cinq lignes environ.
   useLayoutEffect(() => {
@@ -190,12 +313,16 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
   const identiteAffichee = !profil || edition;
   const visibles = messages.filter((m) => !masques.includes(m.id));
 
+  /** Le profil retenu pour la suite (et sur ce téléphone). */
+  const retenirProfil = (p: Profil) => {
+    setProfilSession(p);
+    setProfilStocke(p);
+  };
+
   const envoyer = async (e: React.FormEvent) => {
     e.preventDefault();
     setErreur(null);
-    const p: Profil | null = identiteAffichee
-      ? { auteur: auteur.trim(), role, organisation: organisation.trim() || undefined }
-      : profil;
+    const p: Profil | null = identiteAffichee ? { auteur: auteur.trim(), role, organisation: organisation.trim() || undefined } : profil;
     if (!p || p.auteur.length < 2) {
       setErreur("Indiquez votre prénom ou un pseudo.");
       return;
@@ -205,18 +332,20 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
       return;
     }
     setEnvoi(true);
-    const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, { corps: { ...p, texte, site, type: coordination ? (type ?? undefined) : undefined } });
+    const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, {
+      corps: { ...p, texte, site, type: coordination ? (type ?? undefined) : undefined },
+      jeton: code ?? undefined,
+    });
     setEnvoi(false);
     if (!r.ok) {
+      if (coordination && r.statut === 401) codeRefuse();
       setErreur(r.erreur ?? "L’envoi a échoué.");
       return;
     }
-    setProfilSession(p);
-    setProfilStocke(p);
+    retenirProfil(p);
     setEdition(false);
     setTexte("");
     setType(null);
-    setOnglet("fil");
     collerEnBas.current = true;
     const nouveau = r.donnees?.message;
     if (nouveau) {
@@ -236,33 +365,142 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
 
   const jours = visibles.map((m) => libelleJour(m.creeLe, maintenant));
 
-  // Canal Maraudes : choisir un type propose son modèle, à compléter.
-  const choisirType = useCallback((t: TypeMessage | null) => {
+  // ── Ce soir : qui passe où, ce qui est à suivre ──────────────────────────
+  const couverture = couvertureDuSoir(coordination ? visibles : [], maintenant ?? undefined);
+  const nomEquipe = profil ? (profil.organisation || profil.auteur).toLowerCase() : null;
+  const monEquipe = nomEquipe ? couverture.equipes.find((e) => e.nom.toLowerCase() === nomEquipe) : undefined;
+  const suivis = coordination && !verrouille ? aSuivre(visibles, maintenant ?? undefined) : [];
+  // Une urgence que personne n'a encore prise passe avant tout.
+  const urgentes = suivis.filter((m) => m.type === "urgence" && m.suivi?.etat === "ouvert");
+  const urgenceOuverte = urgentes[0];
+  const autres: ElementSuivi[] = [
+    ...suivis.filter((m) => !urgentes.includes(m)).map((message) => ({ sorte: "message" as const, message })),
+    ...signalements.map((signalement) => ({ sorte: "signalement" as const, signalement })),
+  ].sort((a, b) => {
+    const urgence = (e: ElementSuivi) => Number(e.sorte === "message" && e.message.type === "urgence");
+    const date = (e: ElementSuivi) => (e.sorte === "message" ? e.message.creeLe : e.signalement.creeLe);
+    return urgence(b) - urgence(a) || date(b).localeCompare(date(a));
+  });
+  const marqueurs: Partial<Record<ZoneId, string>> = {};
+  for (const m of [...suivis].reverse()) for (const z of m.zones ?? []) marqueurs[z] = TYPES_MESSAGE[m.type!].couleur;
+  const nbNouveaux = vu ? visibles.filter((m) => m.creeLe > vu && !mesMessages.includes(m.id)).length : 0;
+
+  // ── Les gestes : partir en maraude, signaler un besoin, écrire ──────────
+  const ouvrirItineraire = (ajout?: ZoneId) => {
+    const zones = monEquipe ? [...monEquipe.zones] : [];
+    if (ajout && !zones.includes(ajout)) zones.push(ajout);
+    setMenuTypes(false);
+    setFeuille({ sorte: "itineraire", zones });
+  };
+
+  const ecrireType = (t: TypeMessage) => {
+    setFeuille(null);
+    setOnglet("fil");
     setType(t);
-    setTexte((actuel) => {
-      const modeles = Object.values(TYPES_MESSAGE).map((d) => d.modele);
-      if (actuel.trim() && !modeles.includes(actuel)) return actuel;
-      return t ? TYPES_MESSAGE[t].modele : "";
-    });
+    collerEnBas.current = true;
     requestAnimationFrame(() => zoneTexte.current?.focus());
+  };
+
+  const executerGeste = (g: GesteCoordination, verrou: boolean) => {
+    if (verrou) {
+      setGesteEnAttente(g);
+      setFeuille({ sorte: "code" });
+    } else if (g === "itineraire") ouvrirItineraire();
+    else if (g === "besoin") setFeuille({ sorte: "besoin" });
+    else ecrireType(g);
+  };
+  const geste = useRef(executerGeste);
+  useEffect(() => {
+    geste.current = executerGeste;
+  });
+
+  const verrouilleRef = useRef(verrouille);
+  useEffect(() => {
+    verrouilleRef.current = verrouille;
+  }, [verrouille]);
+
+  // Le bouton « Signaler » de la barre du bas, quand on est déjà sur la page.
+  useEffect(() => {
+    if (!coordination) return;
+    const surGeste = (e: Event) => geste.current((e as CustomEvent<GesteCoordination>).detail, verrouilleRef.current);
+    window.addEventListener(EVENEMENT_GESTE, surGeste);
+    return () => window.removeEventListener(EVENEMENT_GESTE, surGeste);
+  }, [coordination]);
+
+  // À l'arrivée : le code d'équipe gardé sur ce téléphone, puis le geste demandé (/coordination?geste=…).
+  useEffect(() => {
+    if (!coordination) return;
+    let actif = true;
+    const memorise = lireCode();
+    const demande = gesteInitial;
+    if (demande) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("geste");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+    }
+    const lancer = (verrou: boolean) => {
+      if (actif && demande) geste.current(demande, verrou);
+    };
+    if (!memorise) {
+      void Promise.resolve().then(() => lancer(!!initial.verrouille));
+    } else {
+      void requete<Reponse>("/api/canaux/coordination", { jeton: memorise }).then((r) => {
+        if (!actif) return;
+        if (r.statut === 0) {
+          // Pas de réseau : on garde le code, la prochaine lecture dira s'il est bon.
+          setCode(memorise);
+          setHorsLigne(true);
+          lancer(false);
+        } else if (r.ok && r.donnees && !r.donnees.verrouille) {
+          setCode(memorise);
+          setMajLe(Date.now());
+          appliquer(r.donnees);
+          lancer(false);
+        } else {
+          if (r.ok && r.donnees?.verrouille) memoriserCode(null);
+          lancer(!!initial.verrouille);
+        }
+      });
+    }
+    return () => {
+      actif = false;
+    };
+    // Une seule fois, à l'arrivée sur la page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Depuis les Échanges (« Itinéraire », « Urgence »…) : la zone d'écriture est prête.
-  useEffect(() => {
-    if (coordination && typeInitial) zoneTexte.current?.focus();
-  }, [coordination, typeInitial]);
+  /** Le bon code vient d'être saisi : tout s'ouvre, et le geste en attente reprend. */
+  const validerCode = (c: string, donnees: DonneesCoordination) => {
+    memoriserCode(c);
+    setCode(c);
+    setHorsLigne(false);
+    setMajLe(Date.now());
+    appliquer(donnees);
+    setFeuille(null);
+    if (gesteEnAttente) {
+      setGesteEnAttente(null);
+      executerGeste(gesteEnAttente, false);
+    }
+  };
 
+  const fermerFeuille = () => {
+    setFeuille(null);
+    setGesteEnAttente(null);
+    setActionEnAttente(null);
+  };
 
-  // Les feuilles « Signaler un besoin » et « Mon itinéraire » : envoi direct, prénom demandé une seule fois.
+  // Les feuilles « Il manque quelque chose » et « Je pars en maraude » : envoi direct, prénom demandé une seule fois.
   const publierFeuille = async (corps: Record<string, unknown>, identite?: Identite): Promise<string | null> => {
     const p: Profil | null = identite
-      ? { auteur: identite.auteur.trim(), role: roleParDefaut, organisation: identite.organisation?.trim() || undefined }
+      ? { auteur: identite.auteur.trim(), role: profil?.role ?? roleParDefaut, organisation: identite.organisation?.trim() || undefined }
       : profil;
     if (!p) return "Indiquez votre prénom.";
-    const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, { corps: { ...p, ...corps, site: "" } });
-    if (!r.ok) return r.erreur ?? "L’envoi a échoué.";
-    setProfilSession(p);
-    setProfilStocke(p);
+    const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, { corps: { ...p, ...corps, site: "" }, jeton: code ?? undefined });
+    if (!r.ok) {
+      if (r.statut === 401) codeRefuse();
+      return r.erreur ?? "L’envoi a échoué.";
+    }
+    retenirProfil(p);
     const nouveau = r.donnees?.message;
     if (nouveau) {
       setMesMessages([...mesMessages.slice(-199), nouveau.id]);
@@ -273,19 +511,23 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
     return null;
   };
 
-  // « J'y vais », « Je m'en occupe », « Réglé »
-  const changerEtat = async (m: Message, etat: EtatSuivi) => {
-    if (!profil) {
-      setErreur("Écrivez d’abord votre prénom ci-dessous, pour que les équipes sachent qui s’en occupe.");
-      setEdition(true);
-      setOnglet("fil");
+  // « J'y vais », « Je m'en occupe », « Réglé » sur un message
+  const changerEtat = async (m: Message, etat: EtatSuivi, qui: Profil | null = profil) => {
+    if (!qui && etat !== "ouvert") {
+      setActionEnAttente({ sorte: "message", message: m, etat });
+      setFeuille({ sorte: "qui" });
       return;
     }
     setErreur(null);
     setEnCours(m.id);
-    const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, { methode: "PATCH", corps: { id: m.id, etat, par: profil.auteur } });
+    const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, {
+      methode: "PATCH",
+      corps: { id: m.id, etat, par: qui?.auteur },
+      jeton: code ?? undefined,
+    });
     setEnCours(null);
     if (!r.ok || !r.donnees?.message) {
+      if (r.statut === 401) codeRefuse();
       setErreur(r.erreur ?? "La mise à jour a échoué.");
       return;
     }
@@ -293,46 +535,151 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
     setMessages((l) => l.map((x) => (x.id === maj.id ? maj : x)));
   };
 
-  const suivis = coordination ? aSuivre(visibles, maintenant ?? undefined) : [];
-  // Une urgence que personne n'a encore prise : en tête de « Ce soir ». Le reste se suit dans le fil.
-  const urgentes = suivis.filter((m) => m.type === "urgence" && m.suivi?.etat === "ouvert");
-  const urgenceOuverte = urgentes[0];
-  const autresSuivis = suivis.filter((m) => !urgentes.includes(m));
-  const couverture = couvertureDuSoir(coordination ? visibles : [], maintenant ?? undefined);
+  // « J'y vais » / « Réglé » sur le signalement d'un passant (comme dans l'Espace maraudes)
+  const changerSignalement = async (s: SignalementEquipes, action: "prendre" | "resoudre", qui: Profil | null = profil) => {
+    if (!qui) {
+      setActionEnAttente({ sorte: "signalement", signalement: s, action });
+      setFeuille({ sorte: "qui" });
+      return;
+    }
+    setErreur(null);
+    setEnCours(s.id);
+    const par = (qui.organisation ? `${qui.auteur} (${qui.organisation})` : qui.auteur).slice(0, 60);
+    const r = await requete<{ besoin?: Besoin }>(`/api/besoins/${s.id}`, { methode: "PATCH", corps: { action, par }, jeton: code ?? undefined });
+    setEnCours(null);
+    if (!r.ok || !r.donnees?.besoin) {
+      if (r.statut === 401 || r.statut === 403) codeRefuse();
+      setErreur(r.erreur ?? "La mise à jour a échoué.");
+      return;
+    }
+    const maj = versSignalement(r.donnees.besoin);
+    setSignalements((l) => (maj.statut === "resolu" ? l.filter((x) => x.id !== maj.id) : l.map((x) => (x.id === maj.id ? maj : x))));
+  };
+
+  const validerQui = (i: Identite) => {
+    const p: Profil = { auteur: i.auteur, role: roleParDefaut, organisation: i.organisation };
+    retenirProfil(p);
+    setFeuille(null);
+    const action = actionEnAttente;
+    setActionEnAttente(null);
+    if (action?.sorte === "message") void changerEtat(action.message, action.etat, p);
+    if (action?.sorte === "signalement") void changerSignalement(action.signalement, action.action, p);
+  };
+
+  const choisirType = (t: TypeMessage) => {
+    setMenuTypes(false);
+    if (t === "trajet") return ouvrirItineraire();
+    setType(t);
+    requestAnimationFrame(() => zoneTexte.current?.focus());
+  };
+  const fermerMenu = useCallback(() => setMenuTypes(false), []);
+
+  // Anciens liens ?ecrire=… : la zone d'écriture est prête.
+  useEffect(() => {
+    if (coordination && typeInitial && typeInitial !== "trajet") zoneTexte.current?.focus();
+  }, [coordination, typeInitial]);
+
+  const zoneOuverte = feuille?.sorte === "zone" ? feuille.zone : null;
+  const elementsZone: ElementSuivi[] = zoneOuverte
+    ? suivis.filter((m) => m.zones?.includes(zoneOuverte)).map((message) => ({ sorte: "message" as const, message }))
+    : [];
+  const TypeIcone = type ? ICONE_TYPE[type] : null;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-creme">
-      {coordination && <OngletsCoordination onglet={onglet} onOnglet={setOnglet} nbUrgences={urgentes.length} nbSuivre={autresSuivis.length} />}
-      {coordination && onglet === "soir" && (
-        <>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-5 pt-3.5 lg:px-6 lg:pt-5">
-            <OngletSoir
-              couverture={couverture}
-              tournees={ceSoir ?? []}
-              repas={repas}
-              urgentes={urgentes}
-              maintenant={maintenant}
-              onItineraire={() => setFeuille("itineraire")}
-              onEtat={changerEtat}
-              enCours={enCours}
-            />
-          </div>
-          <BarreGestes onBesoin={() => setFeuille("besoin")} onEcrire={() => setOnglet("fil")} />
-        </>
+      {coordination && (
+        <OngletsCoordination
+          onglet={onglet}
+          onOnglet={(o) => {
+            setOnglet(o);
+            if (o === "fil") collerEnBas.current = true;
+          }}
+          nbUrgences={urgentes.length}
+          nbNouveaux={onglet === "fil" ? 0 : nbNouveaux}
+          verrouille={verrouille}
+        />
       )}
-      {feuille === "besoin" && <FeuilleBesoin besoinIdentite={!profil} onFermer={() => setFeuille(null)} onEnvoyer={publierFeuille} />}
-      {feuille === "itineraire" && <FeuilleItineraire besoinIdentite={!profil} onFermer={() => setFeuille(null)} onEnvoyer={publierFeuille} />}
-      {(!coordination || onglet === "fil") &&
+      {coordination && onglet === "soir" && (
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-10 pt-3.5 lg:px-6 lg:pb-8 lg:pt-5">
+          <OngletSoir
+            couverture={couverture}
+            monEquipe={monEquipe}
+            tournees={ceSoir}
+            repas={repas}
+            maintenant={maintenant}
+            horsLigne={horsLigne}
+            majLe={majLe}
+            urgentes={urgentes.map((message) => ({ sorte: "message" as const, message }))}
+            suivis={autres}
+            verrouille={verrouille}
+            compteASuivre={compteASuivre}
+            marqueurs={marqueurs}
+            onZone={(zone) => setFeuille({ sorte: "zone", zone })}
+            onItineraire={() => executerGeste("itineraire", verrouille)}
+            onEtat={(m, etat) => void changerEtat(m, etat)}
+            onSignalement={(s, action) => void changerSignalement(s, action)}
+            onCode={() => setFeuille({ sorte: "code" })}
+            enCours={enCours}
+          />
+        </div>
+      )}
+      {coordination && onglet === "soir" && erreur && (
+        <div
+          role="alert"
+          className="fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-[1150] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-nuit px-4 py-3 text-[14.5px] font-semibold leading-snug text-white shadow-[0_14px_36px_-12px_rgb(11_20_40/0.6)] lg:bottom-6"
+        >
+          <span className="min-w-0 flex-1">{erreur}</span>
+          <button type="button" onClick={() => setErreur(null)} className="h-10 flex-shrink-0 rounded-xl px-3 font-bold text-or hover:bg-white/10">
+            OK
+          </button>
+        </div>
+      )}
+
+      {feuille?.sorte === "besoin" && (
+        <FeuilleBesoin besoinIdentite={!profil} zoneInitiale={feuille.zone} onFermer={fermerFeuille} onEnvoyer={publierFeuille} />
+      )}
+      {feuille?.sorte === "itineraire" && (
+        <FeuilleItineraire
+          identite={profil ? { auteur: profil.auteur, organisation: profil.organisation } : null}
+          autres={couverture.equipes.filter((e) => e !== monEquipe)}
+          zonesInitiales={feuille.zones}
+          departInitial={monEquipe?.depart}
+          maintenant={maintenant}
+          onFermer={fermerFeuille}
+          onEnvoyer={publierFeuille}
+        />
+      )}
+      {feuille?.sorte === "zone" && (
+        <FeuilleZone
+          zone={feuille.zone}
+          couverture={couverture}
+          elements={elementsZone}
+          verrouille={verrouille}
+          maintenant={maintenant}
+          enCours={enCours}
+          onZone={(zone) => setFeuille({ sorte: "zone", zone })}
+          onFermer={fermerFeuille}
+          onPasser={() => ouvrirItineraire(feuille.zone)}
+          onBesoin={() => setFeuille({ sorte: "besoin", zone: feuille.zone })}
+          onCode={() => setFeuille({ sorte: "code" })}
+          onEtat={(m, etat) => void changerEtat(m, etat)}
+          onSignalement={(s, action) => void changerSignalement(s, action)}
+        />
+      )}
+      {feuille?.sorte === "code" && <FeuilleCode onFermer={fermerFeuille} onValide={validerCode} message={feuille.message} />}
+      {feuille?.sorte === "qui" && <FeuilleQui onFermer={fermerFeuille} onValider={validerQui} />}
+
+      {coordination && onglet === "fil" && verrouille && <FilVerrouille onValide={validerCode} />}
+
+      {(!coordination || (onglet === "fil" && !verrouille)) &&
         (urgenceOuverte ? (
           <BandeauUrgence message={urgenceOuverte} maintenant={maintenant} onVoir={() => setOnglet("soir")} />
-        ) : coordination && autresSuivis.length > 0 ? (
-          <ASuivreReplie messages={autresSuivis} maintenant={maintenant} onEtat={changerEtat} enCours={enCours} />
         ) : coordination ? null : (
           <Consigne canal={canal} />
         ))}
 
       <div
-        hidden={coordination && onglet !== "fil"}
+        hidden={coordination && (onglet !== "fil" || verrouille)}
         ref={fil}
         onScroll={(e) => {
           const el = e.currentTarget;
@@ -344,7 +691,9 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
       >
         <ol className="mx-auto flex min-h-full max-w-[760px] flex-col justify-end gap-2">
           {visibles.length === 0 && (
-            <li className="my-auto py-8 text-center text-[15px] text-encre-douce">Aucun message pour l’instant. Lancez la conversation !</li>
+            <li className="my-auto py-8 text-center text-[15px] text-encre-douce">
+              {coordination ? "Aucun message pour l’instant. Écrivez aux équipes du quartier." : "Aucun message pour l’instant. Lancez la conversation !"}
+            </li>
           )}
           {visibles.map((m, i) => {
             const jour = jours[i];
@@ -396,7 +745,7 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
                     <p className={`whitespace-pre-wrap break-words text-[15.5px] leading-[1.4] text-encre ${equipe ? "rounded-xl border border-coeur-bord bg-[#FFFBFA] px-3 py-2" : ""}`}>
                       <TexteAvecLiens texte={m.texte} />
                     </p>
-                    {m.suivi && <SuiviActions message={m} onEtat={changerEtat} enCours={enCours === m.id} />}
+                    {m.suivi && <SuiviActions message={m} onEtat={(x, etat) => void changerEtat(x, etat)} enCours={enCours === m.id} />}
                   </div>
                 </li>
               </Fragment>
@@ -406,17 +755,17 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
       </div>
 
       <form
-        hidden={coordination && onglet !== "fil"}
+        hidden={coordination && (onglet !== "fil" || verrouille)}
         ref={formulaire}
         onSubmit={envoyer}
-        className="relative flex-shrink-0 border-t border-sable bg-papier px-3 pb-[calc(18px+env(safe-area-inset-bottom))] pt-2.5 lg:px-6 lg:pb-[18px] lg:pt-3.5"
+        className="relative flex-shrink-0 border-t border-sable bg-papier px-3 pb-[calc(22px+env(safe-area-inset-bottom))] pt-2.5 lg:px-6 lg:pb-[18px] lg:pt-3.5"
       >
         <PotDeMiel valeur={site} onValeur={setSite} />
-        <div className="mx-auto flex max-w-[760px] flex-col gap-2.5 lg:gap-3">
+        <div className="mx-auto flex max-w-[760px] flex-col gap-2 lg:gap-2.5">
           {identiteAffichee ? (
             <div className="flex flex-col gap-2 rounded-[18px] border border-or-clair bg-or-pale px-3.5 py-2.5">
               <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-or-fonce">
-                {profil ? "Modifier votre nom" : "Pour votre premier message"}
+                {profil ? "Modifier votre nom" : coordination ? "Une seule fois : qui écrit ?" : "Pour votre premier message"}
               </p>
               <ChampsProfil
                 auteur={auteur}
@@ -441,16 +790,46 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
               </p>
             )
           )}
-          {coordination && <ChoixType type={type} onType={choisirType} />}
+          {coordination && type && TypeIcone && (
+            <p className="flex items-center gap-2">
+              <span
+                className="inline-flex h-8 items-center gap-1.5 rounded-full pl-3 pr-1 text-[14px] font-bold"
+                style={{ color: TYPES_MESSAGE[type].couleur, background: TYPES_MESSAGE[type].fond }}
+              >
+                <TypeIcone className="h-4 w-4" strokeWidth={2.4} aria-hidden />
+                {TYPES_MESSAGE[type].libelle}
+                <button type="button" onClick={() => setType(null)} className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-white/60" aria-label="Retirer le type">
+                  <X className="h-4 w-4" aria-hidden />
+                </button>
+              </span>
+            </p>
+          )}
           {type === "urgence" && (
             <p className="flex items-start gap-2 rounded-xl bg-[#FFF4F2] px-3 py-2 text-[13.5px] leading-snug text-coeur-fonce">
               <TriangleAlert className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden />
               <span>
-                Danger pour la vie : <strong>appelez d’abord le 15, le 112 ou le 115.</strong> Ici, on prévient les équipes proches. Ni nom ni photo.
+                Danger pour la vie : <strong>appelez d’abord le 15, le 112 ou le 17.</strong> Ici, on prévient les équipes proches. Ni nom ni photo.
               </span>
             </p>
           )}
           <div className="flex items-end gap-2 lg:gap-2.5">
+            {coordination && (
+              <div className="relative flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setMenuTypes((o) => !o)}
+                  aria-haspopup="menu"
+                  aria-expanded={menuTypes}
+                  aria-label="Choisir le type de message"
+                  className={`flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] transition-colors lg:h-[50px] lg:w-[50px] ${
+                    menuTypes ? "border-nuit bg-nuit text-white" : "border-sable-fonce bg-papier text-nuit hover:border-nuit"
+                  }`}
+                >
+                  <Plus className={`h-6 w-6 transition-transform ${menuTypes ? "rotate-45" : ""}`} strokeWidth={2.4} aria-hidden />
+                </button>
+                {menuTypes && <MenuTypes onChoisir={choisirType} onFermer={fermerMenu} />}
+              </div>
+            )}
             <label className="min-w-0 flex-1">
               <span className="sr-only">Votre message</span>
               <textarea
@@ -465,20 +844,24 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
                 }}
                 rows={1}
                 maxLength={1200}
-                placeholder={type ? TYPES_MESSAGE[type].placeholder : coordination ? "Écrire à toutes les maraudes…" : "Écrire à tout le canal…"}
+                placeholder={type ? TYPES_MESSAGE[type].placeholder : coordination ? "Écrire aux équipes…" : "Écrire à tout le canal…"}
                 className="block max-h-[140px] min-h-12 w-full resize-none rounded-3xl border border-sable-fonce bg-creme px-[18px] py-3 text-base leading-snug text-encre placeholder:text-encre-pale focus:border-or focus:outline-none focus:ring-4 focus:ring-or/25 lg:min-h-[50px] lg:px-5"
               />
             </label>
             <button
               type="submit"
               disabled={envoi}
-              className="inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-coeur text-white shadow-[0_10px_22px_-12px_rgb(201_36_44/0.7)] transition-colors hover:bg-coeur-fonce disabled:opacity-60 lg:h-[50px] lg:w-[50px]"
+              className={`inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-white transition-colors disabled:opacity-60 lg:h-[50px] lg:w-[50px] ${
+                !coordination || type === "urgence"
+                  ? "bg-coeur shadow-[0_10px_22px_-12px_rgb(201_36_44/0.7)] hover:bg-coeur-fonce"
+                  : "bg-nuit hover:bg-nuit-claire"
+              }`}
             >
               <Send className="h-5 w-5" aria-hidden />
               <span className="sr-only">Envoyer</span>
             </button>
           </div>
-          {erreur && (
+          {erreur && (onglet === "fil" || !coordination) && (
             <p role="alert" className="text-sm font-semibold text-coeur-fonce">
               {erreur}
             </p>

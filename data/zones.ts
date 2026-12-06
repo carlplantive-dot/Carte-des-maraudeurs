@@ -36,7 +36,7 @@ export const ZONES: Zone[] = [
   { id: "louvre", nom: "Louvre · Rivoli", court: "Louvre", d: "M70.7 78.4L0.6 49.5L0.6 1.0L77.0 1.0L77.0 80.7Z", x: 38, y: 36 },
   { id: "eustache", nom: "Saint-Eustache · Montorgueil", court: "Saint-Eustache", d: "M78.3 1.0L168.8 1.0L168.8 31.2L78.3 31.2Z", x: 123, y: 15 },
   { id: "forum", nom: "Forum des Halles · Innocents", court: "Forum des Halles", d: "M78.3 81.2L78.3 33.1L168.8 33.1L168.8 112.4L127.2 99.8Z", x: 123, y: 66 },
-  { id: "beaubourg", nom: "Beaubourg · Centre Pompidou", court: "Beaubourg", d: "M226.1 138.4L170.0 112.9L170.0 1.0L232.3 1.0L232.3 141.4Z", x: 200, y: 71 },
+  { id: "beaubourg", nom: "Beaubourg · Centre Pompidou", court: "Beaubourg", d: "M226.1 138.4L170.0 112.9L170.0 1.0L232.3 1.0L232.3 141.4Z", x: 201, y: 92 },
   { id: "marais", nom: "Marais · Archives", court: "Marais", d: "M359.4 193.9L282.5 166.2L233.6 142.1L233.6 1.0L359.4 1.0Z", x: 296, y: 96 },
   { id: "pontneuf", nom: "Pont-Neuf · quai de la Mégisserie", court: "Pont-Neuf", d: "M99.0 138.4L45.3 116.9L0.6 103.9L0.6 51.5L70.4 80.2L105.2 93.4L105.2 140.7Z", x: 52, y: 94 },
   { id: "chatelet", nom: "Châtelet · tour Saint-Jacques", court: "Châtelet", d: "M155.5 159.8L106.5 141.2L106.5 93.9L126.9 101.7L169.3 114.5L180.1 119.4L180.1 172.2Z", x: 143, y: 131 },

@@ -1,8 +1,8 @@
 import { CANAUX, ROLES_PUBLICS } from "@/data/canaux";
 import { ORDRE_TYPES, TYPES_MESSAGE } from "@/data/coordination";
 import { ZONE_IDS, ZoneId } from "@/data/zones";
-import { choix, erreur, estRobot, json, lireCorps, limiteDepassee, nouvelId, texte, traiter } from "@/lib/api";
-import { listerMessages } from "@/lib/communaute";
+import { choix, erreur, espaceMaraudesActive, estMaraude, estRobot, json, lireCorps, limiteDepassee, nouvelId, texte, traiter } from "@/lib/api";
+import { lireCoordination, listerMessages } from "@/lib/communaute";
 import { COLLECTIONS, store } from "@/lib/store";
 import { CanalId, EtatSuivi, Message } from "@/types/communaute";
 
@@ -12,13 +12,41 @@ function canalValide(canal: string): canal is CanalId {
   return Object.hasOwn(CANAUX, canal);
 }
 
+/**
+ * Coordination : quand un code d'équipe est configuré, le fil (lire, écrire,
+ * « Je m'en occupe ») est réservé aux équipes qui l'ont saisi.
+ */
+function accesCoordination(request: Request): "public" | "fil" | "equipe" {
+  if (estMaraude(request)) return "equipe";
+  return espaceMaraudesActive() ? "public" : "fil";
+}
+
+const RESERVE_EQUIPES = "Réservé aux équipes de maraude : entrez le code d’équipe.";
+
 /** Messages du canal. `?v=` permet de ne rien renvoyer si rien n'a changé. */
 export async function GET(request: Request, { params }: { params: Promise<{ canal: string }> }) {
   return traiter(async () => {
     const { canal } = await params;
     if (!canalValide(canal)) return erreur("Canal inconnu.", 404);
-    const connue = new URL(request.url).searchParams.get("v");
+    const parametres = new URL(request.url).searchParams;
+    const connue = parametres.get("v");
     const version = await store.version(COLLECTIONS.messages(canal));
+    if (canal === "coordination") {
+      const acces = accesCoordination(request);
+      // Un code faux : on limite les essais, pour qu'il ne se devine pas.
+      if (acces === "public" && request.headers.get("authorization") && (await limiteDepassee(request, "code-equipe", 12, 600))) {
+        return erreur("Trop d’essais de code : réessayez dans quelques minutes.", 429);
+      }
+      if (connue !== null && Number(connue) === version) {
+        // « verrouille » : un code devenu faux se voit même quand rien n'a changé.
+        if (acces !== "equipe") return json({ version, inchange: true, ...(acces === "public" ? { verrouille: true } : {}) });
+        // Les équipes suivent aussi les signalements de passants.
+        const connueS = parametres.get("vs");
+        const versionSignalements = await store.version(COLLECTIONS.besoins);
+        if (connueS !== null && Number(connueS) === versionSignalements) return json({ version, versionSignalements, inchange: true });
+      }
+      return json(await lireCoordination(acces));
+    }
     if (connue !== null && Number(connue) === version) return json({ version, inchange: true });
     return json(await listerMessages(canal));
   });
@@ -28,6 +56,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ can
   return traiter(async () => {
     const { canal } = await params;
     if (!canalValide(canal)) return erreur("Canal inconnu.", 404);
+    if (canal === "coordination" && accesCoordination(request) === "public") return erreur(RESERVE_EQUIPES, 401);
     const corps = await lireCorps(request);
     if (estRobot(corps)) return json({ ok: true });
 
@@ -55,6 +84,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ can
       }
       if (message.type === "besoin" || message.type === "urgence") {
         message.lieu = texte(corps.lieu, { nom: "le lieu", max: 100 });
+        // La zone du schéma, pour retrouver le besoin en touchant la carte.
+        const zone = Array.isArray(corps.zones) ? corps.zones.find((z): z is ZoneId => ZONE_IDS.includes(z as ZoneId)) : undefined;
+        if (zone) message.zones = [zone];
       }
     }
     await store.ajouter(COLLECTIONS.messages(canal), message, 800);
@@ -69,6 +101,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ ca
   return traiter(async () => {
     const { canal } = await params;
     if (canal !== "coordination") return erreur("Canal inconnu.", 404);
+    if (accesCoordination(request) === "public") return erreur(RESERVE_EQUIPES, 401);
     const corps = await lireCorps(request);
     if (await limiteDepassee(request, "suivi-minute", 20, 60)) {
       return erreur("Beaucoup de mises à jour d’un coup : merci de patienter un peu.", 429);
