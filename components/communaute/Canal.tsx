@@ -327,7 +327,7 @@ export default function Canal({ canal, initial, roleParDefaut = "benevole", surO
           <BandeauUrgence message={urgenceOuverte} maintenant={maintenant} onVoir={() => setOnglet("soir")} />
         ) : coordination && autresSuivis.length > 0 ? (
           <ASuivreReplie messages={autresSuivis} maintenant={maintenant} onEtat={changerEtat} enCours={enCours} />
-        ) : (
+        ) : coordination ? null : (
           <Consigne canal={canal} />
         ))}
 
