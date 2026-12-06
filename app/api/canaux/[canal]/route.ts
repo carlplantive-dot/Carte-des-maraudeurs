@@ -1,5 +1,5 @@
 import { CANAUX, ROLES_PUBLICS } from "@/data/canaux";
-import { ORDRE_TYPES, TYPES_MESSAGE } from "@/data/coordination";
+import { COORDINATION_RESERVEE, ORDRE_TYPES, TYPES_MESSAGE } from "@/data/coordination";
 import { ZONE_IDS, ZoneId } from "@/data/zones";
 import { choix, erreur, espaceMaraudesActive, estMaraude, estRobot, json, lireCorps, limiteDepassee, nouvelId, texte, traiter } from "@/lib/api";
 import { lireCoordination, listerMessages } from "@/lib/communaute";
@@ -13,12 +13,13 @@ function canalValide(canal: string): canal is CanalId {
 }
 
 /**
- * Coordination : quand un code d'équipe est configuré, le fil (lire, écrire,
- * « Je m'en occupe ») est réservé aux équipes qui l'ont saisi.
+ * Coordination : ouverte à tous pour l'instant (COORDINATION_RESERVEE). Le code
+ * d'équipe ajoute le détail des signalements de passants. Si le fil est un jour
+ * réservé, lire, écrire et « Je m'en occupe » demanderont le code.
  */
 function accesCoordination(request: Request): "public" | "fil" | "equipe" {
   if (estMaraude(request)) return "equipe";
-  return espaceMaraudesActive() ? "public" : "fil";
+  return COORDINATION_RESERVEE && espaceMaraudesActive() ? "public" : "fil";
 }
 
 const RESERVE_EQUIPES = "Réservé aux équipes de maraude : entrez le code d’équipe.";
@@ -33,19 +34,21 @@ export async function GET(request: Request, { params }: { params: Promise<{ cana
     const version = await store.version(COLLECTIONS.messages(canal));
     if (canal === "coordination") {
       const acces = accesCoordination(request);
-      // Un code faux : on limite les essais, pour qu'il ne se devine pas.
-      if (acces === "public" && request.headers.get("authorization") && (await limiteDepassee(request, "code-equipe", 12, 600))) {
+      // Un code envoyé mais faux (changé, mal tapé) : on le dit, même quand rien
+      // n'a changé, et on limite les essais pour qu'il ne se devine pas.
+      const codeFaux = acces !== "equipe" && espaceMaraudesActive() && !!request.headers.get("authorization");
+      if (codeFaux && (await limiteDepassee(request, "code-equipe", 12, 600))) {
         return erreur("Trop d’essais de code : réessayez dans quelques minutes.", 429);
       }
+      const refus = codeFaux ? { codeInvalide: true } : {};
       if (connue !== null && Number(connue) === version) {
-        // « verrouille » : un code devenu faux se voit même quand rien n'a changé.
-        if (acces !== "equipe") return json({ version, inchange: true, ...(acces === "public" ? { verrouille: true } : {}) });
-        // Les équipes suivent aussi les signalements de passants.
+        if (acces === "public") return json({ version, inchange: true, verrouille: true, ...refus });
+        // Les signalements de passants comptent aussi (leur nombre, ou leur détail pour les équipes).
         const connueS = parametres.get("vs");
         const versionSignalements = await store.version(COLLECTIONS.besoins);
-        if (connueS !== null && Number(connueS) === versionSignalements) return json({ version, versionSignalements, inchange: true });
+        if (connueS !== null && Number(connueS) === versionSignalements) return json({ version, versionSignalements, inchange: true, ...refus });
       }
-      return json(await lireCoordination(acces));
+      return json({ ...(await lireCoordination(acces)), ...refus });
     }
     if (connue !== null && Number(connue) === version) return json({ version, inchange: true });
     return json(await listerMessages(canal));

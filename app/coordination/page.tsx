@@ -3,7 +3,7 @@ import Canal from "@/components/communaute/Canal";
 import type { Onglet } from "@/components/communaute/Coordination";
 import AvisDemo from "@/components/ui/AvisDemo";
 import { CANAUX, ROLE_PAR_CANAL } from "@/data/canaux";
-import { ORDRE_TYPES } from "@/data/coordination";
+import { COORDINATION_RESERVEE, ORDRE_TYPES } from "@/data/coordination";
 import { espaceMaraudesActive } from "@/lib/api";
 import { estGeste } from "@/lib/client/gestes";
 import { lireCoordination } from "@/lib/communaute";
@@ -30,7 +30,7 @@ const ONGLET_DE: Record<string, Onglet> = { soir: "soir", carte: "soir", repas: 
 export default async function PageCoordination({ searchParams }: { searchParams: Promise<{ ecrire?: string; vue?: string; geste?: string }> }) {
   const { ecrire, vue, geste } = await searchParams;
   const [initial, ceSoir, repas] = await Promise.all([
-    lireCoordination(espaceMaraudesActive() ? "public" : "fil"),
+    lireCoordination(COORDINATION_RESERVEE && espaceMaraudesActive() ? "public" : "fil"),
     tourneesDuSoir(),
     repasDuJour(),
   ]);

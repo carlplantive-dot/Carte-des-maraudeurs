@@ -67,15 +67,28 @@ export async function listerBesoinsMaraudes(): Promise<{ version: number; besoin
 }
 
 /**
- * La Coordination solidaire. Les équipes (code d'équipe) voient tout le fil et
- * les signalements de passants. Le public ne voit que les itinéraires annoncés
- * (qui passe dans quelles zones) et le nombre de choses à suivre : jamais un
- * lieu précis ni un message.
+ * La Coordination solidaire.
+ * - « fil » (sans code, le choix actuel) : tout le fil, et seulement le nombre
+ *   de signalements de personnes (leur détail reste aux maraudes).
+ * - « equipe » (code d'équipe) : tout le fil et le détail des signalements.
+ * - « public » (si COORDINATION_RESERVEE) : les itinéraires annoncés et le
+ *   nombre de choses à suivre, jamais un lieu précis ni un message.
  */
 export async function lireCoordination(acces: "public" | "fil" | "equipe"): Promise<DonneesCoordination> {
   const { version, messages } = await listerMessages("coordination");
-  // Sans code d'équipe configuré, le fil reste ouvert à tous (comme avant), sans les signalements.
-  if (acces === "fil") return { version, messages };
+  if (acces === "fil") {
+    const { version: versionSignalements, besoins } = await besoinsRecents();
+    const personnes = besoins.filter(concernePersonne);
+    return {
+      version,
+      versionSignalements,
+      messages,
+      suiviSignalements: {
+        nouveaux: personnes.filter((b) => b.statut === "nouveau").length,
+        enCours: personnes.filter((b) => b.statut === "pris-en-charge").length,
+      },
+    };
+  }
   if (acces === "public") {
     const { besoins } = await besoinsRecents();
     const ouverts = besoins.filter((b) => concernePersonne(b) && b.statut !== "resolu").length;

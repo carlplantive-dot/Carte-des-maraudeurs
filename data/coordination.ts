@@ -71,6 +71,16 @@ export const TYPES_MESSAGE: Record<TypeMessage, DefinitionType> = {
 
 export const ORDRE_TYPES: TypeMessage[] = ["trajet", "distribuer", "besoin", "urgence", "info"];
 
+/**
+ * Fil de la Coordination réservé aux équipes qui ont le code d'équipe ?
+ * Pas pour l'instant (choix du 2026-12-06) : tout le monde lit et écrit, sans
+ * code. Les signalements de personnes faits par des passants restent aux seules
+ * maraudes : le fil en donne le nombre, et leur détail ne s'affiche que sur les
+ * téléphones où le code a été saisi (Espace maraudes).
+ * Passer à `true` pour réserver le fil et les lieux précis aux équipes.
+ */
+export const COORDINATION_RESERVEE: boolean = false;
+
 /** Au-delà, un signalement non réglé quitte « À suivre » (il reste dans le fil). */
 export const DUREE_A_SUIVRE_H = 36;
 

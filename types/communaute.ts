@@ -90,6 +90,10 @@ export interface DonneesCoordination {
   /** Public : combien de choses sont à suivre, sans leur détail. */
   compteASuivre?: number;
   signalements?: SignalementEquipes[];
+  /** Sans le code : combien de signalements de personnes attendent ou sont suivis (détail réservé aux maraudes). */
+  suiviSignalements?: SuiviSignalements;
+  /** Le code envoyé n'est pas (ou plus) le bon : le téléphone l'oublie. */
+  codeInvalide?: boolean;
 }
 
 // ── Signalements de besoin ─────────────────────────────────────────────────

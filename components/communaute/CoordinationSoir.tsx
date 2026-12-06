@@ -2,14 +2,14 @@
 
 import { Fragment, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, HandHelping, KeyRound, Lock, MapPin, Phone, Route, Soup, TriangleAlert, Users, WifiOff } from "lucide-react";
+import { ChevronDown, ChevronRight, HandHelping, KeyRound, Lock, MapPin, Phone, Route, Soup, TriangleAlert, Users, WifiOff } from "lucide-react";
 import { type ElementSuivi, ListeASuivre } from "@/components/communaute/Coordination";
 import Feuille from "@/components/ui/Feuille";
 import { etatRepas, type EquipeSoir, heureCourte, minutesParis } from "@/data/coordination";
 import { AXES, COURT_ZONE, HAUTEUR_SCHEMA as H, LARGEUR_SCHEMA as L, NOM_ZONE, SEINE, ZONES, type Zone, type ZoneId } from "@/data/zones";
 import { requete } from "@/lib/client/requete";
 import type { RepasDuJour, Tournee } from "@/lib/echanges";
-import type { DonneesCoordination, EtatSuivi, Message, SignalementEquipes } from "@/types/communaute";
+import type { DonneesCoordination, EtatSuivi, Message, SignalementEquipes, SuiviSignalements } from "@/types/communaute";
 
 /**
  * Coordination solidaire, l'onglet « Ce soir » : qui passe où, ce qui reste
@@ -386,6 +386,37 @@ function LigneEquipe({ e, moi }: { e: EquipeSoir; moi: boolean }) {
 }
 
 /**
+ * Sans le code d'équipe : combien de personnes signalées sur le site attendent
+ * une maraude. Leur lieu et leur description restent aux seules maraudes.
+ */
+function SignalementsReserves({ suivi }: { suivi: SuiviSignalements }) {
+  const total = suivi.nouveaux + suivi.enCours;
+  const etat = [
+    suivi.nouveaux ? `${suivi.nouveaux} en attente` : null,
+    suivi.enCours ? `${suivi.enCours} ${suivi.enCours > 1 ? "prises" : "prise"} en charge` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return (
+    <Link
+      href="/espace-maraudes"
+      className="flex items-center gap-3 rounded-2xl border border-sable bg-papier px-3 py-2.5 transition-colors hover:border-or"
+    >
+      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#EFE9F6] text-[#5F4683]">
+        <HandHelping className="h-5 w-5" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15.5px] font-bold leading-snug text-encre">{total > 1 ? `${total} personnes à aider` : "1 personne à aider"}</span>
+        <span className="block text-[13.5px] leading-snug text-encre-douce">
+          {total > 1 ? "Signalées" : "Signalée"} sur le site · {etat} · détail dans l’Espace maraudes
+        </span>
+      </span>
+      <ChevronRight className="h-5 w-5 flex-shrink-0 text-encre-pale" aria-hidden />
+    </Link>
+  );
+}
+
+/**
  * L'onglet « Ce soir », dans l'ordre où le maraudeur en a besoin : une urgence
  * que personne n'a prise, qui passe où, annoncer son trajet, ce qui reste à
  * suivre, où manger.
@@ -402,6 +433,7 @@ export function OngletSoir({
   suivis,
   verrouille,
   compteASuivre,
+  suiviSignalements,
   marqueurs,
   onZone,
   onItineraire,
@@ -421,6 +453,7 @@ export function OngletSoir({
   suivis: ElementSuivi[];
   verrouille: boolean;
   compteASuivre: number;
+  suiviSignalements?: SuiviSignalements;
   marqueurs: Partial<Record<ZoneId, string>>;
   onZone: (z: ZoneId) => void;
   onItineraire: () => void;
@@ -431,6 +464,9 @@ export function OngletSoir({
 }) {
   const { equipes, sansPassage } = couverture;
   const couvertes = ZONES.length - sansPassage.length;
+  // Sans le code : les signalements de personnes ne comptent que par leur nombre.
+  const reserves = !verrouille && suiviSignalements ? suiviSignalements.nouveaux + suiviSignalements.enCours : 0;
+  const nbASuivre = verrouille ? compteASuivre : suivis.length + reserves;
   const titre = equipes.length
     ? `${pluriel(equipes.length, "équipe")} · ${couvertes} zone${couvertes > 1 ? "s" : ""} sur ${ZONES.length}`
     : "Aucun itinéraire annoncé";
@@ -533,7 +569,7 @@ export function OngletSoir({
 
       <div className="flex flex-col gap-5">
         <section aria-labelledby="titre-suivre" className="flex flex-col gap-2">
-          <TitreSection id="titre-suivre" compte={(verrouille ? compteASuivre : suivis.length) > 0 ? <Compteur n={verrouille ? compteASuivre : suivis.length} /> : undefined}>
+          <TitreSection id="titre-suivre" compte={nbASuivre > 0 ? <Compteur n={nbASuivre} /> : undefined}>
             À suivre
           </TitreSection>
           {verrouille ? (
@@ -561,8 +597,13 @@ export function OngletSoir({
                 Une personne a besoin d’aide ? Signalez-la
               </Link>
             </div>
-          ) : suivis.length ? (
-            <ListeASuivre elements={suivis} maintenant={maintenant} onEtat={onEtat} onSignalement={onSignalement} enCours={enCours} />
+          ) : nbASuivre ? (
+            <>
+              {suivis.length > 0 && (
+                <ListeASuivre elements={suivis} maintenant={maintenant} onEtat={onEtat} onSignalement={onSignalement} enCours={enCours} />
+              )}
+              {reserves > 0 && suiviSignalements && <SignalementsReserves suivi={suiviSignalements} />}
+            </>
           ) : (
             <p className="rounded-2xl border border-sable bg-papier px-3.5 py-3 text-[14.5px] leading-snug text-encre-douce">
               Rien à suivre pour l’instant. Les besoins, dons et signalements restent ici jusqu’à « Réglé ».
@@ -1076,7 +1117,7 @@ export function FormulaireCode({ onValide, message }: { onValide: (code: string,
     const r = await requete<DonneesCoordination>("/api/canaux/coordination", { jeton: code });
     setEnvoi(false);
     if (!r.ok || !r.donnees) return setErreur(r.erreur ?? "Vérification impossible. Réessayez.");
-    if (r.donnees.verrouille) return setErreur("Ce n’est pas le bon code. Demandez-le à votre responsable ou à Cœur de Paris.");
+    if (r.donnees.verrouille || r.donnees.codeInvalide) return setErreur("Ce n’est pas le bon code. Demandez-le à votre responsable ou à Cœur de Paris.");
     onValide(code, r.donnees);
   };
 

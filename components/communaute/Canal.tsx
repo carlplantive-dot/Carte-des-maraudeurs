@@ -28,7 +28,7 @@ import {
 import { Avatar, ChampsProfil, Profil, useProfil } from "@/components/echanges/Profil";
 import { PotDeMiel } from "@/components/formulaires/Champs";
 import { CANAUX, RAPPEL_CANAL, ROLES } from "@/data/canaux";
-import { aSuivre, couvertureDuSoir, TYPES_MESSAGE } from "@/data/coordination";
+import { aSuivre, COORDINATION_RESERVEE, couvertureDuSoir, TYPES_MESSAGE } from "@/data/coordination";
 import type { ZoneId } from "@/data/zones";
 import { lireCode, memoriserCode } from "@/lib/client/codeMaraudes";
 import { EVENEMENT_GESTE, type GesteCoordination } from "@/lib/client/gestes";
@@ -236,6 +236,7 @@ export default function Canal({
   const [verrouille, setVerrouille] = useState(!!initial.verrouille);
   const [compteASuivre, setCompteASuivre] = useState(initial.compteASuivre ?? 0);
   const [signalements, setSignalements] = useState<SignalementEquipes[]>(initial.signalements ?? []);
+  const [suiviSignalements, setSuiviSignalements] = useState(initial.suiviSignalements);
   const [versionSignalements, setVersionSignalements] = useState(initial.versionSignalements);
   const [horsLigne, setHorsLigne] = useState(false);
   const [majLe, setMajLe] = useState<number | null>(null);
@@ -257,6 +258,7 @@ export default function Canal({
       setVerrouille(!!d.verrouille);
       setCompteASuivre(d.compteASuivre ?? 0);
       setSignalements(d.signalements ?? []);
+      setSuiviSignalements(d.suiviSignalements);
       setVersionSignalements(d.versionSignalements);
     },
     [coordination]
@@ -266,21 +268,22 @@ export default function Canal({
   const codeRefuse = useCallback(() => {
     memoriserCode(null);
     setCode(null);
-    setVerrouille(true);
     setSignalements([]);
     setVersionSignalements(undefined);
+    setVersion(-1); // la prochaine lecture recharge la vue sans code
+    if (!COORDINATION_RESERVEE) return; // le fil reste ouvert à tous
+    setVerrouille(true);
     setMessages((l) => l.filter((m) => m.type === "trajet" && m.zones?.length).map((m) => ({ ...m, texte: "" })));
-    setVersion(-1); // la prochaine lecture recharge la vue publique
   }, []);
 
   const rafraichir = useCallback(async () => {
     const jeton = coordination ? code : null;
-    const vs = jeton && versionSignalements !== undefined ? `&vs=${versionSignalements}` : "";
+    const vs = coordination && versionSignalements !== undefined ? `&vs=${versionSignalements}` : "";
     const r = await requete<Reponse>(`/api/canaux/${canal}?v=${version}${vs}`, { jeton: jeton ?? undefined });
     if (coordination) setHorsLigne(r.statut === 0);
     if (!r.ok || !r.donnees) return;
     if (coordination) setMajLe(Date.now());
-    if (jeton && r.donnees.verrouille) return codeRefuse();
+    if (jeton && (r.donnees.verrouille || r.donnees.codeInvalide)) return codeRefuse();
     if (r.donnees.inchange || !r.donnees.messages) return;
     appliquer(r.donnees);
   }, [appliquer, canal, code, codeRefuse, coordination, version, versionSignalements]);
@@ -451,13 +454,14 @@ export default function Canal({
           setCode(memorise);
           setHorsLigne(true);
           lancer(false);
-        } else if (r.ok && r.donnees && !r.donnees.verrouille) {
+        } else if (r.ok && r.donnees && !r.donnees.verrouille && !r.donnees.codeInvalide) {
           setCode(memorise);
           setMajLe(Date.now());
           appliquer(r.donnees);
           lancer(false);
         } else {
-          if (r.ok && r.donnees?.verrouille) memoriserCode(null);
+          // Un code qui n'est plus le bon : ce téléphone l'oublie.
+          if (r.ok && (r.donnees?.verrouille || r.donnees?.codeInvalide)) memoriserCode(null);
           lancer(!!initial.verrouille);
         }
       });
@@ -613,6 +617,7 @@ export default function Canal({
             suivis={autres}
             verrouille={verrouille}
             compteASuivre={compteASuivre}
+            suiviSignalements={suiviSignalements}
             marqueurs={marqueurs}
             onZone={(zone) => setFeuille({ sorte: "zone", zone })}
             onItineraire={() => executerGeste("itineraire", verrouille)}

@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Backpack, ChevronRight, HandHelping, Info, Lock, Package, Phone, Route, type LucideIcon } from "lucide-react";
+import { Backpack, ChevronRight, Eye, HandHelping, Info, Lock, Package, Phone, Route, type LucideIcon } from "lucide-react";
 import Feuille from "@/components/ui/Feuille";
+import { COORDINATION_RESERVEE } from "@/data/coordination";
 import { type GesteCoordination, lancerGeste } from "@/lib/client/gestes";
 
 const APPELS = [
@@ -89,10 +90,17 @@ export default function FeuilleSignaler({ onFermer }: { onFermer: () => void }) 
           ))}
         </div>
 
-        <p className="flex gap-2 text-[13.5px] leading-snug text-encre-douce">
-          <Lock className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden />
-          Ni nom ni photo des personnes aidées. Le lieu précis n’est montré qu’aux équipes.
-        </p>
+        {COORDINATION_RESERVEE ? (
+          <p className="flex gap-2 text-[13.5px] leading-snug text-encre-douce">
+            <Lock className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden />
+            Ni nom ni photo des personnes aidées. Le lieu précis n’est montré qu’aux équipes.
+          </p>
+        ) : (
+          <p className="flex gap-2 text-[13.5px] leading-snug text-encre-douce">
+            <Eye className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden />
+            Ni nom ni photo des personnes aidées : les messages aux équipes sont lisibles par tous.
+          </p>
+        )}
       </div>
     </Feuille>
   );
