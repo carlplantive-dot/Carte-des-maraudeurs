@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Footprints, Map as IconeCarte } from "lucide-react";
+import { ArrowLeft, CalendarDays, Footprints } from "lucide-react";
 import Contacts from "@/components/echanges/Contacts";
 import { contactsDuCanal } from "@/lib/echanges";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 const COULEUR = "#C9242C";
 const FOND = "#FCEBEA";
-const CARTE = "/carte?couche=maraude&vue=carte";
+const PROGRAMME = "/programme";
 
 /** Les contacts des maraudes : plein écran sur téléphone, une page sur ordinateur. */
 export default async function PageContactsCoordination() {
@@ -34,9 +34,9 @@ export default async function PageContactsCoordination() {
             <h1 className="text-lg font-bold leading-[1.2]">Contacts des maraudes</h1>
             <span className="truncate text-[13.5px] text-nuit-doux">{compte}</span>
           </span>
-          <Link href={CARTE} className="inline-flex h-[38px] flex-shrink-0 items-center gap-1.5 rounded-full border border-white/25 px-3 text-sm font-bold hover:bg-white/10">
-            <IconeCarte className="h-4 w-4" aria-hidden />
-            Carte
+          <Link href={PROGRAMME} className="inline-flex h-[38px] flex-shrink-0 items-center gap-1.5 rounded-full border border-white/25 px-3 text-sm font-bold hover:bg-white/10">
+            <CalendarDays className="h-4 w-4" aria-hidden />
+            Programme
           </Link>
         </div>
       </header>
@@ -54,9 +54,9 @@ export default async function PageContactsCoordination() {
             Contacts des maraudes <span className="text-xl font-bold text-encre-douce">{compte}</span>
           </h1>
         </div>
-        <Link href={CARTE} className="inline-flex h-11 items-center gap-2 rounded-full border border-sable-fonce bg-papier px-5 text-[15px] font-bold text-encre hover:border-or hover:bg-or-pale">
-          <IconeCarte className="h-4 w-4" aria-hidden />
-          Sur la carte
+        <Link href={PROGRAMME} className="inline-flex h-11 items-center gap-2 rounded-full border border-sable-fonce bg-papier px-5 text-[15px] font-bold text-encre hover:border-or hover:bg-or-pale">
+          <CalendarDays className="h-4 w-4" aria-hidden />
+          Programme des maraudes
         </Link>
       </div>
 

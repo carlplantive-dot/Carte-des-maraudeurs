@@ -42,7 +42,11 @@ export function estAction(l: Lieu): l is LieuAction {
   return l.type === "accueil" || l.type === "maraude";
 }
 
-export const ORDRE_TYPES: TypeLieu[] = ["accueil", "maraude", "paroisse", "commerce", "besoin"];
+/**
+ * Les familles de la carte. Les maraudes n'y sont plus (choix de Carlito, 7 décembre 2026) :
+ * elles suivent un parcours plutôt qu'un point ; leurs fiches s'ouvrent depuis le Programme.
+ */
+export const ORDRE_TYPES: TypeLieu[] = ["accueil", "paroisse", "commerce", "besoin"];
 
 /** Couleurs douces, une par famille, pour s'y retrouver d'un coup d'œil. */
 export const TYPES: Record<TypeLieu, { libelle: string; court: string; couleur: string; fond: string; icone: NomIcone }> = {

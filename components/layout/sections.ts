@@ -29,7 +29,7 @@ export const CARTE: Section = {
   href: "/carte",
   titre: "Carte",
   long: "La carte et la liste",
-  description: "Lieux d’accueil et maraudes du secteur, avec leurs horaires du jour.",
+  description: "Lieux d’accueil du secteur, avec leurs horaires du jour.",
   icone: Map,
 };
 

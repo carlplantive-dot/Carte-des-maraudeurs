@@ -69,7 +69,7 @@ function lireUrl() {
   }
   return {
     q: p.get("q") ?? "",
-    famille: (couche && ORDRE_TYPES.includes(couche) ? couche : ancienne === "Maraude" ? "maraude" : "tout") as Famille,
+    famille: (couche && ORDRE_TYPES.includes(couche) ? couche : "tout") as Famille,
     quand: (estJour(jour) ? jour : quand && QUAND.some((x) => x.id === quand) ? quand : "tout") as Quand,
     aides,
     selection,
@@ -160,7 +160,11 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   }, [lireCouches, appliquer]);
   useIntervalleVisible(charger, 60_000);
 
-  const lieuxActions = useMemo(() => donnees.actions.map(({ action, surLaCarte }) => lieuAction(action, surLaCarte)), [donnees.actions]);
+  // Les maraudes ne sont pas des points sur la carte : leurs fiches sont dans le Programme.
+  const lieuxActions = useMemo(
+    () => donnees.actions.map(({ action, surLaCarte }) => lieuAction(action, surLaCarte)).filter((l) => l.type !== "maraude"),
+    [donnees.actions]
+  );
   const actionsParId = useMemo(() => new Map(donnees.actions.map(({ action }) => [action.id, action])), [donnees.actions]);
   const lieuxParoisses = useMemo(
     () =>

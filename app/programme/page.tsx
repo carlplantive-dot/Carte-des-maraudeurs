@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock, Map as IconeCarte, MapPin, Phone, Repeat } from "lucide-react";
+import { Clock, MapPin, Phone, Repeat } from "lucide-react";
 import { genreAction } from "@/components/carte/lieux";
 import { getActionsCoeur } from "@/lib/initiatives";
 import {
@@ -276,16 +276,6 @@ export default async function PageProgramme() {
                     {j.date}
                   </span>
                 </h2>
-                {j.lignes.length > 0 && (
-                  <Link
-                    href={`/carte?couche=maraude&jour=${j.jour}`}
-                    aria-label={`Les maraudes du ${j.jour.toLowerCase()} sur la carte`}
-                    className="inline-flex h-9 flex-shrink-0 items-center gap-1.5 rounded-full border border-sable-fonce bg-papier px-3 text-[13.5px] font-bold text-encre hover:border-or hover:bg-or-pale xl:w-9 xl:justify-center xl:px-0"
-                  >
-                    <IconeCarte className="h-4 w-4 text-coeur" aria-hidden />
-                    <span className="xl:sr-only">Carte</span>
-                  </Link>
-                )}
               </div>
               {j.lignes.length > 0 ? (
                 <ul className={CADRE}>

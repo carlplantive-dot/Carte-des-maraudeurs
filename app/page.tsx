@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Clock, HeartHandshake, Map, MapPin, Phone, Search } from "lucide-react";
+import { CalendarDays, Clock, HeartHandshake, MapPin, Phone, Search } from "lucide-react";
 import Toits from "@/components/brand/Toits";
 import { genreAction } from "@/components/carte/lieux";
 import { PastilleCategorie, StatutAction } from "@/components/ui/CarteAction";
@@ -162,9 +162,9 @@ export default async function Accueil() {
             {programme.titre === "Demain" ? "Les maraudes de demain" : "Les maraudes du jour"}
           </h2>
           <div className="my-3.5 flex flex-wrap gap-2">
-            <Link href={`/carte?couche=maraude&jour=${programme.jour}`} className={PUCE}>
-              <Map className="h-[17px] w-[17px]" aria-hidden />
-              Sur la carte
+            <Link href="/programme" className={PUCE}>
+              <CalendarDays className="h-[17px] w-[17px]" aria-hidden />
+              Toute la semaine
             </Link>
           </div>
           {programme.actions.length > 0 ? (

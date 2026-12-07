@@ -29,7 +29,6 @@ export const UNITE_CONTACTS: Partial<Record<CanalId, [string, string]>> = {
 
 /** La couche de la carte qui montre les contacts d'un canal. */
 export const CARTE_DU_CANAL: Partial<Record<CanalId, string>> = {
-  coordination: "/carte?couche=maraude&vue=carte",
   associations: "/carte?vue=carte",
   paroisses: "/carte?couche=paroisse&vue=carte",
   commercants: "/carte?couche=commerce&vue=carte",
