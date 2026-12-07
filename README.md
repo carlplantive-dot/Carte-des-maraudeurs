@@ -1,38 +1,36 @@
-# Cœur de Paris
+# Veille Paris Centre
 
-> « Au cœur de Paris, des portes ouvertes, des mains tendues, des cœurs qui veillent. »
+> « De Châtelet à Notre-Dame, veillons ensemble sur ceux qui vivent dans nos rues. »
 
-**Cœur de Paris** réunit en un seul lieu tous ceux qui veillent sur les personnes
-de la rue au Châtelet et alentours — Les Halles, Beaubourg, le Marais, l'Hôtel de
-Ville, l'île de la Cité et l'île Saint-Louis : associations, maraudeurs,
-commerçants, paroisses et voisins.
+**Veille Paris Centre** est l'application des maraudeurs du cœur de Paris
+(Châtelet, Les Halles, Beaubourg, le Marais, l'Hôtel de Ville, les îles). Elle
+répond à deux besoins : **trouver une aide** pour orienter une personne, et
+**coordonner les maraudes** du quartier.
 
-Chaque hiver, Cœur de Paris organise **le Noël des sans-abris**.
+Elle est tirée de *Cœur de Paris*, qui reste en ligne telle quelle sur sa propre
+branche (`claude/admiring-meitner-9leyyi`). Les deux applis partagent le fil de
+coordination quand elles utilisent la même base Redis.
 
-## Ce que propose le site
+## Ce que propose l'application
 
 | Page | Rôle |
 | --- | --- |
-| `/` | Accueil : la formule, le bouton « Trouver une aide » et les numéros clés, l'événement à venir, les maraudes du jour, « Je veux aider », les paroisses, les intentions de prière. |
-| `/aide` | « Trouver une aide » : deux questions (le besoin, le moment), puis la liste filtrée. |
-| `/carte` | La liste (la moitié de l'écran sur ordinateur) et la carte : recherche, familles, besoins, moment (en ce moment, aujourd'hui, un jour de la semaine), « autour de moi ». Sur téléphone, la liste d'abord. Paramètres d'adresse : `aide=repas,douche`, `quand=aujourdhui`, `jour=Lundi`, `couche=maraude`, `q=…`, `vue=liste\|carte`. |
-| `/horaires` | Le programme de la semaine des maraudes, repas et accueils, jour par jour. |
+| `/` | Accueil : la formule, « Trouver une aide », « Programme des maraudes », les numéros d'urgence et les maraudes du jour. |
+| `/aide` | « Trouver une aide » : deux questions (le besoin, le moment), puis la liste filtrée et la carte. |
+| `/carte` | La liste et la carte : recherche, familles, besoins, moment, « autour de moi ». Paramètres d'adresse : `aide=repas,douche`, `quand=aujourdhui`, `jour=Lundi`, `couche=maraude`, `q=…`, `vue=liste\|carte`. |
+| `/programme` | Le programme des maraudes sur 7 jours, jour par jour, avec ce qui est en cours. |
+| `/coordination` | La coordination des maraudes : « Ce soir » (zones couvertes, équipes, repas, à suivre) et « Fil » (messages des maraudeurs). |
+| `/coordination/contacts` | Les contacts publics des maraudeurs du fil. |
 | `/contacts` | Les numéros d'urgence et l'annuaire des organismes à contacter. |
-| `/echanges` | Un canal par famille d'acteurs (maraudes, paroisses, commerçants, donateurs), avec leurs contacts publics, plus « Tout le quartier » et « Préparer le Noël ». |
-| `/evenements` | Les événements à venir : le Noël des sans-abris et ceux ajoutés dans `data/evenements.ts`. |
-| `/commerces` | Le carnet d'adresses des commerces qui donnent, et le formulaire pour en inscrire un. |
-| `/signaler` | Signaler un besoin. Pour une personne, le signalement part à l'espace des maraudes (jamais public) ; pour une structure, il est affiché à tous, avec suivi « Je m'en occupe » / « Résolu ». |
-| `/espace-maraudes` | L'espace des maraudes (code `CODE_MARAUDES`) : les signalements de personnes avec le lieu, la prise en charge, l'inscription aux alertes par e-mail. |
-| `/paroisses` | Les paroisses du cœur de Paris, leurs actions, et le canal de dialogue avec elles. |
-| `/prieres` | Le lieu de dépôt des intentions de prière : mur des intentions, bougies, « Je prie pour cette intention ». |
-| `/noel` | Le Noël des sans-abris : compte à rebours, programme, dons utiles, inscription des bénévoles. |
-| `/aider` | « Je veux aider » : participer à des maraudes, à un événement, devenir donateur, inscrire un organisme. |
 | `/action/[id]` | La fiche détaillée d'une action solidaire, avec sa date de vérification et « Signaler une erreur ». |
-| `/charte` | Les règles des espaces d'échange et la politique de données. |
+| `/charte` | Les règles de la coordination et la politique de données. |
 | `/admin` | La modération (accès par code). |
 
-Le site s'installe comme une application sur téléphone (PWA) et garde les pages
-essentielles (horaires, contacts, aide, urgences) consultables hors connexion.
+Les anciennes adresses de Cœur de Paris (`/horaires`, `/echanges`, `/signaler`…)
+sont redirigées dans `next.config.ts`.
+
+L'application s'installe sur téléphone (PWA) et garde les pages essentielles
+(programme, contacts, aide, urgences) consultables hors connexion.
 
 ## Démarrer en local
 
@@ -66,12 +64,17 @@ npm run build
 
 ### Mise en ligne sur Vercel
 
-Cœur de Paris est publié par un projet Vercel dédié, **coeur-de-paris**
-(<https://coeur-de-paris.vercel.app>), relié à ce dépôt. Sa branche de production
-(*Settings → Environments → Production → Branch Tracking*) est
-`claude/admiring-meitner-9leyyi` : chaque envoi sur cette branche met le site à
-jour. L'ancien site (projet *carte-des-maraudeurs*, branche `main`) n'est pas
-touché : ne pas fusionner cette branche dans `main` tant qu'il doit rester en ligne.
+Veille Paris Centre est publiée par le projet Vercel **veille-paris-centre**
+(<https://veille-paris-centre.vercel.app>), relié à ce dépôt. Sa branche de
+production (*Settings → Environments → Production → Branch Tracking*) est
+`claude/project-thread-lqycea` : chaque envoi sur cette branche met l'appli à jour.
+Cœur de Paris (projet *coeur-de-paris*, branche `claude/admiring-meitner-9leyyi`)
+et l'ancien site (projet *carte-des-maraudeurs*, branche `main`) ne sont pas
+touchés : ne jamais fusionner cette branche dans les leurs.
+
+Pour partager la coordination avec Cœur de Paris, le projet reprend les mêmes
+variables Redis et le même `ADMIN_TOKEN`. Les variables d'e-mail restent sur
+Cœur de Paris seulement, pour que le récapitulatif du soir ne parte pas deux fois.
 
 Pour (re)créer un tel projet :
 
