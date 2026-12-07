@@ -36,9 +36,9 @@ function programmeDuJour(actions: Maraude[]) {
 }
 
 const NUMEROS = [
-  { n: "115", t: "Mise à l’abri" },
-  { n: "15", t: "Urgence médicale" },
-  { n: "112", t: "Tout téléphone" },
+  { n: "115", t: "Mise à l’abri", c: "Abri" },
+  { n: "15", t: "Urgence médicale", c: "Samu" },
+  { n: "112", t: "Tout téléphone", c: "Urgences" },
 ];
 
 /** Petit titre en capitales des sections. */
@@ -73,7 +73,7 @@ export default async function Accueil() {
           en gris clair, « ensemble » en or, « veillons ensemble… » en grand), les quartiers en signature, les trois boutons, les numéros d'urgence et les toits.
           Il remplit l'écran ; l'aube fait ensuite le passage vers le clair. */}
       <section className="premier-ecran flex flex-col overflow-hidden bg-nuit text-center text-white">
-        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-6 px-5 pb-[3svh] pt-6 sm:gap-8 sm:pt-7 sm:pt-12 lg:gap-[clamp(1rem,3.2svh,2rem)] lg:py-[clamp(0.75rem,3svh,2.5rem)]">
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-6 px-5 pb-2 pt-[7svh] sm:gap-8 sm:pt-7 sm:pt-12 lg:gap-[clamp(1rem,3.2svh,2rem)] lg:py-[clamp(0.75rem,3svh,2.5rem)]">
           <div className="flex flex-col items-center gap-2.5 sm:gap-6 lg:gap-[clamp(0.6rem,2.4svh,1.5rem)]">
             <h1 className="flex max-w-[360px] flex-col items-center gap-2 text-balance font-display sm:max-w-3xl sm:gap-3">
               <span className="text-[18px] font-bold leading-[1.3] tracking-[-0.01em] text-white/65 sm:text-[24px] lg:text-[clamp(18px,3.2svh,24px)]">
@@ -119,22 +119,24 @@ export default async function Accueil() {
               </Link>
             </div>
           </div>
-          <div className="flex w-full max-w-sm flex-col gap-1.5 pt-1">
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-nuit-texte">Numéros d’urgence</h2>
-            <div className="grid grid-cols-3 gap-2">
+          <div className="flex w-full flex-col gap-1.5">
+            <h2 className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-nuit-texte/80">Numéros d’urgence</h2>
+            <div className="grid grid-cols-3 gap-1.5 sm:mx-auto sm:max-w-md">
               {NUMEROS.map((u) => (
                 <a
                   key={u.n}
                   href={`tel:${u.n}`}
-                  className="flex flex-col items-center gap-0.5 rounded-xl border border-white/15 bg-white/[0.06] px-1 py-1.5 transition-colors hover:border-white/30 hover:bg-white/[0.12]"
+                  aria-label={`Appeler le ${u.n}, ${u.t}`}
+                  title={u.t}
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2 transition-colors hover:border-white/30 hover:bg-white/[0.12]"
                 >
-                  <span className="flex items-center gap-1.5 text-[18px] font-bold leading-none">
+                  <span className="flex items-center gap-1 text-[16px] font-bold leading-none">
                     <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-coeur" aria-hidden>
                       <Phone className="h-2.5 w-2.5" />
                     </span>
                     {u.n}
                   </span>
-                  <span className="text-[11.5px] text-nuit-texte">{u.t}</span>
+                  <span className="text-[11px] leading-[1.1] text-nuit-texte text-left">{u.c}</span>
                 </a>
               ))}
             </div>
