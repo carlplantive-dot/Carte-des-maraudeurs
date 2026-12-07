@@ -80,7 +80,7 @@ export default async function Accueil() {
                 Dans le cœur de Paris,
               </span>
               <span className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[3.1rem] lg:text-[clamp(2.2rem,6.2svh,3.5rem)]">
-                veillons <span className="text-or-vif">ensemble</span> sur nos amis qui vivent dans la rue.
+                Veillons <span className="text-or-vif">ensemble</span> sur nos amis qui vivent dans la rue.
               </span>
             </h1>
             <p className="text-[12.5px] font-semibold leading-[1.55] tracking-[0.01em] text-white/55 sm:text-[14px]">
