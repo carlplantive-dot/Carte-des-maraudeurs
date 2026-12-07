@@ -72,6 +72,7 @@ export function CarteZones({
   onZone,
   onLieu,
   viewBox,
+  remplir = false,
   echelle = 1,
   titre = "Schéma des zones du secteur",
   className = "",
@@ -95,6 +96,8 @@ export function CarteZones({
   onZone?: (z: ZoneId) => void;
   onLieu?: (id: string) => void;
   viewBox?: string;
+  /** Remplit son cadre (carte agrandie) au lieu de prendre la hauteur du schéma. */
+  remplir?: boolean;
   /** < 1 quand on zoome : pastilles et noms gardent leur taille à l'écran. */
   echelle?: number;
   titre?: string;
@@ -141,7 +144,7 @@ export function CarteZones({
   return (
     <svg
       viewBox={viewBox ?? `0 0 ${L} ${H}`}
-      className={`block ${viewBox ? "h-full w-full" : "h-auto w-full"} ${className}`}
+      className={`block w-full ${remplir ? "h-full" : "h-auto"} ${className}`}
       role={onZone || onLieu ? "group" : "img"}
       aria-label={titre}
     >
@@ -588,54 +591,56 @@ export function OngletSoir({
       )}
 
       <div className="flex flex-col gap-3">
-        <div className="flex items-start gap-3 px-1">
-          <div className="min-w-0 flex-1">
-            <p className="text-[14px] text-encre-douce">{maintenant ? jourEtHeure(maintenant) : "Ce soir"}</p>
-            <h2 className="font-display text-[20px] font-extrabold leading-tight text-nuit">{titre}</h2>
+        <div className="flex flex-col gap-1 px-1">
+          <div className="flex items-center gap-2">
+            <p className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 text-[13.5px] text-encre-douce">
+              <span>{maintenant ? jourEtHeure(maintenant) : "Ce soir"}</span>
+              {horsLigne ? (
+                <span className="flex items-center gap-1 rounded-full bg-creme-fonce px-2 py-0.5 text-[12.5px] font-bold text-encre">
+                  <WifiOff className="h-3 w-3" aria-hidden />
+                  Hors ligne{majLe ? ` · ${heureParis(majLe)}` : ""}
+                </span>
+              ) : (
+                <span className="flex items-center gap-1 text-[12.5px] font-semibold">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#3FAE6A]" aria-hidden />À jour
+                </span>
+              )}
+            </p>
+            <div role="radiogroup" aria-label="Période" className="flex flex-shrink-0 rounded-full border border-sable bg-creme-fonce p-0.5">
+              {(
+                [
+                  ["jour", "Aujourd’hui", "toute la journée"],
+                  ["soir", "Ce soir", "départs dès 17 h 30"],
+                ] as const
+              ).map(([p, nom, detail]) => (
+                <button
+                  key={p}
+                  type="button"
+                  role="radio"
+                  aria-checked={periode === p}
+                  aria-label={`${nom}, ${detail}`}
+                  title={detail}
+                  onClick={() => onPeriode(p)}
+                  className={`h-9 rounded-full px-3 text-[14px] font-bold transition-colors ${
+                    periode === p ? "bg-nuit text-white shadow-sm" : "text-encre-douce hover:text-nuit"
+                  }`}
+                >
+                  {nom}
+                </button>
+              ))}
+            </div>
           </div>
-          {horsLigne ? (
-            <span className="mt-0.5 flex flex-shrink-0 items-center gap-1.5 rounded-full bg-creme-fonce px-2.5 py-1 text-[13px] font-bold text-encre">
-              <WifiOff className="h-3.5 w-3.5" aria-hidden />
-              Hors ligne{majLe ? ` · ${heureParis(majLe)}` : ""}
-            </span>
-          ) : (
-            <span className="mt-1 flex flex-shrink-0 items-center gap-1.5 text-[13px] font-semibold text-encre-douce">
-              <span className="h-2 w-2 rounded-full bg-[#3FAE6A]" aria-hidden />À jour
-            </span>
-          )}
+          <h2 className="font-display text-[20px] font-extrabold leading-tight text-nuit">{titre}</h2>
         </div>
 
-        <div role="radiogroup" aria-label="Période" className="grid grid-cols-2 gap-1 rounded-full border border-sable bg-creme-fonce p-1">
-          {(
-            [
-              ["jour", "Aujourd’hui", "toute la journée"],
-              ["soir", "Ce soir", "dès 17 h 30"],
-            ] as const
-          ).map(([p, nom, detail]) => (
-            <button
-              key={p}
-              type="button"
-              role="radio"
-              aria-checked={periode === p}
-              onClick={() => onPeriode(p)}
-              className={`flex h-11 items-center justify-center gap-1.5 rounded-full text-[15px] font-bold transition-colors ${
-                periode === p ? "bg-nuit text-white shadow-sm" : "text-encre-douce hover:text-nuit"
-              }`}
-            >
-              {nom}
-              <span className={`text-[12.5px] font-semibold ${periode === p ? "text-nuit-texte" : "text-encre-pale"}`}>{detail}</span>
-            </button>
-          ))}
-        </div>
-
-        <section aria-labelledby="titre-qui" className="rounded-[18px] border border-sable bg-papier p-2.5 lg:p-4">
+        <section aria-labelledby="titre-qui" className="overflow-hidden rounded-[18px] border border-sable bg-papier">
           <h2 id="titre-qui" className="sr-only">
             Qui passe où {quand}
           </h2>
           <button
             type="button"
             onClick={() => setAgrandie(true)}
-            className="relative block w-full overflow-hidden rounded-[12px] text-left outline-none focus-visible:ring-4 focus-visible:ring-or/40"
+            className="relative block w-full overflow-hidden border-b border-sable text-left outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-or/40"
             aria-label={`Agrandir la carte : qui passe où ${quand}`}
           >
             <CarteZones
@@ -643,6 +648,7 @@ export function OngletSoir({
               itineraires={equipes}
               lieux={couverture.lieux}
               nomsZones={false}
+              viewBox={`0 -8 ${L} 338`}
               marqueurs={verrouille ? {} : marqueurs}
               titre={`Les zones et les lieux clés du secteur, et qui y passe ${quand}`}
             />
@@ -651,7 +657,7 @@ export function OngletSoir({
               Agrandir
             </span>
           </button>
-          <div className="mt-2.5 flex flex-col gap-2.5 px-0.5">
+          <div className="flex flex-col gap-2.5 px-3 py-2.5 lg:px-4">
             {lieuxSansPassage.length > 0 && lieuxSansPassage.length < LIEUX_CLES.length && (
               <button
                 type="button"
@@ -675,7 +681,7 @@ export function OngletSoir({
             )}
           </div>
           {prevues.length > 0 && (
-            <div className="mt-2.5 border-t border-sable pt-2">
+            <div className="mx-3 border-t border-sable pb-1.5 pt-2 lg:mx-4">
               <p className="text-[12.5px] font-bold uppercase tracking-[0.08em] text-encre-douce">Prévues d’après les fiches</p>
               <ul>
                 {prevues.map((t) => (
@@ -969,6 +975,7 @@ function CarteAgrandie({
           {taille.l > 0 && (
             <CarteZones
               viewBox={`${courante.x} ${courante.y} ${courante.w} ${courante.h}`}
+              remplir
               echelle={echelle}
               couleurs={couverture.couleurs}
               itineraires={equipes}
