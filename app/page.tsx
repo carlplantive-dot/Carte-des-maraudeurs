@@ -73,7 +73,7 @@ export default async function Accueil() {
           en or, « veillons ensemble… » en grand), les quartiers en signature, les trois boutons, les numéros d'urgence et les toits.
           Il remplit l'écran ; l'aube fait ensuite le passage vers le clair. */}
       <section className="premier-ecran flex flex-col overflow-hidden bg-nuit text-center text-white">
-        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-6 px-5 pb-[8svh] pt-4 sm:gap-8 sm:pt-7 sm:pt-12 lg:gap-[clamp(1rem,3.2svh,2rem)] lg:py-[clamp(0.75rem,3svh,2.5rem)]">
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-6 px-5 pb-[3svh] pt-6 sm:gap-8 sm:pt-7 sm:pt-12 lg:gap-[clamp(1rem,3.2svh,2rem)] lg:py-[clamp(0.75rem,3svh,2.5rem)]">
           <div className="flex flex-col items-center gap-2.5 sm:gap-6 lg:gap-[clamp(0.6rem,2.4svh,1.5rem)]">
             <h1 className="flex max-w-[360px] flex-col items-center gap-2 text-balance font-display sm:max-w-3xl sm:gap-3">
               <span className="text-[18px] font-bold leading-[1.3] tracking-[-0.01em] text-or-vif sm:text-[24px] lg:text-[clamp(18px,3.2svh,24px)]">
@@ -119,22 +119,22 @@ export default async function Accueil() {
               </Link>
             </div>
           </div>
-          <div className="flex w-full max-w-md flex-col gap-2 pt-1">
+          <div className="flex w-full max-w-sm flex-col gap-1.5 pt-1">
             <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-nuit-texte">Numéros d’urgence</h2>
             <div className="grid grid-cols-3 gap-2">
               {NUMEROS.map((u) => (
                 <a
                   key={u.n}
                   href={`tel:${u.n}`}
-                  className="flex flex-col items-center gap-1 rounded-2xl border border-white/15 bg-white/[0.06] px-1 py-2.5 transition-colors hover:border-white/30 hover:bg-white/[0.12]"
+                  className="flex flex-col items-center gap-0.5 rounded-xl border border-white/15 bg-white/[0.06] px-1 py-1.5 transition-colors hover:border-white/30 hover:bg-white/[0.12]"
                 >
-                  <span className="flex items-center gap-1.5 text-[22px] font-bold leading-none">
-                    <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-coeur" aria-hidden>
-                      <Phone className="h-3 w-3" />
+                  <span className="flex items-center gap-1.5 text-[18px] font-bold leading-none">
+                    <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-coeur" aria-hidden>
+                      <Phone className="h-2.5 w-2.5" />
                     </span>
                     {u.n}
                   </span>
-                  <span className="text-[12.5px] text-nuit-texte">{u.t}</span>
+                  <span className="text-[11.5px] text-nuit-texte">{u.t}</span>
                 </a>
               ))}
             </div>
