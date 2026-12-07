@@ -105,6 +105,8 @@ export interface EquipeSoir {
   lieux: string[];
   depart?: string;
   creeLe: string;
+  /** Départ à partir de 17 h 30 (ou dans la nuit). */
+  soir: boolean;
 }
 
 /** Une équipe qui passe à un lieu clé : annoncé tel quel, ou seulement par sa zone. */
@@ -124,30 +126,56 @@ export function passagesLieu(equipes: EquipeSoir[], lieu: LieuCle): PassageLieu[
   return passages;
 }
 
-/** Un itinéraire compte pour la soirée pendant 16 heures. */
-const DUREE_SOIREE_MS = 16 * 3_600_000;
+/** « Aujourd'hui » : toutes les maraudes annoncées depuis 6 h ; « Ce soir » : celles qui partent à partir de 17 h 30. */
+export type Periode = "jour" | "soir";
 
-/** Les itinéraires annoncés ce soir : la dernière annonce de chaque équipe, et la couleur de chaque zone. */
-export function couvertureDuSoir(messages: Message[], maintenant = Date.now()) {
-  const limite = maintenant - DUREE_SOIREE_MS;
+/** 17 h 30 et après, ou avant 6 h (la nuit qui suit). */
+export function heureDuSoir(minutes: number): boolean {
+  return minutes >= 17 * 60 + 30 || minutes < 6 * 60;
+}
+
+/** La période qui s'ouvre d'elle-même : « Ce soir » à partir de 17 h 30, sinon « Aujourd'hui ». */
+export function periodeDuMoment(maintenant = Date.now()): Periode {
+  return heureDuSoir(minutesParis(maintenant)) ? "soir" : "jour";
+}
+
+/**
+ * Les itinéraires annoncés aujourd'hui (depuis 6 h, heure de Paris) : la
+ * dernière annonce de chaque équipe pour la journée et pour le soir (une
+ * équipe peut faire les deux), et la couleur de chaque zone. `periode` :
+ * « soir » ne garde que les départs à partir de 17 h 30.
+ */
+export function couvertureDuSoir(messages: Message[], maintenant = Date.now(), periode: Periode = "soir") {
+  const depuis6h = (minutesParis(maintenant) - 6 * 60 + 24 * 60) % (24 * 60);
+  const limite = maintenant - depuis6h * 60_000 - 60_000;
   const parEquipe = new Map<string, EquipeSoir>();
+  const couleurEquipe = new Map<string, string>();
   for (const m of messages) {
     const zones = zonesConnues(m.zones);
     if (m.type !== "trajet" || !zones.length || Date.parse(m.creeLe) < limite) continue;
+    const depart = m.depart ? minutesDe(m.depart) : minutesParis(Date.parse(m.creeLe));
+    const soir = heureDuSoir(depart);
+    if (periode === "soir" && !soir) continue;
     const nom = m.organisation || m.auteur;
     const cle = nom.toLowerCase();
-    const avant = parEquipe.get(cle);
-    parEquipe.set(cle, {
+    if (!couleurEquipe.has(cle)) couleurEquipe.set(cle, COULEURS_EQUIPES[couleurEquipe.size % COULEURS_EQUIPES.length]);
+    parEquipe.set(`${cle}|${soir ? "soir" : "jour"}`, {
       nom,
       auteur: m.auteur,
-      couleur: avant?.couleur ?? COULEURS_EQUIPES[parEquipe.size % COULEURS_EQUIPES.length],
+      couleur: couleurEquipe.get(cle)!,
       zones,
       lieux: lieuxConnus(m.lieux),
       depart: m.depart,
       creeLe: m.creeLe,
+      soir,
     });
   }
-  const equipes = [...parEquipe.values()];
+  // Dans l'ordre des départs (la nuit après le soir).
+  const ordre = (e: EquipeSoir) => {
+    const t = e.depart ? minutesDe(e.depart) : minutesParis(Date.parse(e.creeLe));
+    return t < 6 * 60 ? t + 24 * 60 : t;
+  };
+  const equipes = [...parEquipe.values()].sort((a, b) => ordre(a) - ordre(b));
   const couleurs: Partial<Record<ZoneId, string>> = {};
   for (const e of equipes) for (const z of e.zones) couleurs[z] = e.couleur;
   const sansPassage = ZONES.filter((z) => !couleurs[z.id]);

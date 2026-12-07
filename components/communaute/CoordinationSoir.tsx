@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronDown, ChevronRight, HandHelping, KeyRound, Lock, MapPin, Maximize2, Minus, Phone, Plus, Route, Soup, TriangleAlert, Users, WifiOff, X } from "lucide-react";
 import { type ElementSuivi, ListeASuivre } from "@/components/communaute/Coordination";
 import Feuille from "@/components/ui/Feuille";
-import { etatRepas, type EquipeSoir, heureCourte, minutesParis, type PassageLieu, passagesLieu } from "@/data/coordination";
+import { etatRepas, type EquipeSoir, heureCourte, minutesParis, type PassageLieu, passagesLieu, type Periode } from "@/data/coordination";
 import { LIEU, LIEUX_CLES, type LieuCle } from "@/data/lieux";
 import { AXES, COURT_ZONE, HAUTEUR_SCHEMA as H, LARGEUR_SCHEMA as L, NOM_ZONE, SEINE, ZONES, type Zone, type ZoneId } from "@/data/zones";
 import { requete } from "@/lib/client/requete";
@@ -237,7 +237,7 @@ export function CarteZones({
               fontFamily="var(--font-source), sans-serif"
               fontSize={10.5 * k}
               fontWeight="700"
-              fill={nuit ? (choisi ? "#EEBA4A" : "#E4E8F1") : passages.length || choisi ? "#15203B" : "#A51B22"}
+              fill={nuit ? (choisi ? "#EEBA4A" : "#E4E8F1") : passages.length || choisi ? "#15203B" : "#6D5F58"}
               stroke={nuit ? "#0B1428" : "#FFFFFF"}
               strokeWidth={3 * k}
               paintOrder="stroke"
@@ -519,6 +519,8 @@ function SignalementsReserves({ suivi }: { suivi: SuiviSignalements }) {
 export function OngletSoir({
   couverture,
   monEquipe,
+  periode,
+  onPeriode,
   tournees,
   repas,
   maintenant,
@@ -540,6 +542,8 @@ export function OngletSoir({
 }: {
   couverture: Couverture;
   monEquipe?: EquipeSoir;
+  periode: Periode;
+  onPeriode: (p: Periode) => void;
   tournees: Tournee[];
   repas: RepasDuJour[];
   maintenant: number | null;
@@ -561,6 +565,8 @@ export function OngletSoir({
   enCours: string | null;
 }) {
   const { equipes, lieuxSansPassage } = couverture;
+  const prevues = periode === "soir" ? tournees.filter((t) => t.soir) : tournees;
+  const quand = periode === "soir" ? "ce soir" : "aujourd’hui";
   const couverts = LIEUX_CLES.length - lieuxSansPassage.length;
   const [agrandie, setAgrandie] = useState(false);
   const [lieuVise, setLieuVise] = useState<string>();
@@ -569,7 +575,9 @@ export function OngletSoir({
   const nbASuivre = verrouille ? compteASuivre : suivis.length + reserves;
   const titre = equipes.length
     ? `${pluriel(equipes.length, "équipe")} · ${couverts} lieu${couverts > 1 ? "x" : ""} clé${couverts > 1 ? "s" : ""} sur ${LIEUX_CLES.length}`
-    : "Aucun itinéraire annoncé";
+    : periode === "soir"
+      ? "Aucun itinéraire annoncé ce soir"
+      : "Aucun itinéraire annoncé aujourd’hui";
 
   return (
     <div className="mx-auto grid max-w-[760px] grid-cols-[minmax(0,1fr)] gap-4 lg:max-w-[1120px] lg:grid-cols-2 lg:items-start lg:gap-6">
@@ -597,15 +605,38 @@ export function OngletSoir({
           )}
         </div>
 
+        <div role="radiogroup" aria-label="Période" className="grid grid-cols-2 gap-1 rounded-full border border-sable bg-creme-fonce p-1">
+          {(
+            [
+              ["jour", "Aujourd’hui", "toute la journée"],
+              ["soir", "Ce soir", "dès 17 h 30"],
+            ] as const
+          ).map(([p, nom, detail]) => (
+            <button
+              key={p}
+              type="button"
+              role="radio"
+              aria-checked={periode === p}
+              onClick={() => onPeriode(p)}
+              className={`flex h-11 items-center justify-center gap-1.5 rounded-full text-[15px] font-bold transition-colors ${
+                periode === p ? "bg-nuit text-white shadow-sm" : "text-encre-douce hover:text-nuit"
+              }`}
+            >
+              {nom}
+              <span className={`text-[12.5px] font-semibold ${periode === p ? "text-nuit-texte" : "text-encre-pale"}`}>{detail}</span>
+            </button>
+          ))}
+        </div>
+
         <section aria-labelledby="titre-qui" className="rounded-[18px] border border-sable bg-papier p-2.5 lg:p-4">
           <h2 id="titre-qui" className="sr-only">
-            Qui passe où ce soir
+            Qui passe où {quand}
           </h2>
           <button
             type="button"
             onClick={() => setAgrandie(true)}
             className="relative block w-full overflow-hidden rounded-[12px] text-left outline-none focus-visible:ring-4 focus-visible:ring-or/40"
-            aria-label="Agrandir la carte : qui passe où ce soir"
+            aria-label={`Agrandir la carte : qui passe où ${quand}`}
           >
             <CarteZones
               couleurs={couverture.couleurs}
@@ -613,7 +644,7 @@ export function OngletSoir({
               lieux={couverture.lieux}
               nomsZones={false}
               marqueurs={verrouille ? {} : marqueurs}
-              titre="Les zones et les lieux clés du secteur, et qui y passe ce soir"
+              titre={`Les zones et les lieux clés du secteur, et qui y passe ${quand}`}
             />
             <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-nuit/90 px-2.5 py-1.5 text-[13px] font-bold text-white shadow">
               <Maximize2 className="h-3.5 w-3.5" aria-hidden />
@@ -621,41 +652,33 @@ export function OngletSoir({
             </span>
           </button>
           <div className="mt-2.5 flex flex-col gap-2.5 px-0.5">
-            {lieuxSansPassage.length ? (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-0.5 text-[13.5px] font-bold text-coeur-fonce">Personne ce soir :</span>
-                {lieuxSansPassage.map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => {
-                      setLieuVise(l.id);
-                      setAgrandie(true);
-                    }}
-                    className="rounded-full border border-coeur-bord bg-coeur-pale px-2.5 py-1 text-[13.5px] font-semibold leading-none text-coeur-fonce hover:border-coeur"
-                  >
-                    {l.court}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="text-[14px] font-bold text-sauge-fonce">Tous les lieux clés ont une équipe ce soir.</p>
+            {lieuxSansPassage.length > 0 && lieuxSansPassage.length < LIEUX_CLES.length && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLieuVise(lieuxSansPassage[0].id);
+                  setAgrandie(true);
+                }}
+                className="truncate text-left text-[13.5px] leading-snug text-encre-douce"
+              >
+                <strong className="font-bold text-coeur-fonce">Personne {quand} :</strong> {lieuxSansPassage.map((l) => l.court).join(", ")}
+              </button>
             )}
             {equipes.length > 0 ? (
               <ul className="flex flex-col gap-2.5 border-t border-sable pt-2.5">
                 {equipes.map((e) => (
-                  <LigneEquipe key={e.nom} e={e} moi={e === monEquipe} />
+                  <LigneEquipe key={`${e.nom}-${e.creeLe}`} e={e} moi={e === monEquipe} />
                 ))}
               </ul>
             ) : (
-              <p className="border-t border-sable pt-2.5 text-[14px] leading-snug text-encre-douce">Personne n’a encore annoncé son itinéraire ce soir.</p>
+              <p className="border-t border-sable pt-2.5 text-[14px] leading-snug text-encre-douce">Personne n’a encore annoncé son itinéraire {quand}.</p>
             )}
           </div>
-          {tournees.length > 0 && (
+          {prevues.length > 0 && (
             <div className="mt-2.5 border-t border-sable pt-2">
               <p className="text-[12.5px] font-bold uppercase tracking-[0.08em] text-encre-douce">Prévues d’après les fiches</p>
               <ul>
-                {tournees.map((t) => (
+                {prevues.map((t) => (
                   <li key={t.id}>
                     <Link href={`/action/${t.id}`} className="flex gap-2.5 py-1.5 text-[14px] leading-snug hover:text-nuit">
                       <span className="w-[48px] flex-shrink-0 font-display font-extrabold text-nuit">{t.heure}</span>
@@ -672,6 +695,7 @@ export function OngletSoir({
         {agrandie && (
           <CarteAgrandie
             couverture={couverture}
+            quand={quand}
             marqueurs={verrouille ? {} : marqueurs}
             lieuInitial={lieuVise}
             verrouille={verrouille}
@@ -780,6 +804,7 @@ function vueEntiere(cl: number, ch: number): Vue {
  */
 function CarteAgrandie({
   couverture,
+  quand,
   marqueurs,
   lieuInitial,
   verrouille,
@@ -788,6 +813,8 @@ function CarteAgrandie({
   onPasser,
 }: {
   couverture: Couverture;
+  /** « ce soir » ou « aujourd’hui » */
+  quand: string;
   marqueurs: Partial<Record<ZoneId, string>>;
   lieuInitial?: string;
   verrouille: boolean;
@@ -914,12 +941,12 @@ function CarteAgrandie({
   const bouton = "flex h-11 w-11 items-center justify-center text-nuit hover:bg-creme";
 
   return (
-    <div className="fixed inset-0 z-[1400] flex items-stretch justify-center lg:items-center lg:p-6" role="dialog" aria-modal="true" aria-label="Qui passe où ce soir">
+    <div className="fixed inset-0 z-[1400] flex items-stretch justify-center lg:items-center lg:p-6" role="dialog" aria-modal="true" aria-label={`Qui passe où ${quand}`}>
       <button type="button" className="absolute inset-0 hidden bg-nuit-profonde/60 lg:block" onClick={onFermer} aria-label="Fermer" tabIndex={-1} />
       <div className="relative flex h-full w-full flex-col overflow-hidden bg-nuit lg:h-[min(92dvh,900px)] lg:max-w-3xl lg:rounded-[24px]">
         <div className="flex items-center gap-3 px-4 pb-2.5 pt-[calc(10px+env(safe-area-inset-top))] text-white lg:pt-3">
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-[19px] font-extrabold leading-tight">Qui passe où ce soir</h2>
+            <h2 className="font-display text-[19px] font-extrabold leading-tight">Qui passe où {quand}</h2>
             <p className="text-[13px] text-nuit-texte">Pincez pour zoomer, touchez un lieu.</p>
           </div>
           <button type="button" onClick={onFermer} className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-nuit-claire hover:bg-[#2C3C6A]" aria-label="Fermer">
@@ -981,7 +1008,7 @@ function CarteAgrandie({
               {(lieuChoisi ? passages.map((p) => p.equipe) : passagesZone).length ? (
                 <ul className="flex flex-col gap-1.5">
                   {(lieuChoisi ? passages.map((p) => p.equipe) : passagesZone).map((e) => (
-                    <li key={e.nom} className="flex items-baseline gap-2 text-[15px] leading-snug">
+                    <li key={`${e.nom}-${e.creeLe}`} className="flex items-baseline gap-2 text-[15px] leading-snug">
                       <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ background: e.couleur }} aria-hidden />
                       <span>
                         <strong className="font-bold">{e.nom}</strong>
@@ -994,7 +1021,7 @@ function CarteAgrandie({
                   ))}
                 </ul>
               ) : (
-                <p className="text-[15px] font-semibold text-coeur-fonce">Personne n’a annoncé de passage ici ce soir.</p>
+                <p className="text-[15px] font-semibold text-coeur-fonce">Personne n’a annoncé de passage ici {quand}.</p>
               )}
               <div className="mt-1 flex gap-2">
                 {!verrouille && (
@@ -1018,9 +1045,9 @@ function CarteAgrandie({
             </div>
           ) : (
             <div className="flex flex-col gap-2.5">
-              {lieuxSansPassage.length ? (
+              {lieuxSansPassage.length === LIEUX_CLES.length ? null : lieuxSansPassage.length ? (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="mr-0.5 text-[13.5px] font-bold text-coeur-fonce">Personne ce soir :</span>
+                  <span className="mr-0.5 text-[13.5px] font-bold text-coeur-fonce">Personne {quand} :</span>
                   {lieuxSansPassage.map((l) => (
                     <button
                       key={l.id}
@@ -1033,12 +1060,12 @@ function CarteAgrandie({
                   ))}
                 </div>
               ) : (
-                <p className="text-[14px] font-bold text-sauge-fonce">Tous les lieux clés ont une équipe ce soir.</p>
+                <p className="text-[14px] font-bold text-sauge-fonce">Tous les lieux clés ont une équipe {quand}.</p>
               )}
               {equipes.length > 0 ? (
                 <ul className="flex flex-col gap-1">
                   {equipes.map((e) => (
-                    <li key={e.nom} className="flex items-baseline gap-2 text-[14px] leading-snug">
+                    <li key={`${e.nom}-${e.creeLe}`} className="flex items-baseline gap-2 text-[14px] leading-snug">
                       <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ background: e.couleur }} aria-hidden />
                       <span>
                         <strong className="font-bold">{e.nom}</strong>
@@ -1048,7 +1075,7 @@ function CarteAgrandie({
                   ))}
                 </ul>
               ) : (
-                <p className="text-[14px] text-encre-douce">Personne n’a encore annoncé son itinéraire ce soir.</p>
+                <p className="text-[14px] text-encre-douce">Personne n’a encore annoncé son itinéraire {quand}.</p>
               )}
               <p className="flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-encre-douce">
                 <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#2F6E9E]" aria-hidden />une équipe y passe</span>
@@ -1551,7 +1578,7 @@ export function FeuilleZone({
           {passages.length ? (
             <ul className="flex flex-col gap-1">
               {passages.map((e) => (
-                <li key={e.nom} className="flex items-baseline gap-2 text-[15px] leading-snug text-encre">
+                <li key={`${e.nom}-${e.creeLe}`} className="flex items-baseline gap-2 text-[15px] leading-snug text-encre">
                   <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ background: e.couleur }} aria-hidden />
                   <span>
                     <strong className="font-bold">{e.nom}</strong>

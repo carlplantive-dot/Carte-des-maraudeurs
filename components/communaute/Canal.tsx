@@ -30,7 +30,7 @@ import {
 import { Avatar, ChampsProfil, Profil, useProfil } from "@/components/echanges/Profil";
 import { PotDeMiel } from "@/components/formulaires/Champs";
 import { CANAUX, RAPPEL_CANAL, ROLES } from "@/data/canaux";
-import { aSuivre, COORDINATION_RESERVEE, couvertureDuSoir, TYPES_MESSAGE } from "@/data/coordination";
+import { aSuivre, COORDINATION_RESERVEE, couvertureDuSoir, type Periode, periodeDuMoment, TYPES_MESSAGE } from "@/data/coordination";
 import { LIEU } from "@/data/lieux";
 import type { ZoneId } from "@/data/zones";
 import { lireCode, memoriserCode } from "@/lib/client/codeMaraudes";
@@ -371,7 +371,10 @@ export default function Canal({
   const jours = visibles.map((m) => libelleJour(m.creeLe, maintenant));
 
   // ── Ce soir : qui passe où, ce qui est à suivre ──────────────────────────
-  const couverture = couvertureDuSoir(coordination ? visibles : [], maintenant ?? undefined);
+  // « Aujourd'hui » / « Ce soir » : choisi à la main, sinon selon l'heure (Ce soir dès 17 h 30).
+  const [periodeChoisie, setPeriode] = useState<Periode | null>(null);
+  const periode = periodeChoisie ?? (maintenant ? periodeDuMoment(maintenant) : "soir");
+  const couverture = couvertureDuSoir(coordination ? visibles : [], maintenant ?? undefined, periode);
   const nomEquipe = profil ? (profil.organisation || profil.auteur).toLowerCase() : null;
   const monEquipe = nomEquipe ? couverture.equipes.find((e) => e.nom.toLowerCase() === nomEquipe) : undefined;
   const suivis = coordination && !verrouille ? aSuivre(visibles, maintenant ?? undefined) : [];
@@ -617,6 +620,8 @@ export default function Canal({
           <OngletSoir
             couverture={couverture}
             monEquipe={monEquipe}
+            periode={periode}
+            onPeriode={setPeriode}
             tournees={ceSoir}
             repas={repas}
             maintenant={maintenant}

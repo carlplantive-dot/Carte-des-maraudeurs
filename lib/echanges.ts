@@ -135,18 +135,24 @@ export interface Tournee {
   association: string;
   /** Le secteur parcouru, sinon le point de départ. */
   lieu: string;
+  /** Part à partir de 17 h 30 (ou dans la nuit) : compte pour « Ce soir ». */
+  soir: boolean;
 }
 
-/** Les maraudes du secteur qui partent ce soir ou cette nuit (horaires connus). */
-export async function tourneesDuSoir(): Promise<Tournee[]> {
+/** 17 h 30 et après, ou avant 6 h : le soir et la nuit des maraudes. */
+export function estDuSoir(hhmm?: string): boolean {
+  if (!hhmm) return false;
+  const [h, m] = hhmm.split(":").map(Number);
+  const t = h * 60 + (m || 0);
+  return t >= 17 * 60 + 30 || t < 6 * 60;
+}
+
+/** Les maraudes du secteur prévues aujourd'hui (horaires connus), de la journée comme du soir. */
+export async function tourneesDuJour(): Promise<Tournee[]> {
   const { actions } = await getActionsCoeur();
   const instant = instantParis();
   return actions
-    .filter((a) => genreAction(a) === "maraude" && aLieuLe(a, instant.jour, instant.mois))
-    .filter((a) => {
-      const moment = getMomentJournee(a);
-      return moment === "Soir" || moment === "Nuit";
-    })
+    .filter((a) => genreAction(a) === "maraude" && aLieuLe(a, instant.jour, instant.mois) && !!getMomentJournee(a))
     .sort(compareHoraire)
     .map((a) => ({
       id: a.id,
@@ -154,6 +160,7 @@ export async function tourneesDuSoir(): Promise<Tournee[]> {
       nom: a.nom,
       association: a.association,
       lieu: a.secteur || adresseCourte(a.adresse),
+      soir: estDuSoir(a.horaire_debut),
     }));
 }
 

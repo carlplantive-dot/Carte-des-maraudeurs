@@ -7,7 +7,7 @@ import { COORDINATION_RESERVEE, ORDRE_TYPES } from "@/data/coordination";
 import { espaceMaraudesActive } from "@/lib/api";
 import { estGeste } from "@/lib/client/gestes";
 import { lireCoordination } from "@/lib/communaute";
-import { repasDuJour, tourneesDuSoir } from "@/lib/echanges";
+import { repasDuJour, tourneesDuJour } from "@/lib/echanges";
 import { store } from "@/lib/store";
 import { TypeMessage } from "@/types/communaute";
 
@@ -31,7 +31,7 @@ export default async function PageCoordination({ searchParams }: { searchParams:
   const { ecrire, vue, geste } = await searchParams;
   const [initial, ceSoir, repas] = await Promise.all([
     lireCoordination(COORDINATION_RESERVEE && espaceMaraudesActive() ? "public" : "fil"),
-    tourneesDuSoir(),
+    tourneesDuJour(),
     repasDuJour(),
   ]);
   const typeInitial = ORDRE_TYPES.includes(ecrire as TypeMessage) ? (ecrire as TypeMessage) : undefined;
