@@ -70,13 +70,13 @@ export default async function Accueil() {
     <>
       {/* ── Le premier écran, sur la nuit ───────────────────────────────
           La formule choisie par Carlito le 7 décembre 2026 (« Dans le cœur de Paris, »
-          en gris clair, « ensemble » en or, « veillons ensemble… » en grand), les quartiers en signature, les trois boutons, les numéros d'urgence et les toits.
+          en blanc, « ensemble » en or, « veillons ensemble… » en grand), les quartiers en signature, les trois boutons, les numéros d'urgence et les toits.
           Il remplit l'écran ; l'aube fait ensuite le passage vers le clair. */}
       <section className="premier-ecran flex flex-col overflow-hidden bg-nuit text-center text-white">
         <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-6 px-5 pb-2 pt-[7svh] sm:gap-8 sm:pt-7 sm:pt-12 lg:gap-[clamp(1rem,3.2svh,2rem)] lg:py-[clamp(0.75rem,3svh,2.5rem)]">
           <div className="flex flex-col items-center gap-2.5 sm:gap-6 lg:gap-[clamp(0.6rem,2.4svh,1.5rem)]">
             <h1 className="flex max-w-[360px] flex-col items-center gap-2 text-balance font-display sm:max-w-3xl sm:gap-3">
-              <span className="text-[18px] font-bold leading-[1.3] tracking-[-0.01em] text-white/65 sm:text-[24px] lg:text-[clamp(18px,3.2svh,24px)]">
+              <span className="text-[18px] font-bold leading-[1.3] tracking-[-0.01em] text-white sm:text-[24px] lg:text-[clamp(18px,3.2svh,24px)]">
                 Dans le cœur de Paris,
               </span>
               <span className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[3.1rem] lg:text-[clamp(2.2rem,6.2svh,3.5rem)]">
