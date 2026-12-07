@@ -1,30 +1,31 @@
 import { NOM_APPLI } from "@/lib/marque";
 
 /**
- * Logo de l'application : « Le toit veilleur ».
+ * Logo de l'application : « Le signal au cœur ».
  *
- * Choisi par Carlito le 6 décembre 2026 (piste 1 du canevas des logos) :
- * le toit et la cheminée de l'association, une lune pour la nuit, et le cœur
- * rouge abrité dessous. Un foyer qui veille. Mêmes couleurs sur le bleu nuit
- * et sur le clair ; reste net en tout petit (en-tête, icône du téléphone).
+ * Choisi par Carlito le 7 décembre 2026 (piste 32 du canevas des logos) :
+ * un cœur mandarine au centre, des ondes autour. On se prévient, on se
+ * répond, pour quelqu'un. Les petites ondes sont blanches sur le bleu nuit
+ * (bleu nuit sur le clair), les grandes en or, le cœur en orange mandarine.
  * Les icônes de l'application (scripts/generate-icons.mjs) et l'image de
  * partage (scripts/generate-og-image.mjs) lisent les tracés dans ce fichier.
  */
 
-/** Le toit : une ligne épaisse aux bouts arrondis (repère 64 × 64). */
-const TRACE_TOIT = "M9 33.5 32 13l23 20.5";
-const EPAISSEUR_TOIT = 6.2;
+/** Les petites ondes, de part et d'autre du cœur (repère 64 × 64, en trait). */
+const TRACE_ONDES_PROCHES = "M20.5 20.5a16.3 16.3 0 0 0 0 23M43.5 20.5a16.3 16.3 0 0 1 0 23";
 
-/** La cheminée et la lune (formes pleines, en or). */
-const TRACE_OR = "M42.2 13.2h6.4v13.2l-6.4-5.7z M15.6 7.2a6.3 6.3 0 1 0 6.6 8.9 5.1 5.1 0 1 1-6.6-8.9z";
+/** Les grandes ondes (en trait). */
+const TRACE_ONDES_LOIN = "M12 12a28.3 28.3 0 0 0 0 40M52 12a28.3 28.3 0 0 1 0 40";
+
+const EPAISSEUR_ONDES = 5;
 
 /** Le cœur. */
-const TRACE_COEUR = "M32 56 C22.62 49.46 18.5 44.21 18.5 38.81 c0 -4.26 3.27 -7.67 7.39 -7.67 c2.84 0 4.83 1.56 6.11 3.84 c1.28 -2.27 3.27 -3.84 6.11 -3.84 c4.12 0 7.39 3.41 7.39 7.67 c0 5.4 -4.12 10.66 -13.5 17.19 z";
+const TRACE_COEUR = "M32 42.02 C25.73 37.66 22.98 34.14 22.98 30.53 c0 -2.85 2.18 -5.13 4.94 -5.13 c1.9 0 3.23 1.04 4.08 2.56 c0.85 -1.52 2.18 -2.56 4.08 -2.56 c2.75 0 4.94 2.28 4.94 5.13 c0 3.61 -2.75 7.12 -9.03 11.49 z";
 
 export const COULEURS_LOGO = {
   or: "#EEBA4A",
   nuit: "#15203B",
-  coeur: "#C9242C",
+  coeur: "#FF6A13",
   encre: "#39302E",
 } as const;
 
@@ -33,36 +34,28 @@ export type FondLogo = "nuit" | "clair";
 
 interface MarqueProps {
   className?: string;
-  /** Le fond sous le logo (le dessin garde ses couleurs ; le nom, lui, change de couleur). */
+  /** Le fond sous le logo : les petites ondes (et le nom) passent en blanc sur la nuit. */
   fond?: FondLogo;
   /** Le cœur bat doucement (désactivé si l'utilisateur réduit les animations). */
   battement?: boolean;
   /** Nom lu par les lecteurs d'écran ; sans titre, le logo est décoratif. */
   titre?: string;
-  /** Cadre serré autour du dessin (en-têtes) plutôt que le carré complet. */
-  serre?: boolean;
 }
 
-/** Le toit, la lune et le cœur, seuls. */
-export function LogoMarque({ className, battement, titre, serre = true }: MarqueProps) {
+/** Le cœur et ses ondes, seuls. */
+export function LogoMarque({ className, battement, titre, fond = "clair" }: MarqueProps) {
+  const proches = fond === "nuit" ? "#FFFFFF" : COULEURS_LOGO.nuit;
   return (
     <svg
-      viewBox={serre ? "4 4 56 56" : "0 0 64 64"}
+      viewBox="0 0 64 64"
       className={className}
       role={titre ? "img" : undefined}
       aria-label={titre}
       aria-hidden={titre ? undefined : true}
       xmlns="http://www.w3.org/2000/svg"
     >
-      <path
-        d={TRACE_TOIT}
-        fill="none"
-        stroke={COULEURS_LOGO.or}
-        strokeWidth={EPAISSEUR_TOIT}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d={TRACE_OR} fill={COULEURS_LOGO.or} />
+      <path d={TRACE_ONDES_PROCHES} fill="none" stroke={proches} strokeWidth={EPAISSEUR_ONDES} strokeLinecap="round" />
+      <path d={TRACE_ONDES_LOIN} fill="none" stroke={COULEURS_LOGO.or} strokeWidth={EPAISSEUR_ONDES} strokeLinecap="round" />
       <path d={TRACE_COEUR} fill={COULEURS_LOGO.coeur} className={battement ? "coeur-battant" : undefined} />
     </svg>
   );

@@ -20,11 +20,10 @@ function trace(nom) {
 }
 const OR = "#EEBA4A";
 const NUIT = "#15203B";
-const COEUR = "#C9242C";
-const FORMES = `<path d="${trace("TRACE_TOIT")}" fill="none" stroke="${OR}" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><path d="${trace("TRACE_OR")}" fill="${OR}"/><path d="${trace("TRACE_COEUR")}" fill="${COEUR}"/>`;
+const FORMES = `<path d="${trace("TRACE_ONDES_PROCHES")}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path d="${trace("TRACE_ONDES_LOIN")}" fill="none" stroke="${OR}" stroke-width="5" stroke-linecap="round"/><path d="${trace("TRACE_COEUR")}" fill="#FF6A13"/>`;
 
-// Cadre serré du dessin dans le repère du logo (viewBox « 4 4 56 56 »).
-const MARQUE = { x: 4, y: 4, cote: 56 };
+// Cadre serré du dessin dans le repère du logo (viewBox « 0 0 64 64 »).
+const MARQUE = { x: 0, y: 0, cote: 64 };
 
 /** SVG carré 1000×1000, fond bleu nuit, le logo doré centré et occupant `echelle` de la largeur. */
 function svg({ rayon = 0, echelle }) {

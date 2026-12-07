@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Clock, Map, MapPin, Phone, Search } from "lucide-react";
+import { CalendarDays, Clock, HeartHandshake, Map, MapPin, Phone, Search } from "lucide-react";
 import Toits from "@/components/brand/Toits";
 import { genreAction } from "@/components/carte/lieux";
 import { PastilleCategorie, StatutAction } from "@/components/ui/CarteAction";
@@ -69,18 +69,18 @@ export default async function Accueil() {
   return (
     <>
       {/* ── Le premier écran, sur la nuit ───────────────────────────────
-          La formule choisie par Carlito le 7 décembre 2026 (les trois verbes en
-          grand, « ensemble, pour ceux… » dessous), les quartiers en signature, les deux portes, les numéros d'urgence et les toits.
+          La formule choisie par Carlito le 7 décembre 2026 (« Dans le cœur de Paris, »
+          en or, « veillons ensemble… » en grand), les quartiers en signature, les trois boutons, les numéros d'urgence et les toits.
           Il remplit l'écran ; l'aube fait ensuite le passage vers le clair. */}
       <section className="premier-ecran flex flex-col overflow-hidden bg-nuit text-center text-white">
-        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-5 px-5 pb-4 pt-5 sm:gap-8 sm:pt-7 sm:pt-12 lg:gap-[clamp(1rem,3.2svh,2rem)] lg:py-[clamp(0.75rem,3svh,2.5rem)]">
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-5 px-5 pb-4 pt-5 sm:gap-8 sm:pt-7 sm:pt-12 lg:gap-[clamp(1rem,3.2svh,2rem)] lg:py-[clamp(0.75rem,3svh,2.5rem)]">
           <div className="flex flex-col items-center gap-3 sm:gap-6 lg:gap-[clamp(0.6rem,2.4svh,1.5rem)]">
-            <h1 className="flex max-w-[350px] flex-col items-center gap-2 text-balance font-display sm:max-w-3xl sm:gap-3">
-              <span className="text-[32px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-[2.9rem] lg:text-[clamp(2.3rem,6svh,3.3rem)]">
-                Orienter, coordonner, <span className="text-or-vif">veiller&nbsp;:</span>
+            <h1 className="flex max-w-[360px] flex-col items-center gap-2 text-balance font-display sm:max-w-3xl sm:gap-3">
+              <span className="text-[18px] font-bold leading-[1.3] tracking-[-0.01em] text-or-vif sm:text-[24px] lg:text-[clamp(18px,3.2svh,24px)]">
+                Dans le cœur de Paris,
               </span>
-              <span className="text-[19px] font-bold leading-[1.3] tracking-[-0.01em] text-white/90 sm:text-[26px] lg:text-[clamp(19px,3.4svh,26px)]">
-                ensemble, pour ceux qui vivent dans nos rues.
+              <span className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:text-[3.1rem] lg:text-[clamp(2.2rem,6.2svh,3.5rem)]">
+                veillons ensemble sur nos amis qui vivent dans la rue.
               </span>
             </h1>
             <span className="h-0.5 w-7 rounded-full bg-or" aria-hidden />
@@ -91,21 +91,35 @@ export default async function Accueil() {
               {quartiers.slice(3).join(" · ")}
             </p>
           </div>
-          <div className="flex w-full flex-col gap-2.5 sm:max-w-2xl sm:flex-row sm:gap-3">
+          {/* Les trois portes : « Trouver une aide » en or et en grand, puis les deux outils
+              des maraudeurs côte à côte (sur ordinateur, les trois sur une ligne). */}
+          <div className="flex w-full flex-col gap-2.5 sm:max-w-[54rem] sm:flex-row sm:gap-3">
             <Link
               href="/aide"
-              className="flex h-[68px] items-center sm:h-[76px] lg:h-[clamp(56px,9.5svh,76px)] justify-center gap-3 rounded-full bg-or text-[21px] sm:text-[23px] font-extrabold tracking-[-0.01em] text-nuit shadow-[0_18px_36px_-14px_rgb(238_186_74/0.65)] transition-colors hover:bg-or-vif sm:flex-[1.4]"
+              className="flex h-[68px] items-center justify-center gap-3 rounded-full bg-or text-[21px] font-extrabold tracking-[-0.01em] text-nuit shadow-[0_18px_36px_-14px_rgb(238_186_74/0.65)] transition-colors hover:bg-or-vif sm:h-[76px] sm:flex-[1.35] sm:text-[22px] lg:h-[clamp(56px,9.5svh,76px)]"
             >
               <Search className="h-7 w-7" strokeWidth={2.4} aria-hidden />
               Trouver une aide
             </Link>
-            <Link
-              href="/programme"
-              className="flex h-[54px] items-center justify-center gap-2.5 rounded-full border border-white/30 bg-white/[0.06] text-[17px] sm:text-[18px] font-bold text-white transition-colors hover:border-white/50 hover:bg-white/[0.12] sm:h-[76px] sm:flex-1 lg:h-[clamp(56px,9.5svh,76px)]"
-            >
-              <CalendarDays className="h-[22px] w-[22px]" aria-hidden />
-              Programme des maraudes
-            </Link>
+            <div className="grid grid-cols-2 gap-2.5 sm:contents">
+              <Link
+                href="/coordination"
+                className="flex h-[58px] items-center justify-center gap-2 rounded-full border border-white/30 bg-white/[0.06] px-3 text-[16.5px] font-bold text-white transition-colors hover:border-white/50 hover:bg-white/[0.12] sm:h-[76px] sm:flex-1 sm:text-[17px] lg:h-[clamp(56px,9.5svh,76px)]"
+              >
+                <HeartHandshake className="h-[21px] w-[21px] flex-shrink-0" aria-hidden />
+                Se coordonner
+              </Link>
+              <Link
+                href="/programme"
+                className="flex h-[58px] items-center justify-center gap-2 rounded-full border border-white/30 bg-white/[0.06] px-3 text-left text-[15px] font-bold sm:text-center leading-[1.15] text-white transition-colors hover:border-white/50 hover:bg-white/[0.12] sm:h-[76px] sm:flex-1 sm:text-[17px] lg:h-[clamp(56px,9.5svh,76px)]"
+              >
+                <CalendarDays className="h-[21px] w-[21px] flex-shrink-0" aria-hidden />
+                <span className="lg:whitespace-nowrap">
+                  Programme
+                  <br className="sm:hidden" /> des maraudes
+                </span>
+              </Link>
+            </div>
           </div>
           <div className="flex w-full max-w-md flex-col gap-2 pt-1">
             <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-nuit-texte">Numéros d’urgence</h2>

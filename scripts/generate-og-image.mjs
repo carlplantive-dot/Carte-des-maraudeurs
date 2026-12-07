@@ -51,14 +51,14 @@ const html = `<!doctype html>
 </head>
 <body>
   <div class="contenu">
-    <svg class="marque" viewBox="4 4 56 56" width="290" height="290" aria-hidden="true">
-      <path d="${trace("TRACE_TOIT")}" fill="none" stroke="#EEBA4A" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><path d="${trace("TRACE_OR")}" fill="#EEBA4A"/><path d="${trace("TRACE_COEUR")}" fill="#C9242C"/>
+    <svg class="marque" viewBox="0 0 64 64" width="290" height="290" aria-hidden="true">
+      <path d="${trace("TRACE_ONDES_PROCHES")}" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path d="${trace("TRACE_ONDES_LOIN")}" fill="none" stroke="#EEBA4A" stroke-width="5" stroke-linecap="round"/><path d="${trace("TRACE_COEUR")}" fill="#FF6A13"/>
     </svg>
     <div>
       <p class="surtitre">Châtelet · Les Halles · Le Marais · Les îles</p>
       <h1>Veille Paris Centre</h1>
       <p class="formule">Trouver une aide pour orienter,<br><span>coordonner les maraudes du quartier.</span></p>
-      <p class="envoi">Orienter, coordonner, veiller : ensemble,<br>pour ceux qui vivent dans nos rues.</p>
+      <p class="envoi">Dans le cœur de Paris, veillons ensemble<br>sur nos amis qui vivent dans la rue.</p>
     </div>
   </div>
   <div class="toits">
