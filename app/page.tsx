@@ -95,9 +95,9 @@ export default async function Accueil() {
           <div className="flex w-full flex-col gap-2.5 sm:max-w-[54rem] sm:flex-row sm:gap-3">
             <Link
               href="/aide"
-              className="flex h-[66px] items-center justify-center gap-3 rounded-full bg-or text-[21px] font-extrabold tracking-[-0.01em] text-nuit shadow-[0_18px_36px_-14px_rgb(238_186_74/0.65)] transition-colors hover:bg-or-vif sm:h-[76px] sm:flex-[1.35] sm:text-[22px] lg:h-[clamp(56px,9.5svh,76px)]"
+              className="flex h-[56px] items-center justify-center gap-2.5 rounded-full bg-or px-4 text-[17.5px] font-extrabold text-nuit shadow-[0_14px_30px_-14px_rgb(238_186_74/0.6)] transition-colors hover:bg-or-vif sm:h-[76px] sm:flex-1 sm:text-[17px] lg:h-[clamp(56px,9.5svh,76px)]"
             >
-              <Search className="h-7 w-7" strokeWidth={2.4} aria-hidden />
+              <Search className="h-[21px] w-[21px]" strokeWidth={2.4} aria-hidden />
               Trouver une aide
             </Link>
             <div className="flex flex-col gap-2.5 sm:contents">
