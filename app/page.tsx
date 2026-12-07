@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Clock, HeartHandshake, MapPin, Phone, Search } from "lucide-react";
+import { CalendarDays, ChevronRight, Clock, HeartHandshake, MapPin, Phone, Search, Send } from "lucide-react";
 import Toits from "@/components/brand/Toits";
 import { genreAction } from "@/components/carte/lieux";
 import { PastilleCategorie, StatutAction } from "@/components/ui/CarteAction";
@@ -140,6 +140,19 @@ export default async function Accueil() {
                 </a>
               ))}
             </div>
+            <Link
+              href="/coordination/samu-social"
+              className="flex h-10 w-full items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] pl-1.5 pr-3 text-left transition-colors hover:border-white/30 hover:bg-white/[0.12] sm:mx-auto sm:max-w-md"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-coeur" aria-hidden>
+                <Send className="h-3.5 w-3.5" />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[14.5px] font-bold leading-none">
+                Signaler au Samu social
+                <span className="ml-1.5 text-[12px] font-normal text-nuit-texte">appeler ou écrire</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-nuit-texte" aria-hidden />
+            </Link>
           </div>
         </div>
         <Toits className="hidden sm:block" />
