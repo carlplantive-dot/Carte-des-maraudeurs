@@ -2,11 +2,12 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, HandHelping, KeyRound, Lock, MapPin, Maximize2, Minus, Phone, Plus, Route, Soup, TriangleAlert, Users, WifiOff, X } from "lucide-react";
+import { ChevronDown, ChevronRight, HandHelping, KeyRound, Lock, MapPin, Maximize2, Minus, Navigation, Phone, Plus, Route, Soup, TriangleAlert, Users, WifiOff, X } from "lucide-react";
 import { type ElementSuivi, ListeASuivre } from "@/components/communaute/Coordination";
 import Feuille from "@/components/ui/Feuille";
 import { etatRepas, type EquipeSoir, heureCourte, minutesParis, type PassageLieu, passagesLieu, type Periode } from "@/data/coordination";
 import { LIEU, LIEUX_CLES, type LieuCle } from "@/data/lieux";
+import { lienItineraire } from "@/lib/contact";
 import { AXES, COURT_ZONE, HAUTEUR_SCHEMA as H, LARGEUR_SCHEMA as L, NOM_ZONE, SEINE, ZONES, type Zone, type ZoneId } from "@/data/zones";
 import { requete } from "@/lib/client/requete";
 import type { RepasDuJour, Tournee } from "@/lib/echanges";
@@ -1008,6 +1009,16 @@ function CarteAgrandie({
                   </p>
                   {lieuChoisi && <p className="mt-0.5 text-[13.5px] text-encre-douce">Zone {NOM_ZONE[lieuChoisi.zone]}</p>}
                 </div>
+                {lieuChoisi && (
+                  <a
+                    href={lienItineraire(lieuChoisi.lat, lieuChoisi.lng)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-9 flex-shrink-0 items-center gap-1.5 rounded-full bg-nuit px-3 text-[14px] font-bold text-white hover:bg-nuit-claire"
+                  >
+                    <Navigation className="h-4 w-4" aria-hidden />Y aller
+                  </a>
+                )}
                 <button type="button" onClick={() => setChoix(null)} className="h-9 px-1 text-[14px] font-bold text-encre-douce hover:text-nuit">
                   Fermer
                 </button>
