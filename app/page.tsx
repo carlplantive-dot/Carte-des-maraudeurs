@@ -84,7 +84,7 @@ export default async function Accueil() {
               </span>
             </h1>
             <span className="h-0.5 w-7 rounded-full bg-or" aria-hidden />
-            <p className="font-display text-[13px] font-bold leading-[1.6] sm:text-base">
+            <p className="text-[12.5px] font-semibold leading-[1.55] tracking-[0.01em] text-white/55 sm:text-[14px]">
               {quartiers.slice(0, 3).join(" · ")}
               <br className="sm:hidden" />
               <span className="hidden sm:inline"> · </span>
