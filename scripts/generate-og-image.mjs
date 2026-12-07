@@ -58,7 +58,7 @@ const html = `<!doctype html>
       <p class="surtitre">Châtelet · Les Halles · Le Marais · Les îles</p>
       <h1>Veille Paris Centre</h1>
       <p class="formule">Trouver une aide pour orienter,<br><span>coordonner les maraudes du quartier.</span></p>
-      <p class="envoi">De Châtelet à Notre-Dame, veillons ensemble<br>sur ceux qui vivent dans nos rues.</p>
+      <p class="envoi">Orienter, coordonner, veiller : ensemble,<br>pour ceux qui vivent dans nos rues.</p>
     </div>
   </div>
   <div class="toits">

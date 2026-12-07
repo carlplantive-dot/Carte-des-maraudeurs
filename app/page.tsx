@@ -69,20 +69,19 @@ export default async function Accueil() {
   return (
     <>
       {/* ── Le premier écran, sur la nuit ───────────────────────────────
-          La formule en deux temps (la première phrase en petit, « Ensemble,
-          veillons… » en grand), les quartiers en signature, les deux portes, les numéros d'urgence et les toits.
+          La formule choisie par Carlito le 7 décembre 2026 (les trois verbes en
+          grand, « ensemble, pour ceux… » dessous), les quartiers en signature, les deux portes, les numéros d'urgence et les toits.
           Il remplit l'écran ; l'aube fait ensuite le passage vers le clair. */}
       <section className="premier-ecran flex flex-col overflow-hidden bg-nuit text-center text-white">
         <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-5 px-5 pb-4 pt-5 sm:gap-8 sm:pt-7 sm:pt-12 lg:gap-[clamp(1rem,3.2svh,2rem)] lg:py-[clamp(0.75rem,3svh,2.5rem)]">
           <div className="flex flex-col items-center gap-3 sm:gap-6 lg:gap-[clamp(0.6rem,2.4svh,1.5rem)]">
-            <p className="font-display text-[15px] font-bold leading-[1.35] tracking-[-0.01em] sm:text-[22px] lg:text-[clamp(17px,2.9svh,22px)]">
-              De Châtelet à Notre-Dame,
-              <br className="sm:hidden" /> sous les pierres du vieux Paris
-              <br />
-              <span className="text-or-vif">bat un cœur fraternel.</span>
-            </p>
-            <h1 className="max-w-[350px] text-balance font-display text-[30px] font-extrabold leading-[1.1] tracking-[-0.03em] sm:max-w-3xl sm:text-[3.4rem] lg:text-[clamp(2.4rem,7svh,4rem)]">
-              Ensemble, veillons sur ceux qui vivent dans nos rues.
+            <h1 className="flex max-w-[350px] flex-col items-center gap-2 text-balance font-display sm:max-w-3xl sm:gap-3">
+              <span className="text-[32px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-[2.9rem] lg:text-[clamp(2.3rem,6svh,3.3rem)]">
+                Orienter, coordonner, <span className="text-or-vif">veiller&nbsp;:</span>
+              </span>
+              <span className="text-[19px] font-bold leading-[1.3] tracking-[-0.01em] text-white/90 sm:text-[26px] lg:text-[clamp(19px,3.4svh,26px)]">
+                ensemble, pour ceux qui vivent dans nos rues.
+              </span>
             </h1>
             <span className="h-0.5 w-7 rounded-full bg-or" aria-hidden />
             <p className="font-display text-[13px] font-bold leading-[1.6] sm:text-base">
