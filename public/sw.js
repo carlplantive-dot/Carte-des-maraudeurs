@@ -7,7 +7,7 @@
  *                                    sauf la liste des actions (Network First)
  */
 
-const CACHE_NAME = "vpc-v1"; // Veille Paris Centre : nouvelle appli, nouvelles icônes
+const CACHE_NAME = "vpc-v2"; // Veille Paris Centre : nouvelle appli, nouvelles icônes
 const OFFLINE_URL = "/offline";
 
 const PRECACHE_URLS = [

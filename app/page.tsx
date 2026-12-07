@@ -143,7 +143,7 @@ export default async function Accueil() {
           </div>
         </div>
         <Toits className="hidden sm:block" />
-        {/* Téléphone : la silhouette de Paris en scène (Notre-Dame, tour Saint-Jacques, la lune, les fenêtres allumées). */}
+        {/* Téléphone : la silhouette de Paris en scène (Notre-Dame, tour Saint-Jacques, les fenêtres allumées). */}
         <div aria-hidden className="bg-[linear-gradient(180deg,#15203B_0%,#1C2A4F_100%)] sm:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/toits-paris.svg" alt="" width={390} height={100} className="mx-auto block h-auto w-full max-w-[520px]" />
