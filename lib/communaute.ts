@@ -108,6 +108,7 @@ export async function lireCoordination(acces: "public" | "fil" | "equipe"): Prom
           texte: "",
           type: m.type,
           zones: m.zones,
+          lieux: m.lieux,
           depart: m.depart,
         })),
     };

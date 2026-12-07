@@ -1,4 +1,5 @@
 import { COULEURS_EQUIPES, ZONES, ZoneId, zonesConnues } from "@/data/zones";
+import { LIEU, LIEUX_CLES, type LieuCle, lieuxConnus } from "@/data/lieux";
 import { Message, TypeMessage } from "@/types/communaute";
 
 /**
@@ -100,8 +101,27 @@ export interface EquipeSoir {
   auteur: string;
   couleur: string;
   zones: ZoneId[];
+  /** Les lieux clés annoncés, dans l'ordre (vide : annonce par zones seulement). */
+  lieux: string[];
   depart?: string;
   creeLe: string;
+}
+
+/** Une équipe qui passe à un lieu clé : annoncé tel quel, ou seulement par sa zone. */
+export interface PassageLieu {
+  equipe: EquipeSoir;
+  /** false : l'équipe a annoncé la zone sans préciser ses lieux. */
+  precis: boolean;
+}
+
+/** Les lieux clés d'une équipe : ceux qu'elle a touchés, plus tous ceux des zones annoncées sans lieu précis. */
+export function passagesLieu(equipes: EquipeSoir[], lieu: LieuCle): PassageLieu[] {
+  const passages: PassageLieu[] = [];
+  for (const e of equipes) {
+    if (e.lieux.includes(lieu.id)) passages.push({ equipe: e, precis: true });
+    else if (e.zones.includes(lieu.zone) && !e.lieux.some((l) => LIEU[l]?.zone === lieu.zone)) passages.push({ equipe: e, precis: false });
+  }
+  return passages;
 }
 
 /** Un itinéraire compte pour la soirée pendant 16 heures. */
@@ -122,6 +142,7 @@ export function couvertureDuSoir(messages: Message[], maintenant = Date.now()) {
       auteur: m.auteur,
       couleur: avant?.couleur ?? COULEURS_EQUIPES[parEquipe.size % COULEURS_EQUIPES.length],
       zones,
+      lieux: lieuxConnus(m.lieux),
       depart: m.depart,
       creeLe: m.creeLe,
     });
@@ -130,7 +151,10 @@ export function couvertureDuSoir(messages: Message[], maintenant = Date.now()) {
   const couleurs: Partial<Record<ZoneId, string>> = {};
   for (const e of equipes) for (const z of e.zones) couleurs[z] = e.couleur;
   const sansPassage = ZONES.filter((z) => !couleurs[z.id]);
-  return { equipes, couleurs, sansPassage };
+  const lieux: Record<string, PassageLieu[]> = {};
+  for (const l of LIEUX_CLES) lieux[l.id] = passagesLieu(equipes, l);
+  const lieuxSansPassage = LIEUX_CLES.filter((l) => !lieux[l.id].length);
+  return { equipes, couleurs, sansPassage, lieux, lieuxSansPassage };
 }
 
 /** « 20:30 » → « 20 h 30 », « 20:00 » → « 20 h » */

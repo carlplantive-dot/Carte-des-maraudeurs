@@ -55,6 +55,8 @@ export interface Message extends Element {
   suivi?: SuiviMessage;
   /** Itinéraire : les zones traversées, dans l'ordre. */
   zones?: ZoneId[];
+  /** Itinéraire : les lieux clés où l'équipe passe, dans l'ordre (data/lieux.ts). */
+  lieux?: string[];
   /** Itinéraire : l'heure de départ, « 20:30 ». */
   depart?: string;
   /** Besoin, urgence : où. */

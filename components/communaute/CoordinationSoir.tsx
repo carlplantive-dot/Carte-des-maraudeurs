@@ -1,11 +1,12 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, HandHelping, KeyRound, Lock, MapPin, Phone, Route, Soup, TriangleAlert, Users, WifiOff } from "lucide-react";
+import { ChevronDown, ChevronRight, HandHelping, KeyRound, Lock, MapPin, Maximize2, Minus, Phone, Plus, Route, Soup, TriangleAlert, Users, WifiOff, X } from "lucide-react";
 import { type ElementSuivi, ListeASuivre } from "@/components/communaute/Coordination";
 import Feuille from "@/components/ui/Feuille";
-import { etatRepas, type EquipeSoir, heureCourte, minutesParis } from "@/data/coordination";
+import { etatRepas, type EquipeSoir, heureCourte, minutesParis, type PassageLieu, passagesLieu } from "@/data/coordination";
+import { LIEU, LIEUX_CLES, type LieuCle } from "@/data/lieux";
 import { AXES, COURT_ZONE, HAUTEUR_SCHEMA as H, LARGEUR_SCHEMA as L, NOM_ZONE, SEINE, ZONES, type Zone, type ZoneId } from "@/data/zones";
 import { requete } from "@/lib/client/requete";
 import type { RepasDuJour, Tournee } from "@/lib/echanges";
@@ -32,131 +33,182 @@ const CENTRE = Object.fromEntries(ZONES.map((z) => [z.id, z])) as Record<ZoneId,
 /** « toujours » : noms écrits ; « grand » : seulement sur ordinateur ; « jamais » : la mini-carte. */
 type Etiquettes = "toujours" | "grand" | "jamais";
 
+/** Une étape d'itinéraire : un lieu clé, ou une zone traversée sans lieu précis. */
+export type Etape = { sorte: "lieu"; id: string } | { sorte: "zone"; id: ZoneId };
+
+/** Les étapes d'une équipe, dans l'ordre : ses lieux clés zone par zone, sinon la zone elle-même. */
+export function etapesEquipe(e: { zones: ZoneId[]; lieux: string[] }): Etape[] {
+  const etapes: Etape[] = [];
+  for (const z of e.zones) {
+    const ici = e.lieux.filter((l) => LIEU[l]?.zone === z);
+    if (ici.length) for (const l of ici) etapes.push({ sorte: "lieu", id: l });
+    else etapes.push({ sorte: "zone", id: z });
+  }
+  return etapes;
+}
+
+const pointEtape = (e: Etape) => (e.sorte === "lieu" ? { x: LIEU[e.id].x, y: LIEU[e.id].y } : { x: CENTRE[e.id].x, y: CENTRE[e.id].y + 13 });
+const nomEtape = (e: Etape) => (e.sorte === "lieu" ? LIEU[e.id].court : COURT_ZONE[e.id]);
+
+/**
+ * Le schéma du secteur : les zones (teintées par l'équipe qui y passe), les
+ * lieux clés (pleins si une équipe y passe, en pointillé rouge sinon) et le
+ * trajet de chaque équipe. Sert en petit (Ce soir), en grand (carte agrandie,
+ * avec `viewBox` et `echelle` pour garder des pastilles lisibles au zoom) et
+ * pour annoncer un itinéraire (`etapes`).
+ */
 export function CarteZones({
   theme = "clair",
   couleurs = {},
-  numeros = [],
+  etapes,
   marqueurs = {},
   itineraires = [],
+  lieux,
   zoneActive,
+  lieuActif,
   etiquettes = "toujours",
+  nomsZones = true,
   selection = false,
   onZone,
+  onLieu,
+  viewBox,
+  echelle = 1,
   titre = "Schéma des zones du secteur",
   className = "",
 }: {
   theme?: "clair" | "nuit";
   /** Les zones couvertes, à la couleur de l'équipe (sur la nuit : « déjà couvert »). */
   couleurs?: Partial<Record<ZoneId, string>>;
-  /** Un itinéraire en cours d'annonce : les zones dans l'ordre, numérotées. */
-  numeros?: ZoneId[];
+  /** Un itinéraire en cours d'annonce : les étapes dans l'ordre, numérotées. */
+  etapes?: Etape[];
   /** Une pastille dans la zone : quelque chose à suivre. */
   marqueurs?: Partial<Record<ZoneId, string>>;
-  itineraires?: { couleur: string; zones: ZoneId[] }[];
+  itineraires?: { couleur: string; zones: ZoneId[]; lieux: string[] }[];
+  /** Les lieux clés et qui y passe ce soir. */
+  lieux?: Record<string, PassageLieu[]>;
   zoneActive?: ZoneId;
+  lieuActif?: string;
   etiquettes?: Etiquettes;
+  nomsZones?: boolean;
   /** Les zones se cochent (annonce d'un itinéraire). */
   selection?: boolean;
   onZone?: (z: ZoneId) => void;
+  onLieu?: (id: string) => void;
+  viewBox?: string;
+  /** < 1 quand on zoome : pastilles et noms gardent leur taille à l'écran. */
+  echelle?: number;
   titre?: string;
   className?: string;
 }) {
   const nuit = theme === "nuit";
+  const k = echelle;
   const classeNoms = etiquettes === "grand" ? "hidden lg:inline" : undefined;
   const classeMini = etiquettes === "grand" ? "lg:hidden" : undefined;
   const avecNoms = etiquettes !== "jamais";
   const avecMini = etiquettes !== "toujours";
+  const numeroZone: Partial<Record<ZoneId, number>> = {};
+  const numeroLieu: Record<string, number> = {};
+  const zonesDesLieux = new Set<ZoneId>();
+  etapes?.forEach((e, i) => {
+    if (e.sorte === "zone") numeroZone[e.id] = i + 1;
+    else {
+      numeroLieu[e.id] = i + 1;
+      zonesDesLieux.add(LIEU[e.id].zone);
+    }
+  });
 
   const fond = (z: ZoneId) => {
-    if (numeros.includes(z)) return "#EEBA4A";
+    if (numeroZone[z]) return "#EEBA4A";
+    if (zonesDesLieux.has(z)) return nuit ? "#5B4A22" : "#FBE9C2";
     const c = couleurs[z];
     if (nuit) return c ? "#2B5A86" : "#22305A";
-    return c ? teinte(c, 0.36) : "#F4EADA";
+    return c ? teinte(c, lieux ? 0.26 : 0.36) : "#F4EADA";
   };
   const encre = (z: ZoneId) => {
-    if (numeros.includes(z)) return "#15203B";
+    if (numeroZone[z]) return "#15203B";
     if (nuit) return couleurs[z] ? "#E4E8F1" : "#9AA6C2";
+    if (lieux) return "#A89A8F";
     return couleurs[z] || zoneActive === z ? "#15203B" : "#7A6C64";
   };
+  const activer = (f: () => void) => (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      f();
+    }
+  };
+  const r = 7 * k;
 
   return (
-    <svg viewBox={`0 0 ${L} ${H}`} className={`block h-auto w-full ${className}`} role={onZone ? "group" : "img"} aria-label={titre}>
-      <rect width={L} height={H} fill={nuit ? "#0B1428" : "#FFFFFF"} />
+    <svg
+      viewBox={viewBox ?? `0 0 ${L} ${H}`}
+      className={`block ${viewBox ? "h-full w-full" : "h-auto w-full"} ${className}`}
+      role={onZone || onLieu ? "group" : "img"}
+      aria-label={titre}
+    >
+      <rect x={-L} y={-H} width={L * 3} height={H * 3} fill={nuit ? "#0B1428" : "#FFFFFF"} />
       <path d={SEINE} fill={nuit ? "#16294A" : "#D3E2EE"} />
-      {ZONES.map((z) => {
-        const etape = numeros.indexOf(z.id);
-        return (
-          <path
-            key={z.id}
-            d={z.d}
-            fill={fond(z.id)}
-            stroke={nuit ? "#0B1428" : "#FFFFFF"}
-            strokeWidth="3.5"
-            strokeLinejoin="round"
-            role={onZone ? "button" : undefined}
-            tabIndex={onZone ? 0 : undefined}
-            aria-label={onZone ? `${z.nom}${etape >= 0 ? `, étape ${etape + 1}` : ""}` : undefined}
-            aria-pressed={onZone && selection ? etape >= 0 : undefined}
-            onClick={onZone ? () => onZone(z.id) : undefined}
-            onKeyDown={
-              onZone
-                ? (e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onZone(z.id);
-                    }
-                  }
-                : undefined
-            }
-            className={onZone ? "cursor-pointer outline-none transition-[fill] focus-visible:stroke-or" : undefined}
-          />
-        );
-      })}
+      {ZONES.map((z) => (
+        <path
+          key={z.id}
+          d={z.d}
+          fill={fond(z.id)}
+          stroke={nuit ? "#0B1428" : "#FFFFFF"}
+          strokeWidth={3.5 * Math.max(k, 0.5)}
+          strokeLinejoin="round"
+          role={onZone ? "button" : undefined}
+          tabIndex={onZone ? 0 : undefined}
+          aria-label={onZone ? `${z.nom}${numeroZone[z.id] ? `, étape ${numeroZone[z.id]}` : ""}` : undefined}
+          aria-pressed={onZone && selection ? !!numeroZone[z.id] : undefined}
+          onClick={onZone ? () => onZone(z.id) : undefined}
+          onKeyDown={onZone ? activer(() => onZone(z.id)) : undefined}
+          className={onZone ? "cursor-pointer outline-none transition-[fill] focus-visible:stroke-or" : undefined}
+        />
+      ))}
       {zoneActive && (
-        <path d={CENTRE[zoneActive].d} fill="none" stroke={nuit ? "#EEBA4A" : "#15203B"} strokeWidth="5" strokeLinejoin="round" pointerEvents="none" />
+        <path d={CENTRE[zoneActive].d} fill="none" stroke={nuit ? "#EEBA4A" : "#15203B"} strokeWidth={5 * Math.max(k, 0.5)} strokeLinejoin="round" pointerEvents="none" />
       )}
       {avecNoms && (
         <g className={classeNoms} pointerEvents="none">
           {!nuit &&
-            AXES.map((a) => <polyline key={a.nom} points={a.points} fill="none" stroke="#FFFFFF" strokeWidth="4" strokeLinejoin="round" opacity="0.7" />)}
-          {itineraires.map((it, i) =>
-            it.zones.length > 1 ? (
+            AXES.map((a) => <polyline key={a.nom} points={a.points} fill="none" stroke="#FFFFFF" strokeWidth={4 * Math.max(k, 0.5)} strokeLinejoin="round" opacity="0.7" />)}
+          {itineraires.map((it, i) => {
+            const pts = etapesEquipe(it).map(pointEtape);
+            return pts.length > 1 ? (
               <polyline
                 key={i}
-                points={it.zones.map((z) => `${CENTRE[z].x},${CENTRE[z].y + 13}`).join(" ")}
+                points={pts.map((p) => `${p.x},${p.y}`).join(" ")}
                 fill="none"
                 stroke={it.couleur}
-                strokeWidth="3"
+                strokeWidth={3 * k}
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                strokeDasharray="1 7"
+                strokeDasharray={`${1 * k} ${7 * k}`}
               />
-            ) : null
-          )}
-          {ZONES.map((z) => {
-            const etape = numeros.indexOf(z.id);
-            return (
+            ) : null;
+          })}
+          {nomsZones &&
+            // Avec les lieux clés, seules les zones sans lieu gardent leur nom (pas de chevauchement).
+            ZONES.filter((z) => !lieux || !LIEUX_CLES.some((l) => l.zone === z.id)).map((z) => (
               <text
                 key={z.id}
                 x={z.x}
-                y={etape >= 0 ? z.y + 17 : z.y + 5}
+                y={numeroZone[z.id] ? z.y + 17 * k : z.y + 5 * k}
                 textAnchor="middle"
                 fontFamily="var(--font-source), sans-serif"
-                fontSize="15"
+                fontSize={(lieux && !numeroZone[z.id] ? 12 : 15) * k}
                 fontWeight={zoneActive === z.id ? 800 : 700}
                 fill={encre(z.id)}
                 stroke={nuit ? "none" : "#FFFFFF"}
-                strokeWidth="3"
+                strokeWidth={3 * k}
                 strokeOpacity="0.6"
                 paintOrder="stroke"
               >
                 {z.court}
               </text>
-            );
-          })}
+            ))}
           {ZONES.map((z) =>
-            marqueurs[z.id] && !numeros.includes(z.id) ? (
-              <circle key={z.id} cx={z.x} cy={z.y - 15} r="7" fill={marqueurs[z.id]} stroke="#FFFFFF" strokeWidth="2.5" />
+            marqueurs[z.id] && !numeroZone[z.id] ? (
+              <circle key={z.id} cx={z.x + (lieux ? 22 * k : 0)} cy={z.y - 15 * k} r={7 * k} fill={marqueurs[z.id]} stroke="#FFFFFF" strokeWidth={2.5 * k} />
             ) : null
           )}
         </g>
@@ -168,22 +220,82 @@ export function CarteZones({
           )}
         </g>
       )}
-      {numeros.map((z, i) => (
-        <g key={z} pointerEvents="none">
-          <circle cx={CENTRE[z].x} cy={CENTRE[z].y - 12} r="14" fill="#15203B" />
-          <text
-            x={CENTRE[z].x}
-            y={CENTRE[z].y - 6}
-            textAnchor="middle"
-            fontFamily="var(--font-jakarta), sans-serif"
-            fontSize="16"
-            fontWeight="800"
-            fill="#EEBA4A"
-          >
-            {i + 1}
-          </text>
-        </g>
-      ))}
+      {(lieux || etapes) &&
+        LIEUX_CLES.map((l) => {
+          const passages = lieux?.[l.id] ?? [];
+          const n = numeroLieu[l.id];
+          const choisi = n !== undefined;
+          const ombre = passages.length > 0 && passages.every((p) => !p.precis);
+          const c1 = passages[0]?.equipe.couleur;
+          const c2 = passages.find((p) => p.equipe.couleur !== c1)?.equipe.couleur;
+          const contour = nuit ? "#0B1428" : "#FFFFFF";
+          const nom = avecNoms && (
+            <text
+              x={l.x}
+              y={l.dessous ? l.y + r + 10.5 * k : l.y - r - 4 * k}
+              textAnchor="middle"
+              fontFamily="var(--font-source), sans-serif"
+              fontSize={10.5 * k}
+              fontWeight="700"
+              fill={nuit ? (choisi ? "#EEBA4A" : "#E4E8F1") : passages.length || choisi ? "#15203B" : "#A51B22"}
+              stroke={nuit ? "#0B1428" : "#FFFFFF"}
+              strokeWidth={3 * k}
+              paintOrder="stroke"
+              pointerEvents="none"
+              className={classeNoms}
+            >
+              {l.court}
+            </text>
+          );
+          return (
+            <g
+              key={l.id}
+              role={onLieu ? "button" : undefined}
+              tabIndex={onLieu ? 0 : undefined}
+              aria-label={onLieu ? `${l.nom}${choisi ? `, étape ${n}` : ""}${passages.length ? "" : ", personne ce soir"}` : undefined}
+              aria-pressed={onLieu && selection ? choisi : undefined}
+              onClick={onLieu ? () => onLieu(l.id) : undefined}
+              onKeyDown={onLieu ? activer(() => onLieu(l.id)) : undefined}
+              className={onLieu ? "cursor-pointer outline-none" : undefined}
+            >
+              {onLieu && <circle cx={l.x} cy={l.y} r={Math.max(15 * k, r + 4)} fill="transparent" />}
+              {lieuActif === l.id && <circle cx={l.x} cy={l.y} r={r + 5 * k} fill="none" stroke={nuit ? "#EEBA4A" : "#15203B"} strokeWidth={2.5 * k} />}
+              {choisi ? (
+                <>
+                  <circle cx={l.x} cy={l.y} r={r + 2 * k} fill="#EEBA4A" stroke={contour} strokeWidth={2 * k} />
+                  <text x={l.x} y={l.y + 3.8 * k} textAnchor="middle" fontFamily="var(--font-jakarta), sans-serif" fontSize={11 * k} fontWeight="800" fill="#15203B" pointerEvents="none">
+                    {n}
+                  </text>
+                </>
+              ) : passages.length ? (
+                <g opacity={ombre ? 0.6 : 1}>
+                  {c2 ? (
+                    <>
+                      <path d={`M${l.x} ${l.y - r}A${r} ${r} 0 0 0 ${l.x} ${l.y + r}Z`} fill={c1} />
+                      <path d={`M${l.x} ${l.y - r}A${r} ${r} 0 0 1 ${l.x} ${l.y + r}Z`} fill={c2} />
+                      <circle cx={l.x} cy={l.y} r={r} fill="none" stroke={contour} strokeWidth={2 * k} />
+                    </>
+                  ) : (
+                    <circle cx={l.x} cy={l.y} r={r} fill={nuit ? "#5D86B0" : c1} stroke={contour} strokeWidth={2 * k} />
+                  )}
+                </g>
+              ) : (
+                <circle cx={l.x} cy={l.y} r={r} fill={nuit ? "#0B1428" : "#FFFFFF"} stroke={nuit ? "#FF9EA3" : "#C9242C"} strokeWidth={2.4 * k} strokeDasharray={`${3 * k} ${2 * k}`} />
+              )}
+              {nom}
+            </g>
+          );
+        })}
+      {etapes?.map((e, i) =>
+        e.sorte === "zone" ? (
+          <g key={`z-${e.id}`} pointerEvents="none">
+            <circle cx={CENTRE[e.id].x} cy={CENTRE[e.id].y - 12} r="14" fill="#15203B" />
+            <text x={CENTRE[e.id].x} y={CENTRE[e.id].y - 6} textAnchor="middle" fontFamily="var(--font-jakarta), sans-serif" fontSize="16" fontWeight="800" fill="#EEBA4A">
+              {i + 1}
+            </text>
+          </g>
+        ) : null
+      )}
     </svg>
   );
 }
@@ -203,26 +315,7 @@ function jourEtHeure(instant: number): string {
   return `${jour.charAt(0).toUpperCase()}${jour.slice(1)} · ${heureParis(instant)}`;
 }
 
-const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
-
-/** « Louvre, Pont-Neuf, les îles, la rive gauche » : ce qui n'a pas encore d'équipe. */
-const GROUPES: { nom: string; zones: ZoneId[] }[] = [
-  { nom: "les îles", zones: ["palais", "notredame", "louis"] },
-  { nom: "la rive gauche", zones: ["stmichel", "maubert", "tournelle"] },
-];
-
-function aCouvrir(sansPassage: Zone[]): string {
-  if (sansPassage.length === ZONES.length) return "tout le secteur";
-  const restantes = new Set(sansPassage.map((z) => z.id));
-  const morceaux: string[] = [];
-  for (const g of GROUPES) {
-    if (g.zones.every((z) => restantes.has(z))) {
-      g.zones.forEach((z) => restantes.delete(z));
-      morceaux.push(g.nom);
-    }
-  }
-  return [...ZONES.filter((z) => restantes.has(z.id)).map((z) => z.court), ...morceaux].join(", ");
-}
+const pluriel = (n: number, mot: string, forme = `${mot}s`) => `${n} ${n > 1 ? forme : mot}`;
 
 function TitreSection({ id, compte, children }: { id: string; compte?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -358,14 +451,16 @@ export interface Couverture {
   equipes: EquipeSoir[];
   couleurs: Partial<Record<ZoneId, string>>;
   sansPassage: Zone[];
+  lieux: Record<string, PassageLieu[]>;
+  lieuxSansPassage: LieuCle[];
 }
 
-/** « Châtelet → Forum des Halles → Saint-Eustache », sans couper un nom de zone. */
-function Trajet({ zones }: { zones: ZoneId[] }) {
-  return zones.map((z, i) => (
-    <Fragment key={z}>
+/** « Châtelet → Tour St-Jacques → Hôtel de Ville », sans couper un nom. */
+function Trajet({ e }: { e: { zones: ZoneId[]; lieux: string[] } }) {
+  return etapesEquipe(e).map((t, i) => (
+    <Fragment key={`${t.sorte}-${t.id}`}>
       {i > 0 && " → "}
-      <span className="whitespace-nowrap">{COURT_ZONE[z]}</span>
+      <span className="whitespace-nowrap">{nomEtape(t)}</span>
     </Fragment>
   ));
 }
@@ -379,7 +474,7 @@ function LigneEquipe({ e, moi }: { e: EquipeSoir; moi: boolean }) {
         {moi && <span className="font-semibold text-or-fonce"> · vous</span>}
         <br />
         {e.depart && <span className="whitespace-nowrap">départ {heureCourte(e.depart)} · </span>}
-        <Trajet zones={e.zones} />
+        <Trajet e={e} />
       </p>
     </li>
   );
@@ -436,6 +531,7 @@ export function OngletSoir({
   suiviSignalements,
   marqueurs,
   onZone,
+  onPasser,
   onItineraire,
   onEtat,
   onSignalement,
@@ -456,19 +552,23 @@ export function OngletSoir({
   suiviSignalements?: SuiviSignalements;
   marqueurs: Partial<Record<ZoneId, string>>;
   onZone: (z: ZoneId) => void;
+  /** « J'y passe ce soir » depuis la carte agrandie : ouvre l'annonce avec ce lieu ou cette zone. */
+  onPasser: (etape: Etape) => void;
   onItineraire: () => void;
   onEtat: (m: Message, etat: EtatSuivi) => void;
   onSignalement: (s: SignalementEquipes, action: "prendre" | "resoudre") => void;
   onCode: () => void;
   enCours: string | null;
 }) {
-  const { equipes, sansPassage } = couverture;
-  const couvertes = ZONES.length - sansPassage.length;
+  const { equipes, lieuxSansPassage } = couverture;
+  const couverts = LIEUX_CLES.length - lieuxSansPassage.length;
+  const [agrandie, setAgrandie] = useState(false);
+  const [lieuVise, setLieuVise] = useState<string>();
   // Sans le code : les signalements de personnes ne comptent que par leur nombre.
   const reserves = !verrouille && suiviSignalements ? suiviSignalements.nouveaux + suiviSignalements.enCours : 0;
   const nbASuivre = verrouille ? compteASuivre : suivis.length + reserves;
   const titre = equipes.length
-    ? `${pluriel(equipes.length, "équipe")} · ${couvertes} zone${couvertes > 1 ? "s" : ""} sur ${ZONES.length}`
+    ? `${pluriel(equipes.length, "équipe")} · ${couverts} lieu${couverts > 1 ? "x" : ""} clé${couverts > 1 ? "s" : ""} sur ${LIEUX_CLES.length}`
     : "Aucun itinéraire annoncé";
 
   return (
@@ -501,37 +601,55 @@ export function OngletSoir({
           <h2 id="titre-qui" className="sr-only">
             Qui passe où ce soir
           </h2>
-          <div className="flex gap-3 lg:gap-4">
-            <div className="w-[132px] flex-shrink-0 overflow-hidden rounded-[10px] lg:w-[min(300px,50%)]">
-              <CarteZones
-                etiquettes="grand"
-                couleurs={couverture.couleurs}
-                itineraires={equipes}
-                marqueurs={verrouille ? {} : marqueurs}
-                onZone={onZone}
-                titre="Schéma des zones : touchez une zone pour voir qui y passe"
-              />
-            </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-              {equipes.length > 0 ? (
-                <ul className="flex flex-col gap-2.5">
-                  {equipes.map((e) => (
-                    <LigneEquipe key={e.nom} e={e} moi={e === monEquipe} />
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-[14px] leading-snug text-encre-douce">Personne n’a encore annoncé son itinéraire ce soir.</p>
-              )}
-              <p className="text-[13.5px] leading-snug text-encre-douce">
-                {sansPassage.length ? (
-                  <>
-                    <strong className="text-encre">À couvrir :</strong> {aCouvrir(sansPassage)}
-                  </>
-                ) : (
-                  <strong className="text-sauge-fonce">Toutes les zones ont une équipe.</strong>
-                )}
-              </p>
-            </div>
+          <button
+            type="button"
+            onClick={() => setAgrandie(true)}
+            className="relative block w-full overflow-hidden rounded-[12px] text-left outline-none focus-visible:ring-4 focus-visible:ring-or/40"
+            aria-label="Agrandir la carte : qui passe où ce soir"
+          >
+            <CarteZones
+              couleurs={couverture.couleurs}
+              itineraires={equipes}
+              lieux={couverture.lieux}
+              nomsZones={false}
+              marqueurs={verrouille ? {} : marqueurs}
+              titre="Les zones et les lieux clés du secteur, et qui y passe ce soir"
+            />
+            <span className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-nuit/90 px-2.5 py-1.5 text-[13px] font-bold text-white shadow">
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden />
+              Agrandir
+            </span>
+          </button>
+          <div className="mt-2.5 flex flex-col gap-2.5 px-0.5">
+            {lieuxSansPassage.length ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-0.5 text-[13.5px] font-bold text-coeur-fonce">Personne ce soir :</span>
+                {lieuxSansPassage.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    onClick={() => {
+                      setLieuVise(l.id);
+                      setAgrandie(true);
+                    }}
+                    className="rounded-full border border-coeur-bord bg-coeur-pale px-2.5 py-1 text-[13.5px] font-semibold leading-none text-coeur-fonce hover:border-coeur"
+                  >
+                    {l.court}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[14px] font-bold text-sauge-fonce">Tous les lieux clés ont une équipe ce soir.</p>
+            )}
+            {equipes.length > 0 ? (
+              <ul className="flex flex-col gap-2.5 border-t border-sable pt-2.5">
+                {equipes.map((e) => (
+                  <LigneEquipe key={e.nom} e={e} moi={e === monEquipe} />
+                ))}
+              </ul>
+            ) : (
+              <p className="border-t border-sable pt-2.5 text-[14px] leading-snug text-encre-douce">Personne n’a encore annoncé son itinéraire ce soir.</p>
+            )}
           </div>
           {tournees.length > 0 && (
             <div className="mt-2.5 border-t border-sable pt-2">
@@ -550,11 +668,27 @@ export function OngletSoir({
               </ul>
             </div>
           )}
-          <p className="mt-2 flex items-center gap-1.5 text-[13px] text-encre-pale">
-            <MapPin className="h-3.5 w-3.5 flex-shrink-0" aria-hidden />
-            Touchez une zone pour voir qui y passe.
-          </p>
         </section>
+        {agrandie && (
+          <CarteAgrandie
+            couverture={couverture}
+            marqueurs={verrouille ? {} : marqueurs}
+            lieuInitial={lieuVise}
+            verrouille={verrouille}
+            onFermer={() => {
+              setAgrandie(false);
+              setLieuVise(undefined);
+            }}
+            onZone={(z) => {
+              setAgrandie(false);
+              onZone(z);
+            }}
+            onPasser={(etape) => {
+              setAgrandie(false);
+              onPasser(etape);
+            }}
+          />
+        )}
 
         <button
           type="button"
@@ -617,6 +751,313 @@ export function OngletSoir({
           <Users className="h-[18px] w-[18px]" aria-hidden />
           Contacts des maraudes et associations
         </Link>
+      </div>
+    </div>
+  );
+}
+
+// ── La carte agrandie ────────────────────────────────────────────────────────
+
+type Vue = { x: number; y: number; w: number; h: number };
+type Choix = { sorte: "lieu"; id: string } | { sorte: "zone"; id: ZoneId } | null;
+
+/** La vue qui montre tout le schéma dans un cadre de largeur `cl` et de hauteur `ch`. */
+function vueEntiere(cl: number, ch: number): Vue {
+  if (!cl || !ch) return { x: 0, y: 0, w: L, h: H };
+  const ratio = ch / cl;
+  if (ratio > H / L) {
+    const h = L * ratio;
+    return { x: 0, y: (H - h) / 2, w: L, h };
+  }
+  const w = H / ratio;
+  return { x: (L - w) / 2, y: 0, w, h: H };
+}
+
+/**
+ * Toucher la carte de « Ce soir » l'ouvre en plein écran : on pince (ou on
+ * utilise + et −) pour zoomer, on glisse pour se déplacer ; un lieu ou une
+ * zone touché dit qui y passe ce soir, et à quelle étape.
+ */
+function CarteAgrandie({
+  couverture,
+  marqueurs,
+  lieuInitial,
+  verrouille,
+  onFermer,
+  onZone,
+  onPasser,
+}: {
+  couverture: Couverture;
+  marqueurs: Partial<Record<ZoneId, string>>;
+  lieuInitial?: string;
+  verrouille: boolean;
+  onFermer: () => void;
+  onZone: (z: ZoneId) => void;
+  onPasser: (etape: Etape) => void;
+}) {
+  const cadre = useRef<HTMLDivElement>(null);
+  const [taille, setTaille] = useState({ l: 0, h: 0 });
+  const [vue, setVue] = useState<Vue | null>(null);
+  const [choix, setChoix] = useState<Choix>(lieuInitial ? { sorte: "lieu", id: lieuInitial } : null);
+  const doigts = useRef(new Map<number, { x: number; y: number }>());
+  const deplace = useRef(0);
+  const fermer = useRef(onFermer);
+  useEffect(() => {
+    fermer.current = onFermer;
+  });
+
+  useEffect(() => {
+    const debordement = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const surTouche = (e: KeyboardEvent) => {
+      if (e.key === "Escape") fermer.current();
+    };
+    document.addEventListener("keydown", surTouche);
+    return () => {
+      document.removeEventListener("keydown", surTouche);
+      document.body.style.overflow = debordement;
+    };
+  }, []);
+
+  // La taille du cadre, puis la vue de départ : tout le secteur (ou le lieu visé, un peu zoomé).
+  useEffect(() => {
+    const el = cadre.current;
+    if (!el) return;
+    const mesurer = () => setTaille({ l: el.clientWidth, h: el.clientHeight });
+    mesurer();
+    const obs = new ResizeObserver(mesurer);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  const entiere = vueEntiere(taille.l, taille.h);
+  const courante = vue ?? entiere;
+  useEffect(() => {
+    if (!taille.l || vue || !lieuInitial || !LIEU[lieuInitial]) return;
+    const base = vueEntiere(taille.l, taille.h);
+    const w = base.w / 2.2;
+    const h = base.h / 2.2;
+    setVue({ x: LIEU[lieuInitial].x - w / 2, y: LIEU[lieuInitial].y - h / 2, w, h });
+  }, [taille, vue, lieuInitial]);
+
+  /** Zoomer d'un facteur autour d'un point du cadre (en pixels). */
+  const zoomer = (facteur: number, px = taille.l / 2, py = taille.h / 2) => {
+    setVue((v0) => {
+      const v = v0 ?? entiere;
+      const w = Math.min(entiere.w * 1.1, Math.max(entiere.w / 6, v.w * facteur));
+      const f = w / v.w;
+      const h = v.h * f;
+      const sx = v.x + (px / taille.l) * v.w;
+      const sy = v.y + (py / taille.h) * v.h;
+      return borner({ x: sx - (sx - v.x) * f, y: sy - (sy - v.y) * f, w, h });
+    });
+  };
+  /** La carte ne part pas hors du cadre. */
+  const borner = (v: Vue): Vue => {
+    const marge = 0.25;
+    const minX = Math.min(0, L - v.w) - v.w * marge;
+    const maxX = Math.max(0, L - v.w) + v.w * marge;
+    const minY = Math.min(0, H - v.h) - v.h * marge;
+    const maxY = Math.max(0, H - v.h) + v.h * marge;
+    return { ...v, x: Math.min(maxX, Math.max(minX, v.x)), y: Math.min(maxY, Math.max(minY, v.y)) };
+  };
+
+  const position = (e: React.PointerEvent) => {
+    const r = cadre.current!.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  const surAppui = (e: React.PointerEvent) => {
+    doigts.current.set(e.pointerId, position(e));
+    if (doigts.current.size === 1) deplace.current = 0;
+  };
+  const surMouvement = (e: React.PointerEvent) => {
+    const avant = doigts.current.get(e.pointerId);
+    if (!avant || !taille.l) return;
+    const ici = position(e);
+    if (doigts.current.size === 1) {
+      const dx = ici.x - avant.x;
+      const dy = ici.y - avant.y;
+      deplace.current += Math.abs(dx) + Math.abs(dy);
+      if (deplace.current > 6) setVue((v0) => {
+        const v = v0 ?? entiere;
+        const s = v.w / taille.l;
+        return borner({ ...v, x: v.x - dx * s, y: v.y - dy * s });
+      });
+    } else if (doigts.current.size === 2) {
+      const [a, b] = [...doigts.current.entries()];
+      const autre = a[0] === e.pointerId ? b[1] : a[1];
+      const d0 = Math.hypot(avant.x - autre.x, avant.y - autre.y);
+      const d1 = Math.hypot(ici.x - autre.x, ici.y - autre.y);
+      deplace.current += 10;
+      if (d0 > 0 && d1 > 0) zoomer(d0 / d1, (ici.x + autre.x) / 2, (ici.y + autre.y) / 2);
+    }
+    doigts.current.set(e.pointerId, ici);
+  };
+  const surLacher = (e: React.PointerEvent) => {
+    doigts.current.delete(e.pointerId);
+  };
+
+  const echelle = Math.min(1, courante.w / entiere.w);
+  const choisir = (c: Choix) => {
+    if (deplace.current > 6) return; // un glissé, pas un toucher
+    setChoix(c);
+  };
+  const { equipes, lieuxSansPassage } = couverture;
+  const zoneChoisie = choix?.sorte === "zone" ? choix.id : undefined;
+  const passagesZone = zoneChoisie ? equipes.filter((e) => e.zones.includes(zoneChoisie)) : [];
+  const lieuChoisi = choix?.sorte === "lieu" ? LIEU[choix.id] : undefined;
+  const passages = lieuChoisi ? couverture.lieux[lieuChoisi.id] ?? [] : [];
+  const etapeDe = (e: EquipeSoir, t: Etape) => {
+    const etapes = etapesEquipe(e);
+    const i = etapes.findIndex((x) => x.sorte === t.sorte && x.id === t.id);
+    return i >= 0 ? `étape ${i + 1} sur ${etapes.length}` : "passe dans la zone";
+  };
+  const bouton = "flex h-11 w-11 items-center justify-center text-nuit hover:bg-creme";
+
+  return (
+    <div className="fixed inset-0 z-[1400] flex items-stretch justify-center lg:items-center lg:p-6" role="dialog" aria-modal="true" aria-label="Qui passe où ce soir">
+      <button type="button" className="absolute inset-0 hidden bg-nuit-profonde/60 lg:block" onClick={onFermer} aria-label="Fermer" tabIndex={-1} />
+      <div className="relative flex h-full w-full flex-col overflow-hidden bg-nuit lg:h-[min(92dvh,900px)] lg:max-w-3xl lg:rounded-[24px]">
+        <div className="flex items-center gap-3 px-4 pb-2.5 pt-[calc(10px+env(safe-area-inset-top))] text-white lg:pt-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-[19px] font-extrabold leading-tight">Qui passe où ce soir</h2>
+            <p className="text-[13px] text-nuit-texte">Pincez pour zoomer, touchez un lieu.</p>
+          </div>
+          <button type="button" onClick={onFermer} className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-nuit-claire hover:bg-[#2C3C6A]" aria-label="Fermer">
+            <X className="h-5 w-5" strokeWidth={2.2} aria-hidden />
+          </button>
+        </div>
+        <div
+          ref={cadre}
+          className="relative min-h-0 flex-1 touch-none select-none overflow-hidden bg-white"
+          onPointerDown={surAppui}
+          onPointerMove={surMouvement}
+          onPointerUp={surLacher}
+          onPointerCancel={surLacher}
+          onPointerLeave={surLacher}
+          onWheel={(e) => {
+            const r = cadre.current!.getBoundingClientRect();
+            zoomer(e.deltaY > 0 ? 1.15 : 1 / 1.15, e.clientX - r.left, e.clientY - r.top);
+          }}
+        >
+          {taille.l > 0 && (
+            <CarteZones
+              viewBox={`${courante.x} ${courante.y} ${courante.w} ${courante.h}`}
+              echelle={echelle}
+              couleurs={couverture.couleurs}
+              itineraires={equipes}
+              lieux={couverture.lieux}
+              marqueurs={marqueurs}
+              zoneActive={zoneChoisie}
+              lieuActif={lieuChoisi?.id}
+              onZone={(z) => choisir({ sorte: "zone", id: z })}
+              onLieu={(id) => choisir({ sorte: "lieu", id })}
+              titre="Carte agrandie des zones et des lieux clés"
+            />
+          )}
+          <div className="absolute right-3 top-3 flex flex-col overflow-hidden rounded-xl border border-sable bg-papier shadow-md">
+            <button type="button" className={bouton} onClick={() => zoomer(1 / 1.6)} aria-label="Zoomer">
+              <Plus className="h-5 w-5" aria-hidden />
+            </button>
+            <button type="button" className={`${bouton} border-t border-sable`} onClick={() => zoomer(1.6)} aria-label="Dézoomer">
+              <Minus className="h-5 w-5" aria-hidden />
+            </button>
+          </div>
+        </div>
+        <div className="max-h-[42dvh] overflow-y-auto rounded-t-[22px] bg-papier px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3 text-encre lg:rounded-none">
+          {lieuChoisi || zoneChoisie ? (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1.5 font-display text-[18px] font-extrabold leading-tight text-nuit">
+                    <MapPin className="h-[18px] w-[18px] flex-shrink-0 text-coeur" aria-hidden />
+                    {lieuChoisi ? lieuChoisi.nom : NOM_ZONE[zoneChoisie!]}
+                  </p>
+                  {lieuChoisi && <p className="mt-0.5 text-[13.5px] text-encre-douce">Zone {NOM_ZONE[lieuChoisi.zone]}</p>}
+                </div>
+                <button type="button" onClick={() => setChoix(null)} className="h-9 px-1 text-[14px] font-bold text-encre-douce hover:text-nuit">
+                  Fermer
+                </button>
+              </div>
+              {(lieuChoisi ? passages.map((p) => p.equipe) : passagesZone).length ? (
+                <ul className="flex flex-col gap-1.5">
+                  {(lieuChoisi ? passages.map((p) => p.equipe) : passagesZone).map((e) => (
+                    <li key={e.nom} className="flex items-baseline gap-2 text-[15px] leading-snug">
+                      <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ background: e.couleur }} aria-hidden />
+                      <span>
+                        <strong className="font-bold">{e.nom}</strong>
+                        <span className="text-encre-douce">
+                          {e.depart && ` · départ ${heureCourte(e.depart)}`} ·{" "}
+                          {lieuChoisi ? etapeDe(e, { sorte: "lieu", id: lieuChoisi.id }) : `${pluriel(etapesEquipe(e).length, "étape")}`}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[15px] font-semibold text-coeur-fonce">Personne n’a annoncé de passage ici ce soir.</p>
+              )}
+              <div className="mt-1 flex gap-2">
+                {!verrouille && (
+                  <button
+                    type="button"
+                    onClick={() => onPasser(lieuChoisi ? { sorte: "lieu", id: lieuChoisi.id } : { sorte: "zone", id: zoneChoisie! })}
+                    className="flex h-12 flex-[1.2] items-center justify-center gap-2 rounded-2xl bg-or font-display text-[15.5px] font-extrabold text-nuit hover:bg-or-vif"
+                  >
+                    <Route className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />
+                    J’y passe ce soir
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onZone(lieuChoisi ? lieuChoisi.zone : zoneChoisie!)}
+                  className="flex h-12 flex-1 items-center justify-center rounded-2xl border-[1.5px] border-nuit px-2 text-center font-display text-[14.5px] font-bold leading-tight text-nuit hover:bg-creme"
+                >
+                  {verrouille ? "Voir la zone" : "La zone, ce qui y est à suivre"}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {lieuxSansPassage.length ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-0.5 text-[13.5px] font-bold text-coeur-fonce">Personne ce soir :</span>
+                  {lieuxSansPassage.map((l) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => setChoix({ sorte: "lieu", id: l.id })}
+                      className="rounded-full border border-coeur-bord bg-coeur-pale px-2.5 py-1 text-[13.5px] font-semibold leading-none text-coeur-fonce"
+                    >
+                      {l.court}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[14px] font-bold text-sauge-fonce">Tous les lieux clés ont une équipe ce soir.</p>
+              )}
+              {equipes.length > 0 ? (
+                <ul className="flex flex-col gap-1">
+                  {equipes.map((e) => (
+                    <li key={e.nom} className="flex items-baseline gap-2 text-[14px] leading-snug">
+                      <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ background: e.couleur }} aria-hidden />
+                      <span>
+                        <strong className="font-bold">{e.nom}</strong>
+                        <span className="text-encre-douce">{e.depart && ` · départ ${heureCourte(e.depart)}`}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-[14px] text-encre-douce">Personne n’a encore annoncé son itinéraire ce soir.</p>
+              )}
+              <p className="flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-encre-douce">
+                <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#2F6E9E]" aria-hidden />une équipe y passe</span>
+                <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full border-2 border-dashed border-coeur bg-white" aria-hidden />personne</span>
+                <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#2F6E9E] opacity-60" aria-hidden />zone annoncée, lieu non précisé</span>
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -843,13 +1284,13 @@ function heuresDeDepart(maintenant: number | null): string[] {
 
 /**
  * « Je pars en maraude » : l'équipe (retenue d'une fois sur l'autre), l'heure
- * de départ, et les zones touchées dans l'ordre, sur un schéma sombre qui
+ * de départ, et les lieux clés (ou zones) touchés dans l'ordre, sur une carte sombre qui
  * montre ce que les autres équipes couvrent déjà.
  */
 export function FeuilleItineraire({
   identite: identiteConnue,
   autres,
-  zonesInitiales = [],
+  etapesInitiales = [],
   departInitial,
   maintenant,
   onFermer,
@@ -858,16 +1299,16 @@ export function FeuilleItineraire({
   /** L'équipe déjà connue sur ce téléphone (sinon, demandée ici). */
   identite: Identite | null;
   autres: EquipeSoir[];
-  zonesInitiales?: ZoneId[];
+  etapesInitiales?: Etape[];
   departInitial?: string;
   maintenant: number | null;
   onFermer: () => void;
-  onEnvoyer: (corps: { type: "trajet"; zones: ZoneId[]; depart?: string; texte: string }, identite?: Identite) => Promise<string | null>;
+  onEnvoyer: (corps: { type: "trajet"; zones: ZoneId[]; lieux: string[]; depart?: string; texte: string }, identite?: Identite) => Promise<string | null>;
 }) {
   const [identite, setIdentite] = useState<Identite>(identiteConnue ?? { auteur: "" });
   const [edition, setEdition] = useState(!identiteConnue);
   const [depart, setDepart] = useState<string>(departInitial ?? "maintenant");
-  const [zones, setZones] = useState<ZoneId[]>(zonesInitiales);
+  const [etapes, setEtapes] = useState<Etape[]>(etapesInitiales);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
 
@@ -876,9 +1317,27 @@ export function FeuilleItineraire({
   const couvert: Partial<Record<ZoneId, string>> = {};
   for (const e of autres) for (const z of e.zones) couvert[z] = e.couleur;
 
-  const basculer = (z: ZoneId) => setZones((l) => (l.includes(z) ? l.filter((x) => x !== z) : [...l, z]));
+  const lieuxAutres = Object.fromEntries(LIEUX_CLES.map((l) => [l.id, passagesLieu(autres, l)]));
+  const personne = LIEUX_CLES.filter((l) => !lieuxAutres[l.id].length);
+  // Un lieu touché remplace sa zone dans le trajet ; une zone se touche quand aucun de ses lieux n'est choisi.
+  const basculerZone = (z: ZoneId) =>
+    setEtapes((l) => {
+      if (l.some((e) => e.sorte === "lieu" && LIEU[e.id].zone === z)) return l;
+      return l.some((e) => e.sorte === "zone" && e.id === z) ? l.filter((e) => !(e.sorte === "zone" && e.id === z)) : [...l, { sorte: "zone", id: z }];
+    });
+  const basculerLieu = (id: string) =>
+    setEtapes((l) => {
+      if (l.some((e) => e.sorte === "lieu" && e.id === id)) return l.filter((e) => !(e.sorte === "lieu" && e.id === id));
+      const z = LIEU[id].zone;
+      const i = l.findIndex((e) => e.sorte === "zone" && e.id === z);
+      if (i >= 0) return [...l.slice(0, i), { sorte: "lieu", id }, ...l.slice(i + 1)];
+      return [...l, { sorte: "lieu", id }];
+    });
   const heureDepart = depart === "maintenant" ? (maintenant ? hhmm(minutesParis(maintenant)) : undefined) : depart;
-  const trajet = zones.map((z) => COURT_ZONE[z]).join(" → ");
+  const trajet = etapes.map(nomEtape).join(" → ");
+  const zones = [...new Set(etapes.map((e) => (e.sorte === "lieu" ? LIEU[e.id].zone : e.id)))];
+  const lieux = etapes.flatMap((e) => (e.sorte === "lieu" ? [e.id] : []));
+  const combles = lieux.filter((l) => !lieuxAutres[l].length).length;
 
   const envoyer = async () => {
     setErreur(null);
@@ -886,12 +1345,12 @@ export function FeuilleItineraire({
       setEdition(true);
       return setErreur("Indiquez votre prénom.");
     }
-    if (!zones.length) return setErreur("Touchez au moins une zone sur le schéma.");
+    if (!etapes.length) return setErreur("Touchez au moins un lieu ou une zone sur la carte.");
     setEnvoi(true);
     const texte = [heureDepart ? `Départ ${heureCourte(heureDepart)}` : null, trajet].filter(Boolean).join(" · ");
     const changee =
       !identiteConnue || identiteConnue.auteur !== identite.auteur.trim() || (identiteConnue.organisation ?? "") !== (identite.organisation ?? "").trim();
-    const e = await onEnvoyer({ type: "trajet", zones, depart: heureDepart, texte }, changee ? identite : undefined);
+    const e = await onEnvoyer({ type: "trajet", zones, lieux, depart: heureDepart, texte }, changee ? identite : undefined);
     setEnvoi(false);
     if (e) setErreur(e);
   };
@@ -965,8 +1424,8 @@ export function FeuilleItineraire({
         <section className="flex flex-col gap-2">
           <div className="flex items-baseline gap-2">
             <p className={`${etiquette} flex-1`}>Où passez-vous ?</p>
-            {zones.length > 0 ? (
-              <button type="button" onClick={() => setZones([])} className="text-[14.5px] font-bold text-or hover:text-or-vif">
+            {etapes.length > 0 ? (
+              <button type="button" onClick={() => setEtapes([])} className="text-[14.5px] font-bold text-or hover:text-or-vif">
                 Effacer
               </button>
             ) : (
@@ -974,15 +1433,43 @@ export function FeuilleItineraire({
             )}
           </div>
           <div className="mx-auto w-full max-w-[400px]">
-            <CarteZones theme="nuit" selection couleurs={couvert} numeros={zones} onZone={basculer} titre="Schéma des zones : touchez les zones de votre trajet, dans l’ordre" />
+            <CarteZones
+              theme="nuit"
+              selection
+              couleurs={couvert}
+              lieux={lieuxAutres}
+              etapes={etapes}
+              nomsZones={false}
+              onZone={basculerZone}
+              onLieu={basculerLieu}
+              titre="Carte du secteur : touchez les lieux de votre trajet, dans l’ordre (ou une zone sans lieu)"
+            />
           </div>
+          <p className="text-[14px] leading-snug text-nuit-texte">
+            Touchez les lieux dans l’ordre de passage ; touchez une zone pour un passage sans lieu précis.
+            {personne.length > 0 && (
+              <>
+                {" "}
+                <span className="font-semibold text-[#FF9EA3]">En pointillé : personne ce soir ({personne.map((l) => l.court).join(", ")}).</span>
+              </>
+            )}
+          </p>
           <p className="text-[14.5px] leading-snug text-nuit-texte">
             <span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#2B5A86] align-[1px]" aria-hidden />
             {autres.length
               ? `Déjà couvert : ${autres.map((e) => `${e.nom}${e.depart ? ` (${heureCourte(e.depart)})` : ""}`).join(", ")}`
               : "Aucune autre équipe n’a encore annoncé son trajet."}
           </p>
-          {trajet && <p className="rounded-xl bg-[#1C2A4D] px-3.5 py-2.5 text-[15.5px] font-semibold leading-snug text-white">{trajet}</p>}
+          {trajet && (
+            <div className="rounded-xl bg-[#1C2A4D] px-3.5 py-2.5">
+              <p className="text-[15.5px] font-semibold leading-snug text-white">{trajet}</p>
+              {combles > 0 && (
+                <p className="mt-1 text-[14px] font-semibold text-[#8FD3A6]">
+                  Vous couvrez {pluriel(combles, "lieu", "lieux")} où personne ne passe ce soir.
+                </p>
+              )}
+            </div>
+          )}
         </section>
         <p className="text-[13.5px] leading-snug text-nuit-doux">Personne n’est suivi : seul ce trajet est montré, jusqu’à la fin de la soirée.</p>
       </div>
@@ -1057,7 +1544,7 @@ export function FeuilleZone({
     >
       <div className="flex flex-col gap-3.5">
         <div className="mx-auto w-full max-w-[280px] overflow-hidden rounded-2xl border border-sable">
-          <CarteZones couleurs={couverture.couleurs} zoneActive={zone} onZone={onZone} titre="Schéma des zones : touchez une autre zone" />
+          <CarteZones couleurs={couverture.couleurs} lieux={couverture.lieux} nomsZones={false} zoneActive={zone} onZone={onZone} titre="Schéma des zones : touchez une autre zone" />
         </div>
         <section className="flex flex-col gap-1.5">
           <p className={etiquette}>Passages ce soir</p>
@@ -1068,13 +1555,35 @@ export function FeuilleZone({
                   <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ background: e.couleur }} aria-hidden />
                   <span>
                     <strong className="font-bold">{e.nom}</strong>
-                    {e.depart && ` · départ ${heureCourte(e.depart)}`} · étape {e.zones.indexOf(zone) + 1} sur {e.zones.length}
+                    {e.depart && ` · départ ${heureCourte(e.depart)}`}
+                    {" · "}
+                    {etapesEquipe(e)
+                      .filter((t) => (t.sorte === "lieu" ? LIEU[t.id].zone === zone : t.id === zone))
+                      .map(nomEtape)
+                      .join(", ")}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
             <p className="text-[15px] text-encre-douce">Personne n’a annoncé de passage ici ce soir.</p>
+          )}
+          {LIEUX_CLES.some((l) => l.zone === zone) && (
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {LIEUX_CLES.filter((l) => l.zone === zone).map((l) => {
+                const couvert = (couverture.lieux[l.id] ?? []).length > 0;
+                return (
+                  <span
+                    key={l.id}
+                    className={`rounded-full border px-2.5 py-1 text-[13.5px] font-semibold leading-none ${
+                      couvert ? "border-sable-fonce bg-creme text-encre" : "border-coeur-bord bg-coeur-pale text-coeur-fonce"
+                    }`}
+                  >
+                    {l.court} · {couvert ? "couvert" : "personne"}
+                  </span>
+                );
+              })}
+            </div>
           )}
         </section>
         {!verrouille && (

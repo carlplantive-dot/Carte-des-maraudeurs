@@ -1,6 +1,7 @@
 import { CANAUX, ROLES_PUBLICS } from "@/data/canaux";
 import { COORDINATION_RESERVEE, ORDRE_TYPES, TYPES_MESSAGE } from "@/data/coordination";
 import { ZONE_IDS, ZoneId } from "@/data/zones";
+import { LIEU, LIEU_IDS, lieuxConnus } from "@/data/lieux";
 import { choix, erreur, espaceMaraudesActive, estMaraude, estRobot, json, lireCorps, limiteDepassee, nouvelId, texte, traiter } from "@/lib/api";
 import { lireCoordination, listerMessages } from "@/lib/communaute";
 import { COLLECTIONS, store } from "@/lib/store";
@@ -82,6 +83,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ can
       if (TYPES_MESSAGE[message.type].suivi) message.suivi = { etat: "ouvert" };
       if (message.type === "trajet") {
         const zones = Array.isArray(corps.zones) ? corps.zones.filter((z): z is ZoneId => ZONE_IDS.includes(z as ZoneId)) : [];
+        // Les lieux clés touchés : leurs zones s'ajoutent au trajet, dans l'ordre.
+        const lieux = lieuxConnus(corps.lieux).slice(0, LIEU_IDS.length);
+        if (lieux.length) message.lieux = lieux;
+        for (const l of lieux) if (!zones.includes(LIEU[l].zone)) zones.push(LIEU[l].zone);
         if (zones.length) message.zones = [...new Set(zones)].slice(0, ZONE_IDS.length);
         if (typeof corps.depart === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(corps.depart)) message.depart = corps.depart;
       }

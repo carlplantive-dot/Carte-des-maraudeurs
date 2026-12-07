@@ -18,6 +18,8 @@ import {
 import {
   FeuilleBesoin,
   FeuilleCode,
+  type Etape,
+  etapesEquipe,
   FeuilleItineraire,
   FeuilleQui,
   FeuilleZone,
@@ -29,6 +31,7 @@ import { Avatar, ChampsProfil, Profil, useProfil } from "@/components/echanges/P
 import { PotDeMiel } from "@/components/formulaires/Champs";
 import { CANAUX, RAPPEL_CANAL, ROLES } from "@/data/canaux";
 import { aSuivre, COORDINATION_RESERVEE, couvertureDuSoir, TYPES_MESSAGE } from "@/data/coordination";
+import { LIEU } from "@/data/lieux";
 import type { ZoneId } from "@/data/zones";
 import { lireCode, memoriserCode } from "@/lib/client/codeMaraudes";
 import { EVENEMENT_GESTE, type GesteCoordination } from "@/lib/client/gestes";
@@ -73,7 +76,7 @@ interface Props {
 /** La feuille ouverte par-dessus la Coordination. */
 type FeuilleOuverte =
   | { sorte: "besoin"; zone?: ZoneId }
-  | { sorte: "itineraire"; zones: ZoneId[] }
+  | { sorte: "itineraire"; etapes: Etape[] }
   | { sorte: "zone"; zone: ZoneId }
   | { sorte: "code"; message?: string }
   | { sorte: "qui" };
@@ -233,6 +236,7 @@ export default function Canal({
   const [suiviSignalements, setSuiviSignalements] = useState(initial.suiviSignalements);
   const [versionSignalements, setVersionSignalements] = useState(initial.versionSignalements);
   const [horsLigne, setHorsLigne] = useState(false);
+  const echecs = useRef(0);
   const [majLe, setMajLe] = useState<number | null>(null);
   const [feuille, setFeuille] = useState<FeuilleOuverte | null>(null);
   const [gesteEnAttente, setGesteEnAttente] = useState<GesteCoordination | null>(null);
@@ -274,7 +278,11 @@ export default function Canal({
     const jeton = coordination ? code : null;
     const vs = coordination && versionSignalements !== undefined ? `&vs=${versionSignalements}` : "";
     const r = await requete<Reponse>(`/api/canaux/${canal}?v=${version}${vs}`, { jeton: jeton ?? undefined });
-    if (coordination) setHorsLigne(r.statut === 0);
+    // « Hors ligne » seulement après deux échecs de suite : un raté du réseau ne doit pas inquiéter.
+    if (coordination) {
+      echecs.current = r.statut === 0 ? echecs.current + 1 : 0;
+      setHorsLigne(echecs.current >= 2);
+    }
     if (!r.ok || !r.donnees) return;
     if (coordination) setMajLe(Date.now());
     if (jeton && (r.donnees.verrouille || r.donnees.codeInvalide)) return codeRefuse();
@@ -383,11 +391,18 @@ export default function Canal({
   const nbNouveaux = vu ? visibles.filter((m) => m.creeLe > vu && !mesMessages.includes(m.id)).length : 0;
 
   // ── Les gestes : partir en maraude, signaler un besoin, écrire ──────────
-  const ouvrirItineraire = (ajout?: ZoneId) => {
-    const zones = monEquipe ? [...monEquipe.zones] : [];
-    if (ajout && !zones.includes(ajout)) zones.push(ajout);
+  const ouvrirItineraire = (ajout?: Etape) => {
+    let etapes: Etape[] = monEquipe ? etapesEquipe(monEquipe) : [];
+    if (ajout && !etapes.some((e) => e.sorte === ajout.sorte && e.id === ajout.id)) {
+      if (ajout.sorte === "lieu") {
+        // Le lieu remplace sa zone si elle était annoncée sans lieu précis.
+        const z = LIEU[ajout.id].zone;
+        const i = etapes.findIndex((e) => e.sorte === "zone" && e.id === z);
+        etapes = i >= 0 ? [...etapes.slice(0, i), ajout, ...etapes.slice(i + 1)] : [...etapes, ajout];
+      } else if (!etapes.some((e) => e.sorte === "lieu" && LIEU[e.id].zone === ajout.id)) etapes = [...etapes, ajout];
+    }
     setMenuTypes(false);
-    setFeuille({ sorte: "itineraire", zones });
+    setFeuille({ sorte: "itineraire", etapes });
   };
 
   const ecrireType = (t: TypeMessage) => {
@@ -614,6 +629,7 @@ export default function Canal({
             suiviSignalements={suiviSignalements}
             marqueurs={marqueurs}
             onZone={(zone) => setFeuille({ sorte: "zone", zone })}
+            onPasser={(etape) => ouvrirItineraire(etape)}
             onItineraire={() => executerGeste("itineraire", verrouille)}
             onEtat={(m, etat) => void changerEtat(m, etat)}
             onSignalement={(s, action) => void changerSignalement(s, action)}
@@ -641,7 +657,7 @@ export default function Canal({
         <FeuilleItineraire
           identite={profil ? { auteur: profil.auteur, organisation: profil.organisation } : null}
           autres={couverture.equipes.filter((e) => e !== monEquipe)}
-          zonesInitiales={feuille.zones}
+          etapesInitiales={feuille.etapes}
           departInitial={monEquipe?.depart}
           maintenant={maintenant}
           onFermer={fermerFeuille}
@@ -658,7 +674,7 @@ export default function Canal({
           enCours={enCours}
           onZone={(zone) => setFeuille({ sorte: "zone", zone })}
           onFermer={fermerFeuille}
-          onPasser={() => ouvrirItineraire(feuille.zone)}
+          onPasser={() => ouvrirItineraire({ sorte: "zone", id: feuille.zone })}
           onBesoin={() => setFeuille({ sorte: "besoin", zone: feuille.zone })}
           onCode={() => setFeuille({ sorte: "code" })}
           onEtat={(m, etat) => void changerEtat(m, etat)}
