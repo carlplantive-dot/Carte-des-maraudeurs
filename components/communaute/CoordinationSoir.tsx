@@ -730,6 +730,19 @@ export function OngletSoir({
           {monEquipe ? "Modifier mon itinéraire" : "Annoncer mon itinéraire"}
         </button>
         <p className="-mt-1 px-1 text-[13px] text-encre-pale">Un plan, pas une position : personne n’est suivi.</p>
+        <Link
+          href="/coordination/samu-social"
+          className="flex items-center gap-3 rounded-2xl border border-sable bg-papier px-3.5 py-3 transition-colors hover:border-or"
+        >
+          <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-coeur-pale text-coeur-fonce">
+            <HandHelping className="h-5 w-5" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15.5px] font-bold text-nuit">Signaler au Samu social</span>
+            <span className="block text-[13.5px] leading-snug text-encre-douce">Quand appeler, quand écrire, et l’e-mail de signalement</span>
+          </span>
+          <ChevronRight className="h-5 w-5 flex-shrink-0 text-encre-pale" aria-hidden />
+        </Link>
       </div>
 
       <div className="flex flex-col gap-5">
