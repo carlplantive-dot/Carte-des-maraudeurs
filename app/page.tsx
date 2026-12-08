@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, ChevronRight, Clock, HeartHandshake, MapPin, Phone, Search, Send } from "lucide-react";
+import Toits from "@/components/brand/Toits";
 import { couvertureDuSoir, periodeDuMoment } from "@/data/coordination";
 import { lireCoordination } from "@/lib/communaute";
 import { genreAction } from "@/components/carte/lieux";
@@ -44,7 +45,7 @@ const NUMEROS = [
 
 /** Les grandes tuiles de l'accueil : une couleur, une icône, un titre. */
 const TUILE =
-  "relative flex h-[clamp(140px,24svh,190px)] flex-col items-center justify-center gap-2.5 rounded-[22px] px-3 text-center shadow-[0_14px_26px_-16px_rgb(0_0_0/0.55)] transition-colors";
+  "relative flex h-[clamp(132px,22svh,170px)] flex-col items-center justify-center gap-2.5 rounded-[22px] px-3 text-center shadow-[0_14px_26px_-16px_rgb(0_0_0/0.55)] transition-colors";
 const TITRE_TUILE = "font-display text-[19px] font-extrabold leading-[1.15]";
 
 /** La pastille de « Se coordonner » : les lieux clés où aucune équipe n'a annoncé passer. */
@@ -118,7 +119,7 @@ export default async function Accueil() {
           </div>
           <Link
             href="/coordination/samu-social"
-            className="flex h-[clamp(112px,18svh,150px)] items-center gap-4 rounded-[22px] bg-[#6B48C8] px-5 text-white shadow-[0_14px_26px_-16px_rgb(0_0_0/0.55)] transition-colors hover:bg-[#7854D4] sm:justify-center"
+            className="flex h-[clamp(108px,17svh,132px)] items-center gap-4 rounded-[22px] bg-[#6B48C8] px-5 text-white shadow-[0_14px_26px_-16px_rgb(0_0_0/0.55)] transition-colors hover:bg-[#7854D4] sm:justify-center"
           >
             <Send className="h-11 w-11 shrink-0" strokeWidth={2.2} aria-hidden />
             <span className="flex flex-col gap-1">
@@ -130,7 +131,13 @@ export default async function Accueil() {
             <CalendarDays className="h-[18px] w-[18px]" aria-hidden /> Programme des maraudes <ChevronRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
-        {/* Les numéros d'urgence, à part : pour un danger, on appelle. */}
+        {/* La silhouette de Paris, puis les numéros d'urgence à part : pour un danger, on appelle. */}
+        {/* Sur un petit écran, les toits s'effacent pour laisser les numéros d'urgence visibles sans défiler. */}
+        <div aria-hidden className="flex h-[clamp(0px,calc(100svh-700px),110px)] items-end justify-center overflow-hidden sm:hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/toits-paris.svg" alt="" width={390} height={100} className="block h-auto w-full max-w-[520px]" />
+        </div>
+        <Toits className="hidden sm:block" />
         <div className="border-t border-white/10 bg-[#0E1630]">
           <div className="mx-auto flex w-full max-w-md items-center gap-2 px-4 py-2.5 sm:max-w-xl">
             <span className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#FF8A6B]">Danger</span>
