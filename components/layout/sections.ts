@@ -20,7 +20,7 @@ export interface Section {
 export const TROUVER: Section = {
   href: "/aide",
   titre: "Trouver",
-  long: "Trouver une aide",
+  long: "Orienter",
   description: "Deux questions simples, puis les lieux et les maraudes qui répondent au besoin.",
   icone: Search,
 };

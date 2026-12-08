@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock, MapPin, Phone, Repeat } from "lucide-react";
+import { Clock, MapPin, Repeat } from "lucide-react";
 import { genreAction } from "@/components/carte/lieux";
 import { getActionsCoeur } from "@/lib/initiatives";
 import {
@@ -252,14 +252,6 @@ export default async function PageProgramme() {
                 {a.nom} ({a.association})
               </Link>
             </span>
-            <a
-              href="tel:115"
-              className="inline-flex h-8 flex-shrink-0 items-center gap-1 rounded-full border border-coeur-bord px-2.5 text-[13.5px] font-bold text-coeur hover:bg-coeur-pale"
-              aria-label="Appeler le 115"
-            >
-              <Phone className="h-3.5 w-3.5" aria-hidden />
-              115
-            </a>
           </p>
         ))}
 

@@ -129,7 +129,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   const [commercesValides, setCommercesValides] = useState<Commerce[]>([]);
   const [position, setPosition] = useState<[number, number] | null>(null);
   const [messageGeo, setMessageGeo] = useState<string | null>(null);
-  // Arrivée depuis « Trouver une aide » (filtres dans l'adresse) : la carte se cadre d'emblée sur les résultats.
+  // Arrivée depuis « Orienter » (filtres dans l'adresse) : la carte se cadre d'emblée sur les résultats.
   const [recadrage, setRecadrage] = useState(() =>
     !initial.selection && (initial.aides.length > 0 || initial.quand !== "tout" || initial.famille !== "tout") ? 1 : 0
   );

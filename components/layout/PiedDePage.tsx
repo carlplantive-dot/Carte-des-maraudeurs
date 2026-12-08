@@ -10,7 +10,7 @@ const COLONNES = [
   {
     titre: "Orienter",
     liens: [
-      { href: "/aide", libelle: "Trouver une aide" },
+      { href: "/aide", libelle: "Orienter" },
       { href: "/carte", libelle: "La carte et la liste" },
       { href: "/contacts", libelle: "Organismes à contacter" },
     ],

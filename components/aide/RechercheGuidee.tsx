@@ -25,7 +25,7 @@ function adresse(aides: Aide[], quand: Quand): string {
 }
 
 /**
- * « Trouver une aide » : deux questions très simples, une par écran, qui
+ * « Orienter » : deux questions très simples, une par écran, qui
  * posent les filtres de la liste avant de l'ouvrir. Chaque question peut être
  * passée ; la liste reste modifiable ensuite.
  */

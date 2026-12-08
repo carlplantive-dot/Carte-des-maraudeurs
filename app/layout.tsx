@@ -25,7 +25,7 @@ const urlDuSite =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 const DESCRIPTION =
-  "L’appli des maraudeurs du cœur de Paris : trouver une aide pour orienter une personne, le programme des maraudes de la semaine et la coordination des équipes, de Châtelet à Notre-Dame.";
+  "L’appli des maraudeurs du cœur de Paris : orienter une personne vers la bonne aide, le programme des maraudes de la semaine et la coordination des équipes, de Châtelet à Notre-Dame.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(urlDuSite),

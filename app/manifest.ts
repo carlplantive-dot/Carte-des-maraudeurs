@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: NOM_APPLI,
     short_name: NOM_COURT,
     description:
-      "L’appli des maraudeurs du cœur de Paris : trouver une aide pour orienter, le programme des maraudes et la coordination des équipes.",
+      "L’appli des maraudeurs du cœur de Paris : orienter vers la bonne aide, le programme des maraudes et la coordination des équipes.",
     id: "/",
     start_url: "/",
     scope: "/",
@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Trouver une aide", url: "/aide" },
+      { name: "Orienter", url: "/aide" },
       { name: "Programme des maraudes", url: "/programme" },
       { name: "Coordination", url: "/coordination" },
       { name: "La carte", url: "/carte" },

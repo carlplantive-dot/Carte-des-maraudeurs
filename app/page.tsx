@@ -1,6 +1,6 @@
 import { Caveat } from "next/font/google";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, Clock, HeartHandshake, MapPin, Phone, Search, Send } from "lucide-react";
+import { CalendarDays, ChevronRight, Clock, HeartHandshake, MapPin, Phone, Send, Signpost } from "lucide-react";
 import Toits from "@/components/brand/Toits";
 import { couvertureDuSoir, periodeDuMoment } from "@/data/coordination";
 import { lireCoordination } from "@/lib/communaute";
@@ -86,14 +86,14 @@ function StatutMaraude({ s }: { s: StatutAction }) {
 
 export default async function Accueil() {
   const { actions } = await getActionsCoeur();
-  // Sur l'accueil, les maraudes seulement : les lieux d'accueil se trouvent par « Trouver une aide ».
+  // Sur l'accueil, les maraudes seulement : les lieux d'accueil se trouvent par « Orienter ».
   const programme = programmeDuJour(actions.filter((a) => genreAction(a) === "maraude"));
   const alerteCoordination = await lieuxSansPassage();
 
   return (
     <>
       {/* ── Le premier écran, sur la nuit ───────────────────────────────
-          Choix de Carlito (8 décembre 2026) : la formule en petit ; en haut « Trouver une aide » (or)
+          Choix de Carlito (8 décembre 2026) : la formule en petit ; en haut « Orienter » (or)
           et « Se coordonner » (vert) ; dessous, en grand, « Signaler au Samu social » (violet, pour ne
           pas le confondre avec le rouge des numéros d'urgence) ; « Programme » en simple lien
           (il est déjà dans la barre du bas). Couleurs franches, titres seuls. */}
@@ -106,8 +106,8 @@ export default async function Accueil() {
           </h1>
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <Link href="/aide" className={`${TUILE} bg-or text-nuit hover:bg-or-vif`}>
-              <Search className="h-10 w-10" strokeWidth={2.2} aria-hidden />
-              <span className={TITRE_TUILE}>Trouver une aide</span>
+              <Signpost className="h-10 w-10" strokeWidth={2.2} aria-hidden />
+              <span className={TITRE_TUILE}>Orienter</span>
             </Link>
             <Link href="/coordination" className={`${TUILE} bg-[#1E8A5A] text-white hover:bg-[#23996A]`}>
               <HeartHandshake className="h-10 w-10" strokeWidth={2.2} aria-hidden />

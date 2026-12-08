@@ -7,7 +7,7 @@ import { instantParis } from "@/lib/time";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Trouver une aide",
+  title: "Orienter",
   description:
     "Manger, dormir à l’abri, se laver, se soigner, parler : deux questions pour trouver ce qui est ouvert au cœur de Paris, pour soi ou pour quelqu’un.",
 };
@@ -28,7 +28,7 @@ export default function PageAide() {
           <div className="items-center justify-between gap-3 lg:flex">
             <h1 className="max-lg:sr-only inline-flex items-center gap-2.5 font-display text-[1.6rem] font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[2rem]">
               <Search className="h-6 w-6 flex-shrink-0 text-or-fonce sm:h-7 sm:w-7" aria-hidden />
-              Trouver une aide
+              Orienter
             </h1>
             <Link
               href="/carte?vue=carte"
