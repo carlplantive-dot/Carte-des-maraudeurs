@@ -60,7 +60,7 @@ function GROUPES(nbMaraudes: number, alerte: string) {
         {
           href: "/programme",
           Icone: CalendarDays,
-          titre: "Programme",
+          titre: "Programme des maraudes",
           sous: nbMaraudes > 0 ? `${nbMaraudes} maraude${nbMaraudes > 1 ? "s" : ""} aujourd’hui` : "Toute la semaine",
         },
       ],
