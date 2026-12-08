@@ -100,9 +100,6 @@ function statutDuJour(a: Maraude, debut: string | null, fin: string | null, inst
   return instant.minutes >= f ? "terminee" : null;
 }
 
-/** Ce que l'horaire en clair ajoute aux heures : fréquence, rendez-vous, appel préalable… */
-const PRECISION = /\b(sur|fois|mois|selon|voir|confirmer|préalable|appeler|dates?|départ|rendez-vous|RDV|inscription)\b/i;
-
 const ABREGE: Record<Jour, string> = {
   Lundi: "Lun",
   Mardi: "Mar",
@@ -134,7 +131,6 @@ function Statut({ s }: { s: Statut }) {
  */
 function LigneMaraude({ l }: { l: Ligne }) {
   const { a, debut, fin, statut } = l;
-  const precision = a.horaire && (!debut || PRECISION.test(a.horaire));
   return (
     <li className={`border-b border-sable last:border-b-0 ${statut === "terminee" ? "opacity-60" : ""}`}>
       <Link
@@ -165,16 +161,21 @@ function LigneMaraude({ l }: { l: Ligne }) {
               <Statut s={statut} />
             </span>
           </span>
-          <span className="text-[14px] leading-snug text-encre-douce xl:text-[13px]">{a.association}</span>
+          {!associationDansLeNom(a) && <span className="text-[14px] leading-snug text-encre-douce xl:text-[13px]">{a.association}</span>}
           <span className="flex items-start gap-1.5 text-[14px] leading-snug text-encre xl:text-[13px]">
             <MapPin className="mt-[2px] h-[14px] w-[14px] flex-shrink-0 text-or-fonce" aria-hidden />
             {a.adresse}
           </span>
-          {precision && <span className="text-[13px] italic leading-snug text-encre-douce xl:text-[12.5px]">{a.horaire}</span>}
         </span>
       </Link>
     </li>
   );
+}
+
+/** Programme épuré : l'association n'est pas répétée quand le nom de la maraude la dit déjà. */
+function associationDansLeNom(a: Maraude): boolean {
+  const premier = (a.association ?? "").split(/[\s–-]/)[0]?.toLowerCase() ?? "";
+  return premier.length >= 4 && a.nom.toLowerCase().includes(premier);
 }
 
 /** Les maraudes sans jour fixe, ou de tous les jours : une ligne simple, sans heure. */

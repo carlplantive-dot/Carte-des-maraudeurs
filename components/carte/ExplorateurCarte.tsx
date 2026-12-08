@@ -862,7 +862,6 @@ function ElementListe({
   distance?: string;
   onClick: () => void;
 }) {
-  const action = estAction(lieu) ? lieu.action : null;
   return (
     <button
       type="button"
@@ -890,10 +889,8 @@ function ElementListe({
         </span>
       )}
       {estAction(lieu) && <EtatDuJour action={lieu.action} instant={instant} variable={!lieu.surLaCarte} />}
-      <span className="mt-0.5 line-clamp-2 text-sm text-encre-douce">
-        {lieu.sousTitre}
-        {action?.public && <span className="text-encre-pale"> · Pour : {action.public}</span>}
-      </span>
+      {/* Liste épurée : l'organisme seul, sur une ligne (le public est dans la fiche). */}
+      {lieu.sousTitre && lieu.sousTitre !== lieu.titre && <span className="mt-0.5 line-clamp-1 text-sm text-encre-douce">{lieu.sousTitre}</span>}
       {lieu.aides.length > 0 && lieu.type !== "besoin" && (
         <span className="mt-2 flex flex-wrap gap-1" aria-label={`Répond à : ${lieu.aides.map((a) => AIDES[a].libelle).join(", ")}`}>
           {lieu.aides.map((a) => (
