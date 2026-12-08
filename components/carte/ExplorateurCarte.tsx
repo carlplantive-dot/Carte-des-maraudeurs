@@ -12,6 +12,7 @@ import {
   lieuCommerce,
   lieuParoisse,
   normaliser,
+  FAMILLES_MASQUEES,
   ORDRE_TYPES,
   TYPES,
   TypeLieu,
@@ -23,7 +24,7 @@ import { STATUTS_BESOIN } from "@/data/besoins";
 import { useIntervalleVisible, useMaintenant } from "@/lib/client/hooks";
 import { requete } from "@/lib/client/requete";
 import { AIDES, aidesAction, TOUTES_AIDES } from "@/lib/aides";
-import { aLieuLe, commenceBientot, instantParis, InstantParis, isEnCours, JOURS, libellePlages, plageHoraire, resumeJours } from "@/lib/time";
+import { aLieuLe, commenceBientot, compareHoraire, instantParis, InstantParis, isEnCours, JOURS, libellePlages, plageHoraire, resumeJours } from "@/lib/time";
 import { CENTRE_COEUR, distanceKm } from "@/lib/zone";
 import { puce } from "@/lib/styles";
 import { BesoinPublic, Commerce } from "@/types/communaute";
@@ -161,9 +162,13 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   useIntervalleVisible(charger, 60_000);
 
   // Les maraudes ne sont pas des points sur la carte : leurs fiches sont dans le Programme.
+  // Les repas solidaires : seulement ceux du jour.
   const lieuxActions = useMemo(
-    () => donnees.actions.map(({ action, surLaCarte }) => lieuAction(action, surLaCarte)).filter((l) => l.type !== "maraude"),
-    [donnees.actions]
+    () =>
+      donnees.actions
+        .map(({ action, surLaCarte }) => lieuAction(action, surLaCarte))
+        .filter((l) => l.type !== "maraude" && (l.type !== "repas" || (estAction(l) && aLieuLe(l.action, instant.jour, instant.mois)))),
+    [donnees.actions, instant]
   );
   const actionsParId = useMemo(() => new Map(donnees.actions.map(({ action }) => [action.id, action])), [donnees.actions]);
   const lieuxParoisses = useMemo(
@@ -181,7 +186,8 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   );
   const lieuxBesoins = useMemo(() => besoins.filter((b) => b.statut !== "resolu").map(lieuBesoin), [besoins]);
   const tous = useMemo(
-    () => [...lieuxActions, ...lieuxParoisses, ...lieuxCommerces, ...lieuxBesoins],
+    () =>
+      [...lieuxActions, ...lieuxParoisses, ...lieuxCommerces, ...lieuxBesoins].filter((l) => !FAMILLES_MASQUEES.includes(l.type)),
     [lieuxActions, lieuxBesoins, lieuxParoisses, lieuxCommerces]
   );
   const parCle = useMemo(() => new Map(tous.map((l) => [l.cle, l])), [tous]);
@@ -239,6 +245,15 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
       const liste = filtres.filter((l) => l.type === type);
       if (position) {
         liste.sort((a, b) => (distances.get(a.cle) ?? 99) - (distances.get(b.cle) ?? 99));
+      } else if (type === "repas") {
+        // Les repas du jour dans l'ordre de la journée : en cours, puis à venir, puis terminés.
+        const etape = (l: Lieu) => {
+          if (!estAction(l)) return 3;
+          if (isEnCours(l.action, instant)) return 0;
+          const [h, m] = (l.action.horaire_fin ?? "23:59").split(":").map(Number);
+          return h * 60 + m > instant.minutes || h < 6 ? 1 : 2;
+        };
+        liste.sort((a, b) => etape(a) - etape(b) || (estAction(a) && estAction(b) ? compareHoraire(a.action, b.action) : 0));
       } else if (type !== "besoin") {
         liste.sort((a, b) => rang(a) - rang(b) || a.titre.localeCompare(b.titre, "fr"));
       }

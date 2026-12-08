@@ -11,7 +11,7 @@ import { normaliser } from "@/lib/format";
  * Les grandes familles de la carte. Les lieux d'accueil passent en premier :
  * ce sont eux qui orientent le mieux une personne qui cherche de l'aide.
  */
-export type TypeLieu = "accueil" | "maraude" | "paroisse" | "commerce" | "besoin";
+export type TypeLieu = "accueil" | "repas" | "maraude" | "paroisse" | "commerce" | "besoin";
 
 /** Un point de la carte, quel que soit son type. */
 export type Lieu = {
@@ -30,7 +30,7 @@ export type Lieu = {
   /** Lieu clé du quartier : en tête de liste et toujours visible sur la carte. */
   cle_quartier?: boolean;
 } & (
-  | { type: "accueil" | "maraude"; categorie: Categorie; action: Maraude; surLaCarte: boolean }
+  | { type: "accueil" | "repas" | "maraude"; categorie: Categorie; action: Maraude; surLaCarte: boolean }
   | { type: "besoin"; besoin: BesoinPublic }
   | { type: "paroisse"; paroisse: Paroisse & { actionsLiees: number[] } }
   | { type: "commerce"; commerce: Commerce }
@@ -39,18 +39,24 @@ export type Lieu = {
 export type LieuAction = Extract<Lieu, { action: Maraude }>;
 
 export function estAction(l: Lieu): l is LieuAction {
-  return l.type === "accueil" || l.type === "maraude";
+  return l.type === "accueil" || l.type === "repas" || l.type === "maraude";
 }
 
 /**
  * Les familles de la carte. Les maraudes n'y sont plus (choix de Carlito, 7 décembre 2026) :
  * elles suivent un parcours plutôt qu'un point ; leurs fiches s'ouvrent depuis le Programme.
+ * Le 8 décembre 2026, Carlito met de côté les paroisses et les commerces solidaires « pour
+ * l'instant » (voir FAMILLES_MASQUEES) et fait apparaître les repas solidaires du jour.
  */
-export const ORDRE_TYPES: TypeLieu[] = ["accueil", "paroisse", "commerce", "besoin"];
+export const ORDRE_TYPES: TypeLieu[] = ["accueil", "repas", "besoin"];
+
+/** Familles gardées dans les données mais pas montrées sur la carte, pour l'instant. */
+export const FAMILLES_MASQUEES: TypeLieu[] = ["paroisse", "commerce"];
 
 /** Couleurs douces, une par famille, pour s'y retrouver d'un coup d'œil. */
 export const TYPES: Record<TypeLieu, { libelle: string; court: string; couleur: string; fond: string; icone: NomIcone }> = {
   accueil: { libelle: "Lieux d’accueil", court: "Lieux d’accueil", couleur: "#4E958A", fond: "#E6F2EF", icone: "door-open" },
+  repas: { libelle: "Repas solidaires du jour", court: "Repas du jour", couleur: "#C27C12", fond: "#FDF2DE", icone: "soup" },
   maraude: { libelle: "Maraudes", court: "Maraudes", couleur: "#C77E66", fond: "#F8ECE6", icone: "footprints" },
   paroisse: { libelle: "Paroisses", court: "Paroisses", couleur: "#8079B3", fond: "#EFEDF7", icone: "church" },
   commerce: { libelle: "Commerces solidaires", court: "Commerces", couleur: "#BE9447", fond: "#FBF3E2", icone: "store" },
@@ -90,7 +96,9 @@ export function genreAction(a: Maraude): "accueil" | "maraude" {
 
 export function lieuAction(a: Maraude, surLaCarte: boolean): Lieu {
   const categorie = getCategorie(a);
-  const type = genreAction(a);
+  // Les repas solidaires ont leur famille (les lieux clés restent des lieux d'accueil).
+  const genre = genreAction(a);
+  const type: TypeLieu & ("accueil" | "repas" | "maraude") = genre === "accueil" && categorie === "Repas" && !a.lieu_cle ? "repas" : genre;
   const aides = aidesAction(a);
   // L'icône dit l'aide principale ; la couleur, la famille du lieu.
   const icone = type === "maraude" ? "footprints" : a.lieu_cle ? "door-open" : CATEGORIES[categorie].icone;
