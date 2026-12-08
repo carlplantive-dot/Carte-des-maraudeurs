@@ -232,10 +232,9 @@ export default function Canal({
   const [erreur, setErreur] = useState<string | null>(null);
   const [type, setType] = useState<TypeMessage | null>(coordination && typeInitial !== "trajet" ? (typeInitial ?? null) : null);
   const [menuTypes, setMenuTypes] = useState(false);
-  // Veille Paris Centre : passage ou bilan (rangés en « info »), le lieu, le groupe qui écrit.
+  // Veille Paris Centre : passage ou bilan (rangés en « info »), et le lieu concerné.
   const [sorte, setSorte] = useState<SorteInfo | null>(null);
   const [lieuMessage, setLieuMessage] = useState("");
-  const [monGroupe, setMonGroupe] = useStockageLocal<number>("vpc-mon-groupe", 0);
   const [onglet, setOnglet] = useState<Onglet>(coordination ? (ongletInitial ?? (typeInitial ? "fil" : "soir")) : "fil");
   const [enCours, setEnCours] = useState<string | null>(null);
   // Coordination : le code d'équipe, et ce qu'il ouvre.
@@ -356,7 +355,6 @@ export default function Canal({
         type: coordination ? (type ?? undefined) : undefined,
         sorte: coordination && type === "info" ? (sorte ?? undefined) : undefined,
         lieu: coordination && lieuMessage ? lieuMessage : undefined,
-        groupe: coordination && monGroupe > 0 && p.organisation ? monGroupe : undefined,
       },
       jeton: code ?? undefined,
     });
@@ -616,9 +614,7 @@ export default function Canal({
     requestAnimationFrame(() => zoneTexte.current?.focus());
   };
   const genre: GenreFil | null = type === "info" && sorte ? sorte : type && type !== "trajet" ? type : null;
-  // Le groupe de ma maraude, si elle en a plusieurs.
-  const maMaraude = coordination && profil?.organisation ? inscrites.find((m) => m.nom.toLowerCase() === profil.organisation!.toLowerCase()) : undefined;
-  const nbGroupes = maMaraude?.groupes.length ?? 0;
+
 
   // Anciens liens ?ecrire=… : la zone d'écriture est prête.
   useEffect(() => {
@@ -885,22 +881,6 @@ export default function Canal({
                 </label>
               )}
             </div>
-          )}
-          {coordination && nbGroupes > 1 && (
-            <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-encre-douce">
-              <span>Votre groupe :</span>
-              {Array.from({ length: nbGroupes }, (_, i) => i + 1).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={monGroupe === n}
-                  onClick={() => setMonGroupe(monGroupe === n ? 0 : n)}
-                  className={`h-7 rounded-full px-2.5 text-[13px] font-bold ${monGroupe === n ? "bg-nuit text-white" : "border border-sable-fonce bg-papier text-encre"}`}
-                >
-                  {n}
-                </button>
-              ))}
-            </p>
           )}
           {!coordination && type && TypeIcone && (
             <p className="flex items-center gap-2">

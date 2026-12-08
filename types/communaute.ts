@@ -75,24 +75,21 @@ export type SorteInfo = "passage" | "bilan";
 
 // ── Maraudes inscrites (Veille Paris Centre) ────────────────────────────────
 
-/** Un groupe d'une maraude : les lieux clés où il passe, dans l'ordre. */
-export interface GroupeMaraude {
-  lieux: string[];
-}
-
 /** Ce qui change pour une soirée précise (AAAA-MM-JJ). */
 export interface ChangementSoir {
   /** « Pas de maraude ce soir ». */
   annulee?: boolean;
-  groupes?: GroupeMaraude[];
+  /** Les lieux clés couverts ce soir, s'ils changent. */
+  lieux?: string[];
   depart?: string;
   par?: string;
   majLe?: string;
 }
 
 /**
- * Une maraude inscrite par son équipe, avec ses groupes et leurs trajets
- * habituels : elle s'affiche d'elle-même sur la carte les soirs où elle sort.
+ * Une maraude inscrite par son équipe, avec les lieux clés qu'elle couvre
+ * d'habitude (tous groupes confondus, sans trajet) : elle s'affiche d'elle-même
+ * sur la carte les soirs où elle sort.
  */
 export interface MaraudeInscrite extends Element {
   nom: string;
@@ -104,7 +101,8 @@ export interface MaraudeInscrite extends Element {
   depart: string;
   fin?: string;
   rendezVous?: string;
-  groupes: GroupeMaraude[];
+  /** Les lieux clés couverts (data/lieux.ts). */
+  lieux: string[];
   par: string;
   majLe?: string;
   changements?: Record<string, ChangementSoir>;

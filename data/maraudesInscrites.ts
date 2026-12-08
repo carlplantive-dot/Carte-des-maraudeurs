@@ -1,12 +1,13 @@
 import { LIEU, LIEUX_CLES, lieuxConnus } from "@/data/lieux";
 import { minutesParis } from "@/data/coordination";
-import type { GroupeMaraude, MaraudeInscrite, Message } from "@/types/communaute";
+import type { MaraudeInscrite, Message } from "@/types/communaute";
 
 /**
  * Les maraudes inscrites (Veille Paris Centre) : chaque équipe enregistre une
- * fois ses jours, son heure et les trajets habituels de ses groupes. Les soirs
- * où elle sort, ses trajets s'affichent d'eux-mêmes sur la carte du quartier ;
- * le jour même, on peut changer un trajet ou dire « pas de maraude ce soir ».
+ * fois ses jours, son heure et les lieux clés qu'elle couvre (tous groupes
+ * confondus : pas de trajet, choix de Carlito du 8 décembre 2026). Les soirs où
+ * elle sort, ses lieux s'affichent d'eux-mêmes sur la carte du quartier ; le
+ * jour même, on peut changer ses lieux ou dire « pas de maraude ce soir ».
  */
 
 export const JOURS_COURTS = ["L", "M", "M", "J", "V", "S", "D"];
@@ -14,9 +15,6 @@ export const JOURS_LONGS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "
 
 /** Couleurs des maraudes sur la carte : franches, lisibles sur le fond crème, jamais le rouge des urgences. */
 export const COULEURS_MARAUDES = ["#D9622B", "#2F6FC0", "#1E8A5A", "#7B4FC4", "#C2336E", "#0E8A8A", "#A87C12", "#56657F"];
-
-export const MAX_GROUPES = 5;
-export const MAX_LIEUX_GROUPE = LIEUX_CLES.length;
 
 const formatDate = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }); // AAAA-MM-JJ
 const formatJour = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "Europe/Paris" });
@@ -48,13 +46,10 @@ export function libelleJours(m: Pick<MaraudeInscrite, "jours" | "date">): string
   return liste.charAt(0).toUpperCase() + liste.slice(1);
 }
 
-/** Les groupes gardés : lieux connus, sans doublon, au moins un lieu. */
-export function groupesValides(groupes: unknown): GroupeMaraude[] {
-  if (!Array.isArray(groupes)) return [];
-  return groupes
-    .map((g) => ({ lieux: lieuxConnus((g as GroupeMaraude | null)?.lieux).slice(0, MAX_LIEUX_GROUPE) }))
-    .filter((g) => g.lieux.length > 0)
-    .slice(0, MAX_GROUPES);
+/** Les lieux gardés : connus, sans doublon, dans l'ordre de la liste des lieux clés. */
+export function lieuxValides(lieux: unknown): string[] {
+  const connus = new Set(lieuxConnus(lieux));
+  return LIEUX_CLES.filter((l) => connus.has(l.id)).map((l) => l.id);
 }
 
 /** Une maraude telle qu'elle sort ce soir. */
@@ -65,8 +60,8 @@ export interface MaraudeDuSoir {
   depart: string;
   fin?: string;
   rendezVous?: string;
-  groupes: GroupeMaraude[];
-  /** Le trajet de ce soir n'est pas l'habituel. */
+  lieux: string[];
+  /** Les lieux de ce soir ne sont pas les habituels. */
   change: boolean;
   /** Inscrite (fiche complète) ou simple itinéraire annoncé dans le fil. */
   source: "inscrite" | "annonce";
@@ -104,8 +99,8 @@ export function maraudesDuSoir(inscrites: MaraudeInscrite[], messages: Message[]
       depart: c?.depart ?? m.depart,
       fin: m.fin,
       rendezVous: m.rendezVous,
-      groupes: c?.groupes?.length ? c.groupes : m.groupes,
-      change: Boolean(c?.groupes?.length || c?.depart),
+      lieux: c?.lieux?.length ? c.lieux : m.lieux,
+      change: Boolean(c?.lieux?.length || c?.depart),
       source: "inscrite",
       inscrite: m,
     });
@@ -127,7 +122,7 @@ export function maraudesDuSoir(inscrites: MaraudeInscrite[], messages: Message[]
       nom,
       couleur: "",
       depart: msg.depart ?? "",
-      groupes: [{ lieux }],
+      lieux: lieuxValides(lieux),
       change: false,
       source: "annonce",
     });
@@ -149,7 +144,7 @@ export function maraudesDuSoir(inscrites: MaraudeInscrite[], messages: Message[]
   // Qui passe à chaque lieu clé.
   const passages: Record<string, MaraudeDuSoir[]> = {};
   for (const l of LIEUX_CLES) passages[l.id] = [];
-  for (const s of sorties) for (const g of s.groupes) for (const l of g.lieux) if (passages[l] && !passages[l].includes(s)) passages[l].push(s);
+  for (const s of sorties) for (const l of s.lieux) if (passages[l] && !passages[l].includes(s)) passages[l].push(s);
   const sansPassage = LIEUX_CLES.filter((l) => passages[l.id].length === 0);
   const plusieurs = LIEUX_CLES.filter((l) => passages[l.id].length > 1);
   return { date, jour, maraudes: sorties, annulees, passages, sansPassage, plusieurs };
@@ -164,9 +159,9 @@ export function couleurLibre(inscrites: MaraudeInscrite[]): string {
   return [...COULEURS_MARAUDES].sort((a, b) => (prises.get(a) ?? 0) - (prises.get(b) ?? 0))[0];
 }
 
-/** « Saint-Eustache → Piscine → Pont-Neuf » */
-export function trajetCourt(g: GroupeMaraude): string {
-  return g.lieux.map((l) => LIEU[l]?.court ?? l).join(" → ");
+/** « Saint-Eustache, Piscine, Pont-Neuf » */
+export function lieuxCourts(lieux: string[]): string {
+  return lieux.map((l) => LIEU[l]?.court ?? l).join(", ");
 }
 
 export const HEURE_VALIDE = /^([01]\d|2[0-3]):[0-5]\d$/;

@@ -6,16 +6,16 @@ import Link from "next/link";
 import { ArrowLeft, Check, ChevronRight, Clock, HandHelping, MapPin, Navigation, Pencil, Plus, Repeat, Send, TriangleAlert, X } from "lucide-react";
 import { heureCourte as heureBrute } from "@/data/coordination";
 import { LIEU, LIEUX_CLES } from "@/data/lieux";
-import { JOURS_COURTS, JOURS_LONGS, libelleJours, MAX_GROUPES, type MaraudeDuSoir, maraudesDuSoir, soiree, trajetCourt } from "@/data/maraudesInscrites";
+import { JOURS_COURTS, JOURS_LONGS, libelleJours, lieuxCourts, type MaraudeDuSoir, maraudesDuSoir, soiree } from "@/data/maraudesInscrites";
 import type { Profil } from "@/components/echanges/Profil";
 import { useIntervalleVisible, useStockageLocal } from "@/lib/client/hooks";
 import { requete } from "@/lib/client/requete";
 import { lienItineraire } from "@/lib/contact";
 import type { Tournee } from "@/lib/echanges";
-import type { GroupeMaraude, MaraudeInscrite, Message } from "@/types/communaute";
-import type { EditionTrajet } from "@/components/coordination/CarteTrajets";
+import type { MaraudeInscrite, Message } from "@/types/communaute";
+import type { ChoixLieux } from "@/components/coordination/CarteLieux";
 
-const CarteTrajets = dynamic(() => import("@/components/coordination/CarteTrajets"), {
+const CarteLieux = dynamic(() => import("@/components/coordination/CarteLieux"), {
   ssr: false,
   loading: () => <div className="h-full w-full animate-pulse bg-[#F3EEE4]" />,
 });
@@ -41,7 +41,7 @@ type Vue =
       sorte: "formulaire";
       mode: "ajouter" | "toujours" | "soir";
       maraude?: MaraudeInscrite;
-      groupes?: GroupeMaraude[];
+      lieux?: string[];
       nom?: string;
     };
 
@@ -118,19 +118,10 @@ export default function QuartierCeSoir({
   const passerA = (lieu: string) => {
     const base = mienne?.inscrite;
     if (!base) {
-      setVue({
-        sorte: "formulaire",
-        mode: "ajouter",
-        groupes: [{ lieux: [lieu] }],
-      });
+      setVue({ sorte: "formulaire", mode: "ajouter", lieux: [lieu] });
       return;
     }
-    const groupes = (mienne.groupes.length ? mienne.groupes : [{ lieux: [] }]).map((g) => ({ lieux: [...g.lieux] }));
-    if (!groupes.some((g) => g.lieux.includes(lieu))) {
-      const cible = groupes.reduce((a, b) => (b.lieux.length < a.lieux.length ? b : a));
-      cible.lieux.push(lieu);
-    }
-    setVue({ sorte: "formulaire", mode: "soir", maraude: base, groupes });
+    setVue({ sorte: "formulaire", mode: "soir", maraude: base, lieux: mienne.lieux.includes(lieu) ? mienne.lieux : [...mienne.lieux, lieu] });
   };
 
   // Sur téléphone, la fiche ouverte (maraude, lieu) vient sous les yeux.
@@ -151,9 +142,9 @@ export default function QuartierCeSoir({
         <FormulaireMaraude
           mode={vue.mode}
           maraude={vue.maraude}
-          groupesInitiaux={vue.groupes}
+          lieuxInitiaux={vue.lieux}
           nomInitial={vue.nom}
-          groupesDuSoir={vue.maraude ? maraudes.find((m) => m.id === vue.maraude!.id)?.groupes : undefined}
+          lieuxDuSoir={vue.maraude ? maraudes.find((m) => m.id === vue.maraude!.id)?.lieux : undefined}
           profil={profil}
           onProfil={onProfil}
           onFermer={() => setVue(vue.maraude ? { sorte: "maraude", id: vue.maraude.id } : { sorte: "carte" })}
@@ -208,19 +199,13 @@ export default function QuartierCeSoir({
           </h2>
         </div>
         <div className={`relative overflow-hidden ${CADRE}`}>
-          <CarteTrajets
+          <CarteLieux
             maraudes={maraudes}
             passages={passages}
             focus={focus}
-            onMaraude={(id) => setVue({ sorte: "maraude", id })}
             onLieu={(id) => setVue({ sorte: "lieu", id })}
             className="h-[min(46svh,390px)] lg:h-[min(64svh,560px)]"
           />
-          {maraudes.some((m) => m.groupes.length > 1) && (
-            <p className="pointer-events-none absolute left-2 top-2 z-[500] rounded-lg bg-white/90 px-2 py-1 text-[11.5px] font-semibold text-[#5B6272] shadow-sm">
-              Groupe 1 en trait plein · groupe 2 en tirets
-            </p>
-          )}
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           <button
@@ -299,20 +284,11 @@ export default function QuartierCeSoir({
                         <span className="text-[15.5px] font-bold leading-tight text-nuit">
                           {m.nom}{" "}
                           <span className="font-semibold text-[#6B7280]">
-                            {m.depart && `· ${heureCourte(m.depart)} `}· {m.groupes.length > 1 ? `${m.groupes.length} groupes` : "1 groupe"}
+                            {m.depart && `· ${heureCourte(m.depart)} `}· {pluriel(m.lieux.length, "lieu", "lieux")}
                           </span>
                         </span>
-                        {m.groupes.map((g, i) => (
-                          <span key={i} className="truncate text-[13px] text-[#6B7280]">
-                            {m.groupes.length > 1 && (
-                              <span className="font-bold" style={{ color: m.couleur }}>
-                                {i + 1}{" "}
-                              </span>
-                            )}
-                            {trajetCourt(g)}
-                          </span>
-                        ))}
-                        {m.change && <span className="text-[12.5px] font-bold text-or-fonce">Trajet changé ce soir</span>}
+                        <span className="line-clamp-2 text-[13px] text-[#6B7280]">{lieuxCourts(m.lieux)}</span>
+                        {m.change && <span className="text-[12.5px] font-bold text-or-fonce">Lieux changés ce soir</span>}
                         {m.source === "annonce" && <span className="text-[12.5px] text-[#8A90A0]">Annoncé dans le fil, pas inscrit</span>}
                       </span>
                       <ChevronRight className="mt-1 h-4 w-4 flex-shrink-0 text-[#B0B5C0]" aria-hidden />
@@ -437,7 +413,6 @@ function FicheMaraude({
 }) {
   const details = [
     m.inscrite ? libelleJours(m.inscrite) : "Annoncée ce soir",
-    pluriel(m.groupes.length, "groupe"),
     m.depart && `départ ${heureCourte(m.depart)}${m.fin ? `, fin ${heureCourte(m.fin)}` : ""}`,
     m.rendezVous && `rendez-vous ${m.rendezVous}`,
   ].filter(Boolean);
@@ -446,40 +421,32 @@ function FicheMaraude({
     <section className={`${CADRE} px-4 pb-4 pt-3.5`} aria-label={m.nom}>
       <EnTeteFiche titre={m.nom} couleur={m.couleur} onFermer={onFermer}>
         <p className="mt-0.5 text-[13px] leading-snug text-[#6B7280]">{details.join(" · ")}</p>
-        {m.change && <p className="mt-0.5 text-[13px] font-bold text-or-fonce">Trajet changé pour ce soir</p>}
+        {m.change && <p className="mt-0.5 text-[13px] font-bold text-or-fonce">Lieux changés pour ce soir</p>}
       </EnTeteFiche>
-      {m.groupes.map((g, gi) => (
-        <div key={gi} className="mt-3">
-          <p className="text-[12.5px] font-bold uppercase tracking-[0.08em]" style={{ color: m.couleur }}>
-            {m.groupes.length > 1 ? `Groupe ${gi + 1}` : "Le trajet"}
-            {gi > 0 && <span className="ml-1.5 normal-case tracking-normal text-[#8A90A0]">(tirets sur la carte)</span>}
-          </p>
-          <ol className="mt-1 flex flex-col">
-            {g.lieux.map((l, i) => {
-              const autres = (passages[l] ?? []).filter((x) => x.id !== m.id);
-              return (
-                <li key={l} className="relative flex items-center gap-3 py-1">
-                  {i < g.lieux.length - 1 && (
-                    <span className="absolute left-[7px] top-5 h-full w-0.5" style={{ background: m.couleur, opacity: 0.35 }} aria-hidden />
-                  )}
-                  <span className="z-[1] h-4 w-4 flex-shrink-0 rounded-full border-[3px] bg-white" style={{ borderColor: m.couleur }} aria-hidden />
-                  <span className="min-w-0 flex-1 text-[14.5px] font-semibold text-nuit">{LIEU[l]?.nom ?? l}</span>
-                  {autres.slice(0, 1).map((x) => (
-                    <button
-                      key={x.id}
-                      type="button"
-                      onClick={() => onMaraude(x.id)}
-                      className={`${CHIP} flex-shrink-0 bg-[#EEF2F8] py-0.5 text-[11.5px] text-nuit`}
-                    >
-                      aussi {x.nom.length > 16 ? `${x.nom.slice(0, 15)}…` : x.nom}
-                    </button>
-                  ))}
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      ))}
+      <p className="mt-3 text-[12.5px] font-bold uppercase tracking-[0.08em]" style={{ color: m.couleur }}>
+        {pluriel(m.lieux.length, "lieu couvert", "lieux couverts")}
+      </p>
+      <ul className="mt-1 flex flex-col">
+        {m.lieux.map((l) => {
+          const autres = (passages[l] ?? []).filter((x) => x.id !== m.id);
+          return (
+            <li key={l} className="flex items-center gap-3 py-1">
+              <span className="h-3.5 w-3.5 flex-shrink-0 rounded-full" style={{ background: m.couleur }} aria-hidden />
+              <span className="min-w-0 flex-1 text-[14.5px] font-semibold text-nuit">{LIEU[l]?.nom ?? l}</span>
+              {autres.slice(0, 1).map((x) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  onClick={() => onMaraude(x.id)}
+                  className={`${CHIP} flex-shrink-0 bg-[#EEF2F8] py-0.5 text-[11.5px] text-nuit`}
+                >
+                  aussi {x.nom.length > 16 ? `${x.nom.slice(0, 15)}…` : x.nom}
+                </button>
+              ))}
+            </li>
+          );
+        })}
+      </ul>
       <div className="mt-3.5 grid grid-cols-2 gap-2">
         <button
           type="button"
@@ -616,9 +583,9 @@ function ChoisirMaraude({ maraudes, onChoisir, onFermer }: { maraudes: MaraudeIn
 function FormulaireMaraude({
   mode,
   maraude,
-  groupesInitiaux,
+  lieuxInitiaux,
   nomInitial,
-  groupesDuSoir,
+  lieuxDuSoir,
   profil,
   onProfil,
   onFermer,
@@ -626,10 +593,10 @@ function FormulaireMaraude({
 }: {
   mode: "ajouter" | "toujours" | "soir";
   maraude?: MaraudeInscrite;
-  groupesInitiaux?: GroupeMaraude[];
+  lieuxInitiaux?: string[];
   nomInitial?: string;
-  /** Ce soir : les trajets tels qu'ils sont déjà (habituels ou déjà changés). */
-  groupesDuSoir?: GroupeMaraude[];
+  /** Ce soir : les lieux tels qu'ils sont déjà (habituels ou déjà changés). */
+  lieuxDuSoir?: string[];
   profil: Profil | null;
   onProfil: (p: Profil) => void;
   onFermer: () => void;
@@ -644,32 +611,19 @@ function FormulaireMaraude({
   const [depart, setDepart] = useState(changementDuSoir?.depart ?? maraude?.depart ?? "20:00");
   const [fin, setFin] = useState(maraude?.fin ?? "");
   const [rendezVous, setRendezVous] = useState(maraude?.rendezVous ?? "");
-  const [groupes, setGroupes] = useState<GroupeMaraude[]>(
-    (groupesInitiaux ?? (soir ? groupesDuSoir : undefined) ?? maraude?.groupes ?? [{ lieux: [] }]).map((g) => ({ lieux: [...g.lieux] })),
-  );
-  const [actif, setActif] = useState(Math.max(0, groupes.length - 1));
+  const [lieux, setLieux] = useState<string[]>([...(lieuxInitiaux ?? (soir ? lieuxDuSoir : undefined) ?? maraude?.lieux ?? [])]);
   const [prenom, setPrenom] = useState(profil?.auteur ?? "");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
-  const majGroupe = (i: number, lieux: string[]) => setGroupes((l) => l.map((g, k) => (k === i ? { lieux } : g)));
-  const toucherLieu = (id: string) => {
-    const g = groupes[actif];
-    majGroupe(actif, g.lieux.includes(id) ? g.lieux.filter((x) => x !== id) : [...g.lieux, id]);
-  };
-  const edition: EditionTrajet = {
-    lieux: groupes[actif]?.lieux ?? [],
-    autres: groupes.filter((_, i) => i !== actif).map((g) => g.lieux),
-    couleur: maraude?.couleur ?? "#2F6FC0",
-    onLieu: toucherLieu,
-  };
+  const toucherLieu = (id: string) => setLieux((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
+  const choix: ChoixLieux = { lieux, onLieu: toucherLieu };
 
   const envoyer = async (corpsSup: Record<string, unknown> = {}) => {
     setErreur(null);
     const par = prenom.trim();
     if (par.length < 2) return setErreur("Indiquez votre prénom.");
-    const g = groupes.filter((x) => x.lieux.length);
-    if (!corpsSup.annulee && !corpsSup.portee && !g.length) return setErreur("Touchez au moins un lieu sur la carte.");
+    if (!corpsSup.annulee && !corpsSup.portee && !lieux.length) return setErreur("Choisissez au moins un lieu couvert.");
     setEnvoi(true);
     const corps =
       corpsSup.portee === "retirer"
@@ -682,7 +636,7 @@ function FormulaireMaraude({
               depart,
               fin,
               rendezVous,
-              groupes: g,
+              lieux,
               par,
               site: "",
             }
@@ -695,13 +649,13 @@ function FormulaireMaraude({
                 depart,
                 fin,
                 rendezVous,
-                groupes: g,
+                lieux,
                 par,
               }
             : {
                 id: maraude!.id,
                 portee: "soir",
-                groupes: g,
+                lieux,
                 depart,
                 par,
                 ...corpsSup,
@@ -808,71 +762,28 @@ function FormulaireMaraude({
       )}
 
       <div className="flex flex-col gap-2">
-        <span className={PETIT_TITRE}>{soir ? "Les trajets de ce soir" : "Groupes et trajets habituels"}</span>
-        <div className="flex flex-wrap gap-1.5">
-          {groupes.map((g, i) => (
-            <span key={i} className="inline-flex">
-              <button
-                type="button"
-                onClick={() => setActif(i)}
-                aria-pressed={i === actif}
-                className={`${CHIP} h-9 ${i === actif ? "bg-nuit text-white" : "bg-white text-nuit ring-1 ring-[#DADDE3]"}`}
-              >
-                {i !== actif && g.lieux.length > 0 && <Check className="h-3.5 w-3.5 text-[#2E7A4E]" aria-hidden />}
-                Groupe {i + 1}
-                {g.lieux.length > 0 && <span className={i === actif ? "text-white/60" : "text-[#8A90A0]"}>· {pluriel(g.lieux.length, "lieu", "lieux")}</span>}
-              </button>
-              {groupes.length > 1 && i === actif && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGroupes((l) => l.filter((_, k) => k !== i));
-                    setActif(Math.max(0, i - 1));
-                  }}
-                  className="ml-1 flex h-9 w-9 items-center justify-center rounded-full text-[#6B7280] ring-1 ring-[#DADDE3]"
-                  aria-label={`Retirer le groupe ${i + 1}`}
-                >
-                  <X className="h-4 w-4" aria-hidden />
-                </button>
-              )}
-            </span>
-          ))}
-          {groupes.length < MAX_GROUPES && (
-            <button
-              type="button"
-              onClick={() => {
-                setGroupes((l) => [...l, { lieux: [] }]);
-                setActif(groupes.length);
-              }}
-              className={`${CHIP} h-9 border border-dashed border-[#9AA0AC] text-[#4B5263]`}
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden /> Groupe
-            </button>
-          )}
-        </div>
-        <p className="text-[13px] text-[#6B7280]">
-          Groupe {actif + 1} : touchez les lieux dans l’ordre du trajet
-          {groupes.length > 1 ? " (les autres groupes restent en pâle)" : ""}. Touchez à nouveau pour retirer.
-        </p>
+        <span className={PETIT_TITRE}>{soir ? "Les lieux couverts ce soir" : "Lieux couverts d’habitude"}</span>
+        <p className="text-[13px] leading-snug text-[#6B7280]">Tous vos groupes ensemble : touchez les lieux sur la carte ou dans la liste.</p>
         <div className={`overflow-hidden ${CADRE}`}>
-          <CarteTrajets maraudes={[]} passages={{}} edition={edition} className="h-[min(48svh,420px)]" />
+          <CarteLieux maraudes={[]} passages={{}} choix={choix} className="h-[min(44svh,380px)]" />
         </div>
-        {edition.lieux.length > 0 && (
-          <ol className="flex flex-wrap gap-1.5">
-            {edition.lieux.map((l, i) => (
-              <li key={l}>
-                <button
-                  type="button"
-                  onClick={() => toucherLieu(l)}
-                  className={`${CHIP} bg-white text-nuit ring-1 ring-[#DADDE3]`}
-                  aria-label={`Retirer ${LIEU[l].nom}`}
-                >
-                  <span className="text-or-fonce">{i + 1}</span> {LIEU[l].court} <X className="h-3 w-3 text-[#9AA0AC]" aria-hidden />
-                </button>
-              </li>
-            ))}
-          </ol>
-        )}
+        <div className="flex flex-wrap gap-1.5">
+          {LIEUX_CLES.map((l) => {
+            const pris = lieux.includes(l.id);
+            return (
+              <button
+                key={l.id}
+                type="button"
+                aria-pressed={pris}
+                onClick={() => toucherLieu(l.id)}
+                className={`${CHIP} h-9 ${pris ? "bg-nuit text-white" : "bg-white text-nuit ring-1 ring-[#DADDE3]"}`}
+              >
+                {pris && <Check className="h-3.5 w-3.5 text-or" aria-hidden />}
+                {l.court}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {!profil?.auteur && (
@@ -886,8 +797,8 @@ function FormulaireMaraude({
         <p className="flex items-start gap-2 rounded-xl bg-[#EEF2F8] px-3 py-2.5 text-[13.5px] leading-snug text-nuit">
           <Repeat className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden />
           {uneFois || !jours.length
-            ? "Vos trajets s’affichent ce soir seulement."
-            : `${libelleJours({ jours })}, les trajets de vos groupes s’affichent tout seuls sur la carte. Le jour même, vous pouvez changer un trajet, enlever un groupe ou dire « pas de maraude ce soir ».`}
+            ? "Vos lieux s’affichent ce soir seulement."
+            : `${libelleJours({ jours })}, vos lieux s’affichent tout seuls sur la carte. Le jour même, vous pouvez changer vos lieux ou dire « pas de maraude ce soir ».`}
         </p>
       )}
       {erreur && (
@@ -937,7 +848,7 @@ function FormulaireMaraude({
       )}
       <p className="text-center text-[12.5px] text-[#8A90A0]">
         <HandHelping className="mr-1 inline h-3.5 w-3.5" aria-hidden />
-        Un plan de passage, pas une position : personne n’est suivi.
+        Les lieux où l’équipe passe, pas sa position : personne n’est suivi.
       </p>
     </div>
   );

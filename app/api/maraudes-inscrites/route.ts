@@ -1,13 +1,13 @@
 import { choix, erreur, ErreurSaisie, estRobot, json, lireCorps, limiteDepassee, nouvelId, texte, traiter } from "@/lib/api";
 import { listerMaraudesInscrites } from "@/lib/communaute";
 import { COLLECTIONS, store } from "@/lib/store";
-import { couleurLibre, groupesValides, HEURE_VALIDE, soiree } from "@/data/maraudesInscrites";
+import { couleurLibre, HEURE_VALIDE, lieuxValides, soiree } from "@/data/maraudesInscrites";
 import type { ChangementSoir, MaraudeInscrite } from "@/types/communaute";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Les maraudes inscrites, avec leurs groupes et leurs trajets habituels.
+ * Les maraudes inscrites, avec les lieux clés qu'elles couvrent.
  * Ouvert à tous comme le reste de la Coordination (choix du 2026-12-06) :
  * chaque changement garde le prénom de qui l'a fait.
  */
@@ -32,10 +32,10 @@ function jours(valeur: unknown): number[] {
   return [...new Set(valeur.filter((j): j is number => Number.isInteger(j) && j >= 0 && j <= 6))].sort();
 }
 
-function groupes(valeur: unknown) {
-  const g = groupesValides(valeur);
-  if (!g.length) throw new ErreurSaisie("Touchez au moins un lieu sur la carte pour le trajet du groupe.");
-  return g;
+function lieux(valeur: unknown) {
+  const l = lieuxValides(valeur);
+  if (!l.length) throw new ErreurSaisie("Choisissez au moins un lieu couvert.");
+  return l;
 }
 
 /** Inscrire une maraude. */
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
       depart: heure(corps.depart, "l’heure de départ", true)!,
       fin: heure(corps.fin, "l’heure de fin", false),
       rendezVous: texte(corps.rendezVous, { nom: "le point de rendez-vous", max: 80 }),
-      groupes: groupes(corps.groupes),
+      lieux: lieux(corps.lieux),
       par: texte(corps.par, { nom: "votre prénom", requis: true, min: 2, max: 40 })!,
     };
     await store.ajouter(COLLECTIONS.maraudesInscrites, maraude, 300);
@@ -69,8 +69,8 @@ export async function POST(request: Request) {
 
 /**
  * Modifier une maraude :
- * - `portee: "toujours"` : ses jours, heures, rendez-vous, groupes habituels ;
- * - `portee: "soir"` : seulement ce soir (trajets, départ, ou « pas de maraude ») ;
+ * - `portee: "toujours"` : ses jours, heures, rendez-vous, lieux habituels ;
+ * - `portee: "soir"` : seulement ce soir (lieux, départ, ou « pas de maraude ») ;
  * - `portee: "retablir"` : ce soir redevient comme d'habitude ;
  * - `portee: "retirer"` : la maraude n'apparaît plus.
  */
@@ -95,13 +95,13 @@ export async function PATCH(request: Request) {
         depart: heure(corps.depart, "l’heure de départ", true)!,
         fin: heure(corps.fin, "l’heure de fin", false),
         rendezVous: texte(corps.rendezVous, { nom: "le point de rendez-vous", max: 80 }),
-        groupes: groupes(corps.groupes),
+        lieux: lieux(corps.lieux),
       };
     } else if (portee === "soir") {
       changement =
         corps.annulee === true
           ? { annulee: true, par, majLe }
-          : { groupes: groupes(corps.groupes), depart: heure(corps.depart, "l’heure de départ", false), par, majLe };
+          : { lieux: lieux(corps.lieux), depart: heure(corps.depart, "l’heure de départ", false), par, majLe };
     } else if (portee === "retablir") {
       changement = null;
     } else {
