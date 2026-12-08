@@ -23,8 +23,8 @@ export default function PageAide() {
 
   return (
     <>
-      <header className="border-b border-sable bg-gradient-to-b from-or-pale to-creme">
-        <div className="mx-auto max-w-4xl px-4 pb-3 pt-3 sm:px-6 sm:pb-4 sm:pt-8 lg:pb-4 lg:pt-5">
+      <header className="bg-gradient-to-b from-or-pale to-creme lg:border-b lg:border-sable">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:pb-4 lg:pt-5">
           <div className="items-center justify-between gap-3 lg:flex">
             <h1 className="max-lg:sr-only inline-flex items-center gap-2.5 font-display text-[1.6rem] font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[2rem]">
               <Search className="h-6 w-6 flex-shrink-0 text-or-fonce sm:h-7 sm:w-7" aria-hidden />
@@ -39,7 +39,14 @@ export default function PageAide() {
               <span className="hidden sm:inline">Voir la carte des aides</span>
             </Link>
           </div>
-          <div className="flex items-center gap-2 rounded-2xl bg-coeur px-2.5 py-2 text-white shadow-chaude sm:gap-4 sm:rounded-3xl sm:px-5 sm:py-3 lg:mt-3 lg:py-2">
+        </div>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 pb-10 pt-3 sm:px-6 sm:pt-8 lg:pt-5">
+        {/* Les appels d'urgence sous les questions (demande de Carlito, 8 décembre 2026). */}
+        <div className="flex flex-col gap-3 sm:gap-4">
+          <RechercheGuidee jourDuJour={instant.jour} />
+          <div className="flex items-center gap-2 rounded-2xl bg-coeur px-2.5 py-2 text-white shadow-chaude sm:gap-4 sm:rounded-3xl sm:px-5 sm:py-3 lg:py-2">
             <p className="w-[3.6rem] flex-shrink-0 text-[12.5px] font-bold leading-tight sm:w-auto sm:text-sm">
               <span className="sm:hidden">
                 Urgence
@@ -67,10 +74,6 @@ export default function PageAide() {
             </div>
           </div>
         </div>
-      </header>
-
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 pb-10 pt-3 sm:px-6 sm:pt-8 lg:pt-5">
-        <RechercheGuidee jourDuJour={instant.jour} />
 
         <section>
           <div className="rounded-3xl border border-sable bg-papier p-6 shadow-douce md:max-w-md">
