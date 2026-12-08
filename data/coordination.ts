@@ -215,3 +215,30 @@ export function etatRepas(r: { debut?: string; fin?: string }, minutes: number):
   if (minutes < fin) return "encours";
   return "fini";
 }
+
+// ── Veille Paris Centre : les sortes de messages du Fil ─────────────────────
+
+/**
+ * Ce qui remonte des maraudes. « Passage » et « Bilan » sont rangés en
+ * « info » (champ `sorte`) pour que Cœur de Paris, qui lit le même fil, les
+ * affiche sans les connaître.
+ */
+export type GenreFil = "urgence" | "besoin" | "distribuer" | "passage" | "info" | "bilan";
+
+export const ORDRE_GENRES: GenreFil[] = ["urgence", "besoin", "distribuer", "passage", "info", "bilan"];
+
+export const GENRES_FIL: Record<GenreFil, { libelle: string; couleur: string; fond: string; aide: string; placeholder: string }> = {
+  urgence: { libelle: "Urgence", couleur: "#B4232B", fond: "#FBE4E4", aide: "Après avoir appelé les secours", placeholder: TYPES_MESSAGE.urgence.placeholder },
+  besoin: { libelle: "Besoin", couleur: "#5F4683", fond: "#EFE9F6", aide: "Ce qui manque, et où", placeholder: TYPES_MESSAGE.besoin.placeholder },
+  distribuer: { libelle: "À distribuer", couleur: "#7A5209", fond: "#FBE9C2", aide: "Ce que vous avez en trop", placeholder: TYPES_MESSAGE.distribuer.placeholder },
+  passage: { libelle: "Passage", couleur: "#24577E", fond: "#E5EEF6", aide: "Passés à un lieu : ce qu’on y a vu", placeholder: "Passés à … : combien de personnes, l’ambiance, la suite…" },
+  info: { libelle: "Info", couleur: "#4A4F57", fond: "#ECEDEF", aide: "Lieu fermé, rendez-vous…", placeholder: TYPES_MESSAGE.info.placeholder },
+  bilan: { libelle: "Bilan", couleur: "#2E7A4E", fond: "#E3F1E8", aide: "En fin de maraude, pour les équipes suivantes", placeholder: "Combien de personnes rencontrées, où il faudrait passer, ce qui reste à faire…" },
+};
+
+/** La sorte d'un message du fil (les itinéraires n'en ont pas : ils vont sur la carte). */
+export function genreDe(m: Message): GenreFil | null {
+  if (!m.type || m.type === "trajet") return null;
+  if (m.type === "info" && m.sorte) return m.sorte;
+  return m.type;
+}

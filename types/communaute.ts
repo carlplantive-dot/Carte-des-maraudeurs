@@ -61,6 +61,53 @@ export interface Message extends Element {
   depart?: string;
   /** Besoin, urgence : où. */
   lieu?: string;
+  /**
+   * Veille Paris Centre : précise un message « info » (passage à un lieu,
+   * bilan de fin de maraude). Rangé en « info » pour que Cœur de Paris, qui
+   * lit le même fil, l'affiche sans le connaître.
+   */
+  sorte?: SorteInfo;
+  /** Veille Paris Centre : le groupe de la maraude qui écrit (1, 2…). */
+  groupe?: number;
+}
+
+export type SorteInfo = "passage" | "bilan";
+
+// ── Maraudes inscrites (Veille Paris Centre) ────────────────────────────────
+
+/** Un groupe d'une maraude : les lieux clés où il passe, dans l'ordre. */
+export interface GroupeMaraude {
+  lieux: string[];
+}
+
+/** Ce qui change pour une soirée précise (AAAA-MM-JJ). */
+export interface ChangementSoir {
+  /** « Pas de maraude ce soir ». */
+  annulee?: boolean;
+  groupes?: GroupeMaraude[];
+  depart?: string;
+  par?: string;
+  majLe?: string;
+}
+
+/**
+ * Une maraude inscrite par son équipe, avec ses groupes et leurs trajets
+ * habituels : elle s'affiche d'elle-même sur la carte les soirs où elle sort.
+ */
+export interface MaraudeInscrite extends Element {
+  nom: string;
+  couleur: string;
+  /** Jours de sortie, 0 = lundi … 6 = dimanche. Vide : une seule soirée (`date`). */
+  jours: number[];
+  /** Une seule soirée (AAAA-MM-JJ), quand `jours` est vide. */
+  date?: string;
+  depart: string;
+  fin?: string;
+  rendezVous?: string;
+  groupes: GroupeMaraude[];
+  par: string;
+  majLe?: string;
+  changements?: Record<string, ChangementSoir>;
 }
 
 /**

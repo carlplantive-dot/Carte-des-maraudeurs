@@ -9,6 +9,7 @@ import {
   DonneesCoordination,
   CommercePropose,
   InscriptionNoel,
+  MaraudeInscrite,
   Intention,
   Message,
   SignalementEquipes,
@@ -174,4 +175,11 @@ export async function compterInscriptionsNoel() {
     inscrits: inscriptions.length,
     benevoles: inscriptions.filter((i) => i.roles.includes("benevole")).length,
   };
+}
+
+/** Les maraudes inscrites avec leurs groupes (Veille Paris Centre). */
+export async function listerMaraudesInscrites(): Promise<{ version: number; maraudes: MaraudeInscrite[] }> {
+  const col = COLLECTIONS.maraudesInscrites;
+  const [maraudes, version] = await Promise.all([store.lister<MaraudeInscrite>(col, 300), store.version(col)]);
+  return { version, maraudes: maraudes.filter((m) => !m.masque) };
 }

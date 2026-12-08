@@ -10,7 +10,6 @@ import {
   type ElementSuivi,
   EtiquetteType,
   ICONE_TYPE,
-  MenuTypes,
   type Onglet,
   OngletsCoordination,
   SuiviActions,
@@ -25,12 +24,14 @@ import {
   FeuilleZone,
   FormulaireCode,
   type Identite,
-  OngletSoir,
 } from "@/components/communaute/CoordinationSoir";
+import FilCoordination, { MenuGenres } from "@/components/coordination/FilCoordination";
+import QuartierCeSoir from "@/components/coordination/QuartierCeSoir";
 import { Avatar, ChampsProfil, Profil, useProfil } from "@/components/echanges/Profil";
 import { PotDeMiel } from "@/components/formulaires/Champs";
 import { CANAUX, RAPPEL_CANAL, ROLES } from "@/data/canaux";
-import { aSuivre, COORDINATION_RESERVEE, couvertureDuSoir, type Periode, periodeDuMoment, TYPES_MESSAGE } from "@/data/coordination";
+import { aSuivre, COORDINATION_RESERVEE, couvertureDuSoir, GENRES_FIL, type GenreFil, type Periode, periodeDuMoment, TYPES_MESSAGE } from "@/data/coordination";
+import { LIEUX_CLES } from "@/data/lieux";
 import { LIEU } from "@/data/lieux";
 import type { ZoneId } from "@/data/zones";
 import { lireCode, memoriserCode } from "@/lib/client/codeMaraudes";
@@ -45,9 +46,11 @@ import {
   CanalId,
   DonneesCoordination,
   EtatSuivi,
+  MaraudeInscrite,
   Message,
   RoleAuteur,
   SignalementEquipes,
+  SorteInfo,
   TypeMessage,
 } from "@/types/communaute";
 
@@ -71,6 +74,8 @@ interface Props {
   ongletInitial?: Onglet;
   /** Coordination : un geste demandé depuis le bouton « Signaler » d'une autre page. */
   gesteInitial?: GesteCoordination;
+  /** Coordination : les maraudes inscrites avec leurs groupes. */
+  inscrites?: MaraudeInscrite[];
 }
 
 /** La feuille ouverte par-dessus la Coordination. */
@@ -205,6 +210,7 @@ export default function Canal({
   typeInitial,
   ongletInitial,
   gesteInitial,
+  inscrites = [],
 }: Props) {
   const coordination = canal === "coordination";
   const infos = CANAUX[canal];
@@ -226,6 +232,10 @@ export default function Canal({
   const [erreur, setErreur] = useState<string | null>(null);
   const [type, setType] = useState<TypeMessage | null>(coordination && typeInitial !== "trajet" ? (typeInitial ?? null) : null);
   const [menuTypes, setMenuTypes] = useState(false);
+  // Veille Paris Centre : passage ou bilan (rangés en « info »), le lieu, le groupe qui écrit.
+  const [sorte, setSorte] = useState<SorteInfo | null>(null);
+  const [lieuMessage, setLieuMessage] = useState("");
+  const [monGroupe, setMonGroupe] = useStockageLocal<number>("vpc-mon-groupe", 0);
   const [onglet, setOnglet] = useState<Onglet>(coordination ? (ongletInitial ?? (typeInitial ? "fil" : "soir")) : "fil");
   const [enCours, setEnCours] = useState<string | null>(null);
   // Coordination : le code d'équipe, et ce qu'il ouvre.
@@ -297,8 +307,9 @@ export default function Canal({
   // Toujours au plus récent, sauf si la personne remonte lire l'historique.
   useLayoutEffect(() => {
     const el = fil.current;
-    if (el && collerEnBas.current) el.scrollTop = el.scrollHeight;
-  }, [messages, onglet]);
+    // La Coordination se lit du plus récent au plus ancien : rien à faire défiler.
+    if (el && collerEnBas.current && !coordination) el.scrollTop = el.scrollHeight;
+  }, [messages, onglet, coordination]);
 
   // Le dernier message vu (pastilles des nouveaux messages) : seulement quand le fil est sous les yeux.
   const filOuvert = visible && (!coordination || (onglet === "fil" && !verrouille));
@@ -338,7 +349,15 @@ export default function Canal({
     }
     setEnvoi(true);
     const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, {
-      corps: { ...p, texte, site, type: coordination ? (type ?? undefined) : undefined },
+      corps: {
+        ...p,
+        texte,
+        site,
+        type: coordination ? (type ?? undefined) : undefined,
+        sorte: coordination && type === "info" ? (sorte ?? undefined) : undefined,
+        lieu: coordination && lieuMessage ? lieuMessage : undefined,
+        groupe: coordination && monGroupe > 0 && p.organisation ? monGroupe : undefined,
+      },
       jeton: code ?? undefined,
     });
     setEnvoi(false);
@@ -351,6 +370,8 @@ export default function Canal({
     setEdition(false);
     setTexte("");
     setType(null);
+    setSorte(null);
+    setLieuMessage("");
     collerEnBas.current = true;
     const nouveau = r.donnees?.message;
     if (nouveau) {
@@ -420,7 +441,7 @@ export default function Canal({
     if (verrou) {
       setGesteEnAttente(g);
       setFeuille({ sorte: "code" });
-    } else if (g === "itineraire") ouvrirItineraire();
+    } else if (g === "itineraire") setOnglet("soir");
     else if (g === "besoin") setFeuille({ sorte: "besoin" });
     else ecrireType(g);
   };
@@ -582,13 +603,22 @@ export default function Canal({
     if (action?.sorte === "signalement") void changerSignalement(action.signalement, action.action, p);
   };
 
-  const choisirType = (t: TypeMessage) => {
+  const fermerMenu = useCallback(() => setMenuTypes(false), []);
+  const choisirGenre = (g: GenreFil) => {
     setMenuTypes(false);
-    if (t === "trajet") return ouvrirItineraire();
-    setType(t);
+    if (g === "passage" || g === "bilan") {
+      setType("info");
+      setSorte(g);
+    } else {
+      setType(g);
+      setSorte(null);
+    }
     requestAnimationFrame(() => zoneTexte.current?.focus());
   };
-  const fermerMenu = useCallback(() => setMenuTypes(false), []);
+  const genre: GenreFil | null = type === "info" && sorte ? sorte : type && type !== "trajet" ? type : null;
+  // Le groupe de ma maraude, si elle en a plusieurs.
+  const maMaraude = coordination && profil?.organisation ? inscrites.find((m) => m.nom.toLowerCase() === profil.organisation!.toLowerCase()) : undefined;
+  const nbGroupes = maMaraude?.groupes.length ?? 0;
 
   // Anciens liens ?ecrire=… : la zone d'écriture est prête.
   useEffect(() => {
@@ -616,30 +646,27 @@ export default function Canal({
         />
       )}
       {coordination && onglet === "soir" && (
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-10 pt-3.5 lg:px-6 lg:pb-8 lg:pt-5">
-          <OngletSoir
-            couverture={couverture}
-            monEquipe={monEquipe}
-            periode={periode}
-            onPeriode={setPeriode}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#FBFAF7] px-3.5 pb-10 pt-3 lg:px-6 lg:pb-8 lg:pt-5">
+          <QuartierCeSoir
+            messages={visibles}
+            urgentes={urgentes}
             tournees={ceSoir}
-            repas={repas}
+            initiales={inscrites}
             maintenant={maintenant}
             horsLigne={horsLigne}
             majLe={majLe}
-            urgentes={urgentes.map((message) => ({ sorte: "message" as const, message }))}
-            suivis={autres}
-            verrouille={verrouille}
-            compteASuivre={compteASuivre}
-            suiviSignalements={suiviSignalements}
-            marqueurs={marqueurs}
-            onZone={(zone) => setFeuille({ sorte: "zone", zone })}
-            onPasser={(etape) => ouvrirItineraire(etape)}
-            onItineraire={() => executerGeste("itineraire", verrouille)}
-            onEtat={(m, etat) => void changerEtat(m, etat)}
-            onSignalement={(s, action) => void changerSignalement(s, action)}
-            onCode={() => setFeuille({ sorte: "code" })}
-            enCours={enCours}
+            profil={profil}
+            onProfil={retenirProfil}
+            onVoirFil={() => {
+              setOnglet("fil");
+              collerEnBas.current = true;
+            }}
+            onEcrireA={(nom) => {
+              setOnglet("fil");
+              setType(null);
+              setTexte((t) => (t.startsWith(`${nom} : `) ? t : `${nom} : ${t}`));
+              requestAnimationFrame(() => zoneTexte.current?.focus());
+            }}
           />
         </div>
       )}
@@ -709,69 +736,80 @@ export default function Canal({
         aria-live="polite"
         aria-label={`Messages du canal ${infos.nom}`}
       >
+        {coordination ? (
+          <FilCoordination
+            messages={visibles}
+            mesMessages={mesMessages}
+            maintenant={maintenant}
+            enCours={enCours}
+            onEtat={(x, etat) => void changerEtat(x, etat)}
+            onMasquer={(id) => setMasques((l) => [...l, id])}
+          />
+        ) : (
         <ol className="mx-auto flex min-h-full max-w-[760px] flex-col justify-end gap-2">
-          {visibles.length === 0 && (
-            <li className="my-auto py-8 text-center text-[15px] text-encre-douce">
-              {coordination ? "Aucun message pour l’instant. Écrivez aux équipes du quartier." : "Aucun message pour l’instant. Lancez la conversation !"}
-            </li>
-          )}
-          {visibles.map((m, i) => {
-            const jour = jours[i];
-            const separateur = i === 0 || jours[i - 1] !== jour;
-            const equipe = m.role === "equipe";
-            const moi = mesMessages.includes(m.id);
-            const r = ROLES[m.role] ?? ROLES.riverain;
-            const heure = (
-              <time dateTime={m.creeLe} title={dateLongue(m.creeLe)}>
-                {formatHeure.format(new Date(m.creeLe))}
-              </time>
-            );
-            return (
-              <Fragment key={m.id}>
-                {separateur && (
-                  <li className="flex items-center gap-3 text-[12.5px] font-bold text-encre-douce" aria-label={jour}>
-                    <span className="h-px flex-1 bg-sable-fonce" aria-hidden />
-                    {jour}
-                    <span className="h-px flex-1 bg-sable-fonce" aria-hidden />
-                  </li>
-                )}
-                <li className={`flex gap-2.5 lg:gap-3 ${moi ? "-mx-3 bg-or-pale px-3 py-2 lg:-mx-6 lg:px-6" : ""}`}>
-                  {equipe ? (
-                    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-papier p-1 ring-1 ring-coeur/30">
-                      <LogoMarque className="h-5 w-auto" />
-                    </span>
-                  ) : (
-                    <Avatar nom={m.auteur} role={m.role} className="h-9 w-9 text-[15px]" />
+            {visibles.length === 0 && (
+              <li className="my-auto py-8 text-center text-[15px] text-encre-douce">
+                {coordination ? "Aucun message pour l’instant. Écrivez aux équipes du quartier." : "Aucun message pour l’instant. Lancez la conversation !"}
+              </li>
+            )}
+            {visibles.map((m, i) => {
+              const jour = jours[i];
+              const separateur = i === 0 || jours[i - 1] !== jour;
+              const equipe = m.role === "equipe";
+              const moi = mesMessages.includes(m.id);
+              const r = ROLES[m.role] ?? ROLES.riverain;
+              const heure = (
+                <time dateTime={m.creeLe} title={dateLongue(m.creeLe)}>
+                  {formatHeure.format(new Date(m.creeLe))}
+                </time>
+              );
+              return (
+                <Fragment key={m.id}>
+                  {separateur && (
+                    <li className="flex items-center gap-3 text-[12.5px] font-bold text-encre-douce" aria-label={jour}>
+                      <span className="h-px flex-1 bg-sable-fonce" aria-hidden />
+                      {jour}
+                      <span className="h-px flex-1 bg-sable-fonce" aria-hidden />
+                    </li>
                   )}
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <div className="flex items-start gap-2">
-                      <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[13px] text-encre-pale">
-                        <strong className="font-display text-[15px] font-bold text-encre">{m.auteur}</strong>
-                        <span className="font-semibold" style={{ color: r.couleur }}>
-                          {moi ? "Vous" : r.libelle}
-                        </span>
-                        {m.organisation && <span className="text-encre-douce">· {m.organisation}</span>}
-                        <span>· {heure}</span>
-                      </p>
-                      {!equipe && !moi && (
-                        <BoutonSignalerAbus type="message" id={m.id} canal={canal} icone onSignale={() => setMasques((l) => [...l, m.id])} />
-                      )}
-                    </div>
-                    {m.type && (
-                      <span className="mt-0.5 flex">
-                        <EtiquetteType type={m.type} petite />
+                  <li className={`flex gap-2.5 lg:gap-3 ${moi ? "-mx-3 bg-or-pale px-3 py-2 lg:-mx-6 lg:px-6" : ""}`}>
+                    {equipe ? (
+                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-papier p-1 ring-1 ring-coeur/30">
+                        <LogoMarque className="h-5 w-auto" />
                       </span>
+                    ) : (
+                      <Avatar nom={m.auteur} role={m.role} className="h-9 w-9 text-[15px]" />
                     )}
-                    <p className={`whitespace-pre-wrap break-words text-[15.5px] leading-[1.4] text-encre ${equipe ? "rounded-xl border border-coeur-bord bg-[#FFFBFA] px-3 py-2" : ""}`}>
-                      <TexteAvecLiens texte={m.texte} />
-                    </p>
-                    {m.suivi && <SuiviActions message={m} onEtat={(x, etat) => void changerEtat(x, etat)} enCours={enCours === m.id} />}
-                  </div>
-                </li>
-              </Fragment>
-            );
-          })}
-        </ol>
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <div className="flex items-start gap-2">
+                        <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[13px] text-encre-pale">
+                          <strong className="font-display text-[15px] font-bold text-encre">{m.auteur}</strong>
+                          <span className="font-semibold" style={{ color: r.couleur }}>
+                            {moi ? "Vous" : r.libelle}
+                          </span>
+                          {m.organisation && <span className="text-encre-douce">· {m.organisation}</span>}
+                          <span>· {heure}</span>
+                        </p>
+                        {!equipe && !moi && (
+                          <BoutonSignalerAbus type="message" id={m.id} canal={canal} icone onSignale={() => setMasques((l) => [...l, m.id])} />
+                        )}
+                      </div>
+                      {m.type && (
+                        <span className="mt-0.5 flex">
+                          <EtiquetteType type={m.type} petite />
+                        </span>
+                      )}
+                      <p className={`whitespace-pre-wrap break-words text-[15.5px] leading-[1.4] text-encre ${equipe ? "rounded-xl border border-coeur-bord bg-[#FFFBFA] px-3 py-2" : ""}`}>
+                        <TexteAvecLiens texte={m.texte} />
+                      </p>
+                      {m.suivi && <SuiviActions message={m} onEtat={(x, etat) => void changerEtat(x, etat)} enCours={enCours === m.id} />}
+                    </div>
+                  </li>
+                </Fragment>
+              );
+            })}
+          </ol>
+        )}
       </div>
 
       <form
@@ -810,7 +848,61 @@ export default function Canal({
               </p>
             )
           )}
-          {coordination && type && TypeIcone && (
+          {coordination && genre && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="inline-flex h-8 items-center gap-1.5 rounded-full pl-3 pr-1 text-[14px] font-bold"
+                style={{ color: GENRES_FIL[genre].couleur, background: GENRES_FIL[genre].fond }}
+              >
+                {GENRES_FIL[genre].libelle}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setType(null);
+                    setSorte(null);
+                  }}
+                  className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-white/60"
+                  aria-label="Retirer le type"
+                >
+                  <X className="h-4 w-4" aria-hidden />
+                </button>
+              </span>
+              {genre !== "bilan" && (
+                <label className="relative">
+                  <span className="sr-only">Où ?</span>
+                  <select
+                    value={lieuMessage}
+                    onChange={(e) => setLieuMessage(e.target.value)}
+                    className="h-8 rounded-full border border-sable-fonce bg-papier pl-3 pr-7 text-[14px] font-semibold text-encre"
+                  >
+                    <option value="">Où ? (facultatif)</option>
+                    {LIEUX_CLES.map((l) => (
+                      <option key={l.id} value={l.court}>
+                        {l.nom}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+          )}
+          {coordination && nbGroupes > 1 && (
+            <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-encre-douce">
+              <span>Votre groupe :</span>
+              {Array.from({ length: nbGroupes }, (_, i) => i + 1).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={monGroupe === n}
+                  onClick={() => setMonGroupe(monGroupe === n ? 0 : n)}
+                  className={`h-7 rounded-full px-2.5 text-[13px] font-bold ${monGroupe === n ? "bg-nuit text-white" : "border border-sable-fonce bg-papier text-encre"}`}
+                >
+                  {n}
+                </button>
+              ))}
+            </p>
+          )}
+          {!coordination && type && TypeIcone && (
             <p className="flex items-center gap-2">
               <span
                 className="inline-flex h-8 items-center gap-1.5 rounded-full pl-3 pr-1 text-[14px] font-bold"
@@ -847,7 +939,7 @@ export default function Canal({
                 >
                   <Plus className={`h-6 w-6 transition-transform ${menuTypes ? "rotate-45" : ""}`} strokeWidth={2.4} aria-hidden />
                 </button>
-                {menuTypes && <MenuTypes onChoisir={choisirType} onFermer={fermerMenu} />}
+                {menuTypes && <MenuGenres onChoisir={choisirGenre} onFermer={fermerMenu} />}
               </div>
             )}
             <label className="min-w-0 flex-1">
@@ -864,7 +956,7 @@ export default function Canal({
                 }}
                 rows={1}
                 maxLength={1200}
-                placeholder={type ? TYPES_MESSAGE[type].placeholder : coordination ? "Écrire aux équipes…" : "Écrire à tout le canal…"}
+                placeholder={genre ? GENRES_FIL[genre].placeholder : type ? TYPES_MESSAGE[type].placeholder : coordination ? "Écrire aux équipes…" : "Écrire à tout le canal…"}
                 className="block max-h-[140px] min-h-12 w-full resize-none rounded-3xl border border-sable-fonce bg-creme px-[18px] py-3 text-base leading-snug text-encre placeholder:text-encre-pale focus:border-or focus:outline-none focus:ring-4 focus:ring-or/25 lg:min-h-[50px] lg:px-5"
               />
             </label>

@@ -310,4 +310,5 @@ export const COLLECTIONS = {
   engagements: "engagements",
   corrections: "corrections",
   abonnesAlertes: "abonnes-alertes",
+  maraudesInscrites: "maraudes-inscrites",
 } as const;

@@ -97,6 +97,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ can
         if (zone) message.zones = [zone];
       }
     }
+    if (canal === "coordination" && message.type && message.type !== "trajet") {
+      // Veille Paris Centre : passage à un lieu, bilan de fin de maraude (rangés en « info »),
+      // le lieu concerné et le groupe de la maraude qui écrit.
+      if (message.type === "info" && (corps.sorte === "passage" || corps.sorte === "bilan")) message.sorte = corps.sorte;
+      message.lieu ??= texte(corps.lieu, { nom: "le lieu", max: 100 });
+      const groupe = Number(corps.groupe);
+      if (Number.isInteger(groupe) && groupe >= 1 && groupe <= 5) message.groupe = groupe;
+    }
     await store.ajouter(COLLECTIONS.messages(canal), message, 800);
     return json({ message }, 201);
   });

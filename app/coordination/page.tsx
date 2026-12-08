@@ -6,7 +6,7 @@ import { CANAUX, ROLE_PAR_CANAL } from "@/data/canaux";
 import { COORDINATION_RESERVEE, ORDRE_TYPES } from "@/data/coordination";
 import { espaceMaraudesActive } from "@/lib/api";
 import { estGeste } from "@/lib/client/gestes";
-import { lireCoordination } from "@/lib/communaute";
+import { lireCoordination, listerMaraudesInscrites } from "@/lib/communaute";
 import { repasDuJour, tourneesDuJour } from "@/lib/echanges";
 import { store } from "@/lib/store";
 import { TypeMessage } from "@/types/communaute";
@@ -29,10 +29,11 @@ const ONGLET_DE: Record<string, Onglet> = { soir: "soir", carte: "soir", repas: 
  */
 export default async function PageCoordination({ searchParams }: { searchParams: Promise<{ ecrire?: string; vue?: string; geste?: string }> }) {
   const { ecrire, vue, geste } = await searchParams;
-  const [initial, ceSoir, repas] = await Promise.all([
+  const [initial, ceSoir, repas, inscrites] = await Promise.all([
     lireCoordination(COORDINATION_RESERVEE && espaceMaraudesActive() ? "public" : "fil"),
     tourneesDuJour(),
     repasDuJour(),
+    listerMaraudesInscrites().then((r) => r.maraudes).catch(() => []),
   ]);
   const typeInitial = ORDRE_TYPES.includes(ecrire as TypeMessage) ? (ecrire as TypeMessage) : undefined;
   const ongletInitial = vue && Object.hasOwn(ONGLET_DE, vue) ? ONGLET_DE[vue] : undefined;
@@ -57,6 +58,7 @@ export default async function PageCoordination({ searchParams }: { searchParams:
         typeInitial={typeInitial}
         ongletInitial={ongletInitial}
         gesteInitial={estGeste(geste) ? geste : undefined}
+        inscrites={inscrites}
       />
     </div>
   );

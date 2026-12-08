@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { CalendarDays, Clock, HeartHandshake, MapPin, Phone, Send, Signpost } from "lucide-react";
 import { NOM_APPLI } from "@/lib/marque";
-import { couvertureDuSoir, periodeDuMoment } from "@/data/coordination";
-import { lireCoordination } from "@/lib/communaute";
+import { maraudesDuSoir } from "@/data/maraudesInscrites";
+import { lireCoordination, listerMaraudesInscrites } from "@/lib/communaute";
 import { genreAction } from "@/components/carte/lieux";
 import { PastilleCategorie, StatutAction } from "@/components/ui/CarteAction";
 import { getActionsCoeur } from "@/lib/initiatives";
@@ -68,14 +68,14 @@ function GROUPES(nbMaraudes: number, alerte: string) {
   ];
 }
 
-/** La pastille de « Se coordonner » : les lieux clés où aucune équipe n'a annoncé passer. */
+/** La pastille de « Se coordonner » : les lieux clés où aucune maraude ne passe ce soir. */
 async function lieuxSansPassage(): Promise<string> {
   try {
-    const { messages } = await lireCoordination("fil");
-    const { equipes, lieuxSansPassage } = couvertureDuSoir(messages, Date.now(), periodeDuMoment());
-    // Personne n'a encore rien annoncé : pas de chiffre alarmant, la page Coordination l'explique.
-    if (equipes.length === 0) return "";
-    const n = lieuxSansPassage.length;
+    const [{ messages }, { maraudes: inscrites }] = await Promise.all([lireCoordination("fil"), listerMaraudesInscrites()]);
+    const { maraudes, sansPassage } = maraudesDuSoir(inscrites, messages);
+    // Aucune maraude ce soir : pas de chiffre alarmant, la page Coordination l'explique.
+    if (maraudes.length === 0) return "";
+    const n = sansPassage.length;
     return n > 0 ? `${n} ${n > 1 ? "lieux" : "lieu"} sans passage` : "";
   } catch {
     return "";
