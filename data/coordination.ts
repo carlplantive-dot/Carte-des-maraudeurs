@@ -1,6 +1,6 @@
 import { COULEURS_EQUIPES, ZONES, ZoneId, zonesConnues } from "@/data/zones";
 import { LIEU, LIEUX_CLES, type LieuCle, lieuxConnus } from "@/data/lieux";
-import { Message, TypeMessage } from "@/types/communaute";
+import { Message, SorteInfo, TypeMessage } from "@/types/communaute";
 
 /**
  * Canal Maraudes : les cinq sortes de messages de coordination, avec leur
@@ -216,29 +216,115 @@ export function etatRepas(r: { debut?: string; fin?: string }, minutes: number):
   return "fini";
 }
 
-// ── Veille Paris Centre : les sortes de messages du Fil ─────────────────────
+// ── Veille Paris Centre : le Fil, ses familles et ses phrases toutes faites ──
 
 /**
- * Ce qui remonte des maraudes. « Passage » et « Bilan » sont rangés en
- * « info » (champ `sorte`) pour que Cœur de Paris, qui lit le même fil, les
- * affiche sans les connaître.
+ * Ce qui remonte des maraudes, par famille. Présence, passage et suivi sont
+ * rangés en « info » (champ `sorte`) pour que Cœur de Paris, qui lit le même
+ * fil, les affiche sans les connaître. Urgence et bilan : anciens messages.
  */
-export type GenreFil = "urgence" | "besoin" | "distribuer" | "passage" | "info" | "bilan";
+export type GenreFil = "presence" | "besoin" | "passage" | "suivi" | "distribuer" | "info" | "urgence" | "bilan";
 
-export const ORDRE_GENRES: GenreFil[] = ["urgence", "besoin", "distribuer", "passage", "info", "bilan"];
+/** Les filtres du Fil, dans l'ordre. */
+export const ORDRE_GENRES: GenreFil[] = ["presence", "besoin", "passage", "suivi", "distribuer", "info"];
 
-export const GENRES_FIL: Record<GenreFil, { libelle: string; couleur: string; fond: string; aide: string; placeholder: string }> = {
-  urgence: { libelle: "Urgence", couleur: "#B4232B", fond: "#FBE4E4", aide: "Après avoir appelé les secours", placeholder: TYPES_MESSAGE.urgence.placeholder },
-  besoin: { libelle: "Besoin", couleur: "#5F4683", fond: "#EFE9F6", aide: "Ce qui manque, et où", placeholder: TYPES_MESSAGE.besoin.placeholder },
-  distribuer: { libelle: "À distribuer", couleur: "#7A5209", fond: "#FBE9C2", aide: "Ce que vous avez en trop", placeholder: TYPES_MESSAGE.distribuer.placeholder },
-  passage: { libelle: "Passage", couleur: "#24577E", fond: "#E5EEF6", aide: "Passés à un lieu : ce qu’on y a vu", placeholder: "Passés à … : combien de personnes, l’ambiance, la suite…" },
-  info: { libelle: "Info", couleur: "#4A4F57", fond: "#ECEDEF", aide: "Lieu fermé, rendez-vous…", placeholder: TYPES_MESSAGE.info.placeholder },
-  bilan: { libelle: "Bilan", couleur: "#2E7A4E", fond: "#E3F1E8", aide: "En fin de maraude, pour les équipes suivantes", placeholder: "Combien de personnes rencontrées, où il faudrait passer, ce qui reste à faire…" },
+export const GENRES_FIL: Record<GenreFil, { libelle: string; couleur: string; fond: string }> = {
+  presence: { libelle: "Présence", couleur: "#24577E", fond: "#E5EEF6" },
+  besoin: { libelle: "Besoin", couleur: "#5F4683", fond: "#EFE9F6" },
+  passage: { libelle: "Passage", couleur: "#2E7A4E", fond: "#E3F1E8" },
+  suivi: { libelle: "Suivi", couleur: "#B4232B", fond: "#FBE4E4" },
+  distribuer: { libelle: "À donner", couleur: "#7A5209", fond: "#FBE9C2" },
+  info: { libelle: "Message", couleur: "#4A4F57", fond: "#ECEDEF" },
+  urgence: { libelle: "Urgence", couleur: "#B4232B", fond: "#FBE4E4" },
+  bilan: { libelle: "Bilan", couleur: "#2E7A4E", fond: "#E3F1E8" },
 };
 
-/** La sorte d'un message du fil (les itinéraires n'en ont pas : ils vont sur la carte). */
+/** La famille d'un message du fil (les itinéraires n'en ont pas : ils vont sur la carte). */
 export function genreDe(m: Message): GenreFil | null {
   if (!m.type || m.type === "trajet") return null;
-  if (m.type === "info" && m.sorte) return m.sorte;
+  if (m.type === "info" && m.sorte) return m.sorte === "revoir" ? "suivi" : m.sorte;
   return m.type;
+}
+
+/** Ce qu'on peut demander ou donner, à cocher. */
+export const CHOSES = ["Duvets", "Couvertures", "Vêtements chauds", "Chaussettes", "Repas", "Boissons chaudes", "Hygiène", "Protections", "Matériel bébé"];
+
+/** Une phrase toute faite du Fil : ce qu'elle devient une fois envoyée. */
+export interface Phrase {
+  id: string;
+  famille: Exclude<GenreFil, "info" | "urgence" | "bilan">;
+  /** Le texte proposé ; « … » se remplit avec les choses cochées. */
+  texte: string;
+  /** Il faut cocher ce qui manque, ou ce qui reste. */
+  choses?: boolean;
+  type: TypeMessage;
+  sorte?: SorteInfo;
+}
+
+export const PHRASES: Phrase[] = [
+  { id: "beaucoup", famille: "presence", texte: "Beaucoup de personnes à rencontrer ici", type: "info", sorte: "presence" },
+  { id: "rencontrees", famille: "presence", texte: "Personnes rencontrées ici ce soir", type: "info", sorte: "presence" },
+  { id: "nouvelles", famille: "presence", texte: "Nouvelles personnes ici, à revoir", type: "info", sorte: "revoir" },
+  { id: "besoin", famille: "besoin", texte: "Besoin de … ici", choses: true, type: "besoin" },
+  { id: "non-couvert", famille: "besoin", texte: "Besoin non couvert : une équipe peut-elle passer ?", type: "besoin" },
+  { id: "couvert", famille: "passage", texte: "Lieu couvert ce soir, inutile de repasser", type: "info", sorte: "passage" },
+  { id: "personne", famille: "passage", texte: "Personne n’est passé ici ce soir", type: "info", sorte: "passage" },
+  { id: "demain", famille: "passage", texte: "Nous repassons demain ici", type: "info", sorte: "passage" },
+  { id: "signale-115", famille: "suivi", texte: "Situation inquiétante signalée au 115", type: "info", sorte: "suivi" },
+  { id: "isolee", famille: "suivi", texte: "Personne isolée à revoir ici", type: "info", sorte: "revoir" },
+  { id: "pris", famille: "suivi", texte: "Besoin pris en charge, merci", type: "info", sorte: "suivi" },
+  { id: "donner", famille: "distribuer", texte: "Il nous reste à donner : …", choses: true, type: "distribuer" },
+];
+
+/** « Besoin de duvets, chaussettes ici » */
+export function textePhrase(p: Phrase, choses: string[]): string {
+  if (!p.choses) return p.texte;
+  const liste = choses.map((c, i) => (i === 0 && p.id === "donner" ? c : c.toLowerCase())).join(", ");
+  return p.texte.replace("…", liste || "…");
+}
+
+/** Durées du Fil : le soir et les deux jours d'après ; les « à revoir » une semaine. */
+export const DUREE_FIL_H = 48;
+export const DUREE_A_REVOIR_J = 7;
+
+/** Encore visible dans le Fil ? */
+export function visibleDansLeFil(m: Message, maintenant: number): boolean {
+  const age = maintenant - Date.parse(m.creeLe);
+  return age < (m.sorte === "revoir" ? DUREE_A_REVOIR_J * 86_400_000 : DUREE_FIL_H * 3_600_000);
+}
+
+// Les mots à majuscule qui ne sont pas des prénoms : lieux, structures, sigles.
+const MOTS_CONNUS = new Set(
+  [
+    "Paris", "Samu", "Social", "Croix", "Rouge", "Forum", "Halles", "Canopée", "Châtelet", "Louvre", "Rivoli", "Seine", "Notre", "Dame", "Saint", "Sainte",
+    "Eustache", "Michel", "Jacques", "Paul", "Merri", "Merry", "Pompidou", "Beaubourg", "Hôtel", "Ville", "Innocents", "Pont", "Neuf", "Samaritaine", "Tour", "Gare",
+    "Piscine", "Berlioz", "Suzanne", "Lescot", "Sébastopol", "Marais", "Cité", "Louis", "Agora", "Emmaüs", "Aurore", "Chorba", "Chemin", "Egidio", "Sant",
+    "Benoît", "Labre", "Maraude", "Maraudes", "Restos", "Cœur", "Coeur", "Secours", "Catholique", "Populaire", "Armée", "Salut", "Noël", "Merci", "Bonsoir",
+    "Bonjour", "Rien", "Personne", "Besoin", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche", "Veille", "Centre", "Place", "Parvis",
+    "Fontaine", "Métro", "Porte", "Rue", "Quai", "Pierre", "Lescaut", "Arcades", "Rambuteau", "Turbigo", "Renard", "Verrerie", "Lombards",
+    "Baudoyer", "Arcole", "Bastille", "Magenta", "Bichat", "Halle", "Saint-Michel", "Saint-Paul", "Saint-Eustache", "Saint-Jacques", "Saint-Merry",
+  ].map((m) => m.toLowerCase())
+);
+
+/**
+ * Ce qui, dans un texte libre, pourrait faire reconnaître quelqu'un : un mot à
+ * majuscule qui ressemble à un prénom, un numéro de téléphone, une adresse,
+ * un âge. Un avertissement, pas une interdiction : la personne relit.
+ */
+export function alertesConfidentialite(texte: string): string[] {
+  const alertes: string[] = [];
+  const prenoms = new Set<string>();
+  // Dans chaque phrase, les mots à majuscule après le premier.
+  for (const phrase of texte.split(/[.!?…:;\n]+/)) {
+    const mots = phrase.trim().split(/[\s,()«»"]+/).slice(1);
+    for (const brut of mots) {
+      const mot = brut.replace(/['’].*$/, "");
+      if (/^[A-ZÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ][a-zàâäéèêëîïôöùûüç-]{2,}$/.test(mot) && !MOTS_CONNUS.has(mot.toLowerCase())) prenoms.add(mot);
+    }
+  }
+  if (prenoms.size) alertes.push(`${[...prenoms].map((p) => `« ${p} »`).join(", ")} ${prenoms.size > 1 ? "ressemblent" : "ressemble"} à un prénom ou à un nom.`);
+  if (/(?:\+33|\b0)[1-9](?:[ .-]?\d{2}){4}\b/.test(texte)) alertes.push("Il y a un numéro de téléphone.");
+  if (/\b\d{1,3}\s*(?:bis|ter)?\s*,?\s*(?:rue|bd|boulevard|avenue|av\.?|place|quai|impasse|passage|allée)\b/i.test(texte)) alertes.push("Il y a une adresse.");
+  if (/\b\d{1,2}\s*ans\b/i.test(texte)) alertes.push("Il y a un âge.");
+  return alertes;
 }

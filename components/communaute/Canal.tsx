@@ -2,14 +2,13 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Info, Lock, Plus, Send, TriangleAlert, X } from "lucide-react";
+import { ChevronDown, Info, Lock, Plus, Send } from "lucide-react";
 import { LogoMarque } from "@/components/brand/Logo";
 import BoutonSignalerAbus from "@/components/communaute/BoutonSignalerAbus";
 import {
   BandeauUrgence,
   type ElementSuivi,
   EtiquetteType,
-  ICONE_TYPE,
   type Onglet,
   OngletsCoordination,
   SuiviActions,
@@ -25,13 +24,13 @@ import {
   FormulaireCode,
   type Identite,
 } from "@/components/communaute/CoordinationSoir";
-import FilCoordination, { MenuGenres } from "@/components/coordination/FilCoordination";
+import FilCoordination from "@/components/coordination/FilCoordination";
+import { AlertesConfidentialite, type EnvoiFil, FeuilleCharte, FeuillePhrases } from "@/components/coordination/PrevenirEquipes";
 import QuartierCeSoir from "@/components/coordination/QuartierCeSoir";
 import { Avatar, ChampsProfil, Profil, useProfil } from "@/components/echanges/Profil";
 import { PotDeMiel } from "@/components/formulaires/Champs";
 import { CANAUX, RAPPEL_CANAL, ROLES } from "@/data/canaux";
-import { aSuivre, COORDINATION_RESERVEE, couvertureDuSoir, GENRES_FIL, type GenreFil, type Periode, periodeDuMoment, TYPES_MESSAGE } from "@/data/coordination";
-import { LIEUX_CLES } from "@/data/lieux";
+import { alertesConfidentialite, aSuivre, COORDINATION_RESERVEE, couvertureDuSoir, type Periode, periodeDuMoment, TYPES_MESSAGE } from "@/data/coordination";
 import { LIEU } from "@/data/lieux";
 import type { ZoneId } from "@/data/zones";
 import { lireCode, memoriserCode } from "@/lib/client/codeMaraudes";
@@ -50,7 +49,6 @@ import {
   Message,
   RoleAuteur,
   SignalementEquipes,
-  SorteInfo,
   TypeMessage,
 } from "@/types/communaute";
 
@@ -84,7 +82,9 @@ type FeuilleOuverte =
   | { sorte: "itineraire"; etapes: Etape[] }
   | { sorte: "zone"; zone: ZoneId }
   | { sorte: "code"; message?: string }
-  | { sorte: "qui" };
+  | { sorte: "qui" }
+  | { sorte: "phrases" }
+  | { sorte: "charte" };
 
 /** « J'y vais » demandé avant de connaître le prénom : fait dès qu'on le connaît. */
 type ActionEnAttente =
@@ -230,11 +230,11 @@ export default function Canal({
   const [site, setSite] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [type, setType] = useState<TypeMessage | null>(coordination && typeInitial !== "trajet" ? (typeInitial ?? null) : null);
-  const [menuTypes, setMenuTypes] = useState(false);
-  // Veille Paris Centre : passage ou bilan (rangés en « info »), et le lieu concerné.
-  const [sorte, setSorte] = useState<SorteInfo | null>(null);
-  const [lieuMessage, setLieuMessage] = useState("");
+  // Veille Paris Centre : la charte du Fil acceptée sur ce téléphone, le message qui l'attend,
+  // et l'alerte « ça ressemble à un prénom » vue avant d'envoyer quand même.
+  const [charteAcceptee, setCharteAcceptee] = useStockageLocal<boolean>("vpc-charte-fil", false);
+  const [envoiEnAttente, setEnvoiEnAttente] = useState<EnvoiFil | null>(null);
+  const [alerteVue, setAlerteVue] = useState(false);
   const [onglet, setOnglet] = useState<Onglet>(coordination ? (ongletInitial ?? (typeInitial ? "fil" : "soir")) : "fil");
   const [enCours, setEnCours] = useState<string | null>(null);
   // Coordination : le code d'équipe, et ce qu'il ouvre.
@@ -334,8 +334,92 @@ export default function Canal({
     setProfilStocke(p);
   };
 
+  // ── Veille Paris Centre : le Fil, signé par la maraude ───────────────────
+  const signature = profil?.organisation?.trim() || null;
+  // « À Sant'Egidio : … » ne doit pas faire croire à un prénom.
+  const alertesTexte = coordination ? alertesConfidentialite(texte.replace(/^À [^:\n]{1,60} : /, "")) : [];
+
+  /**
+   * Envoie au Fil, au nom de la maraude (le prénom ne part pas). Sans charte
+   * acceptée ou sans maraude, la charte d'abord : le message attend.
+   */
+  const publierFil = async (corps: EnvoiFil, maraude?: string): Promise<string | null> => {
+    const nom = maraude ?? (charteAcceptee ? signature : null);
+    if (!nom) {
+      setEnvoiEnAttente(corps);
+      setFeuille({ sorte: "charte" });
+      return null;
+    }
+    const { libre, ...envoi } = corps;
+    const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, {
+      corps: { ...envoi, auteur: nom.slice(0, 40), role: profil?.role ?? roleParDefaut, site: "" },
+      jeton: code ?? undefined,
+    });
+    if (!r.ok) {
+      if (r.statut === 401) codeRefuse();
+      return r.erreur ?? "L’envoi a échoué.";
+    }
+    const nouveau = r.donnees?.message;
+    if (nouveau) {
+      setMesMessages([...mesMessages.slice(-199), nouveau.id]);
+      setMessages((l) => [...l.filter((m) => m.id !== nouveau.id), nouveau]);
+    }
+    if (libre) {
+      setTexte("");
+      setAlerteVue(false);
+    }
+    setFeuille(null);
+    setOnglet("fil");
+    fil.current?.scrollTo({ top: 0 });
+    return null;
+  };
+
+  const accepterCharte = async (maraude: string) => {
+    setCharteAcceptee(true);
+    retenirProfil({ auteur: profil?.auteur ?? maraude, role: profil?.role ?? roleParDefaut, organisation: maraude });
+    const attente = envoiEnAttente;
+    setEnvoiEnAttente(null);
+    setFeuille(null);
+    if (!attente) return;
+    setEnvoi(true);
+    const e = await publierFil(attente, maraude);
+    setEnvoi(false);
+    if (e) setErreur(e);
+  };
+
+  /** Le message libre : relu pour les prénoms et adresses, puis envoyé. */
+  const envoyerLibre = async (quandMeme = false) => {
+    setErreur(null);
+    if (texte.trim().length < 2) {
+      setErreur("Votre message est vide.");
+      return;
+    }
+    if (alertesTexte.length && !quandMeme) {
+      setAlerteVue(true);
+      return;
+    }
+    setEnvoi(true);
+    const e = await publierFil({ type: "info", texte: texte.trim(), libre: true });
+    setEnvoi(false);
+    if (e) setErreur(e);
+  };
+
+  /** « Contacter l'équipe » : un message qui lui est adressé, dans le Fil. */
+  const ecrireA = (nom: string) => {
+    setOnglet("fil");
+    setFeuille(null);
+    setTexte((t) => (t.startsWith(`À ${nom} : `) ? t : `À ${nom} : ${t.replace(/^À [^:\n]{1,60} : /, "")}`));
+    requestAnimationFrame(() => {
+      const el = zoneTexte.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    });
+  };
+
   const envoyer = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (coordination) return envoyerLibre();
     setErreur(null);
     const p: Profil | null = identiteAffichee ? { auteur: auteur.trim(), role, organisation: organisation.trim() || undefined } : profil;
     if (!p || p.auteur.length < 2) {
@@ -348,28 +432,16 @@ export default function Canal({
     }
     setEnvoi(true);
     const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, {
-      corps: {
-        ...p,
-        texte,
-        site,
-        type: coordination ? (type ?? undefined) : undefined,
-        sorte: coordination && type === "info" ? (sorte ?? undefined) : undefined,
-        lieu: coordination && lieuMessage ? lieuMessage : undefined,
-      },
-      jeton: code ?? undefined,
+      corps: { ...p, texte, site },
     });
     setEnvoi(false);
     if (!r.ok) {
-      if (coordination && r.statut === 401) codeRefuse();
       setErreur(r.erreur ?? "L’envoi a échoué.");
       return;
     }
     retenirProfil(p);
     setEdition(false);
     setTexte("");
-    setType(null);
-    setSorte(null);
-    setLieuMessage("");
     collerEnBas.current = true;
     const nouveau = r.donnees?.message;
     if (nouveau) {
@@ -423,15 +495,18 @@ export default function Canal({
         etapes = i >= 0 ? [...etapes.slice(0, i), ajout, ...etapes.slice(i + 1)] : [...etapes, ajout];
       } else if (!etapes.some((e) => e.sorte === "lieu" && LIEU[e.id].zone === ajout.id)) etapes = [...etapes, ajout];
     }
-    setMenuTypes(false);
     setFeuille({ sorte: "itineraire", etapes });
   };
 
+  /** Un besoin ou un don : les phrases toutes faites ; le reste : un message libre. */
   const ecrireType = (t: TypeMessage) => {
-    setFeuille(null);
     setOnglet("fil");
-    setType(t);
     collerEnBas.current = true;
+    if (t === "besoin" || t === "distribuer") {
+      setFeuille({ sorte: "phrases" });
+      return;
+    }
+    setFeuille(null);
     requestAnimationFrame(() => zoneTexte.current?.focus());
   };
 
@@ -440,7 +515,6 @@ export default function Canal({
       setGesteEnAttente(g);
       setFeuille({ sorte: "code" });
     } else if (g === "itineraire") setOnglet("soir");
-    else if (g === "besoin") setFeuille({ sorte: "besoin" });
     else ecrireType(g);
   };
   const geste = useRef(executerGeste);
@@ -557,7 +631,8 @@ export default function Canal({
     setEnCours(m.id);
     const r = await requete<{ message?: Message }>(`/api/canaux/${canal}`, {
       methode: "PATCH",
-      corps: { id: m.id, etat, par: qui?.auteur },
+      // Dans le Fil, c'est la maraude qui s'en occupe, pas un prénom.
+      corps: { id: m.id, etat, par: (qui?.organisation || qui?.auteur)?.slice(0, 40) },
       jeton: code ?? undefined,
     });
     setEnCours(null);
@@ -601,31 +676,17 @@ export default function Canal({
     if (action?.sorte === "signalement") void changerSignalement(action.signalement, action.action, p);
   };
 
-  const fermerMenu = useCallback(() => setMenuTypes(false), []);
-  const choisirGenre = (g: GenreFil) => {
-    setMenuTypes(false);
-    if (g === "passage" || g === "bilan") {
-      setType("info");
-      setSorte(g);
-    } else {
-      setType(g);
-      setSorte(null);
-    }
-    requestAnimationFrame(() => zoneTexte.current?.focus());
-  };
-  const genre: GenreFil | null = type === "info" && sorte ? sorte : type && type !== "trajet" ? type : null;
-
-
-  // Anciens liens ?ecrire=… : la zone d'écriture est prête.
+  // Anciens liens ?ecrire=… : les phrases, ou la zone d'écriture prête.
   useEffect(() => {
-    if (coordination && typeInitial && typeInitial !== "trajet") zoneTexte.current?.focus();
+    if (!coordination || !typeInitial || typeInitial === "trajet") return;
+    if (typeInitial === "besoin" || typeInitial === "distribuer") setFeuille({ sorte: "phrases" });
+    else zoneTexte.current?.focus();
   }, [coordination, typeInitial]);
 
   const zoneOuverte = feuille?.sorte === "zone" ? feuille.zone : null;
   const elementsZone: ElementSuivi[] = zoneOuverte
     ? suivis.filter((m) => m.zones?.includes(zoneOuverte)).map((message) => ({ sorte: "message" as const, message }))
     : [];
-  const TypeIcone = type ? ICONE_TYPE[type] : null;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-creme">
@@ -657,12 +718,7 @@ export default function Canal({
               setOnglet("fil");
               collerEnBas.current = true;
             }}
-            onEcrireA={(nom) => {
-              setOnglet("fil");
-              setType(null);
-              setTexte((t) => (t.startsWith(`${nom} : `) ? t : `${nom} : ${t}`));
-              requestAnimationFrame(() => zoneTexte.current?.focus());
-            }}
+            onEcrireA={ecrireA}
           />
         </div>
       )}
@@ -711,6 +767,30 @@ export default function Canal({
       )}
       {feuille?.sorte === "code" && <FeuilleCode onFermer={fermerFeuille} onValide={validerCode} message={feuille.message} />}
       {feuille?.sorte === "qui" && <FeuilleQui onFermer={fermerFeuille} onValider={validerQui} />}
+      {feuille?.sorte === "phrases" && (
+        <FeuillePhrases
+          signature={charteAcceptee ? signature : null}
+          onFermer={fermerFeuille}
+          onEnvoyer={publierFil}
+          onMessageLibre={() => {
+            setFeuille(null);
+            setOnglet("fil");
+            requestAnimationFrame(() => zoneTexte.current?.focus());
+          }}
+        />
+      )}
+      {feuille?.sorte === "charte" && (
+        <FeuilleCharte
+          maraudeInitiale={signature ?? ""}
+          dejaAcceptee={charteAcceptee}
+          envoiEnAttente={!!envoiEnAttente}
+          onFermer={() => {
+            setEnvoiEnAttente(null);
+            fermerFeuille();
+          }}
+          onAccepter={(m) => void accepterCharte(m)}
+        />
+      )}
 
       {coordination && onglet === "fil" && verrouille && <FilVerrouille onValide={validerCode} />}
 
@@ -740,6 +820,8 @@ export default function Canal({
             enCours={enCours}
             onEtat={(x, etat) => void changerEtat(x, etat)}
             onMasquer={(id) => setMasques((l) => [...l, id])}
+            onContacter={ecrireA}
+            onCharte={() => setFeuille({ sorte: "charte" })}
           />
         ) : (
         <ol className="mx-auto flex min-h-full max-w-[760px] flex-col justify-end gap-2">
@@ -816,118 +898,80 @@ export default function Canal({
       >
         <PotDeMiel valeur={site} onValeur={setSite} />
         <div className="mx-auto flex max-w-[760px] flex-col gap-2 lg:gap-2.5">
-          {identiteAffichee ? (
-            <div className="flex flex-col gap-2 rounded-[18px] border border-or-clair bg-or-pale px-3.5 py-2.5">
-              <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-or-fonce">
-                {profil ? "Modifier votre nom" : coordination ? "Une seule fois : qui écrit ?" : "Pour votre premier message"}
-              </p>
-              <ChampsProfil
-                auteur={auteur}
-                onAuteur={setAuteur}
-                role={role}
-                onRole={setRole}
-                organisation={organisation}
-                onOrganisation={setOrganisation}
-              />
-            </div>
-          ) : (
-            profil && (
-              <p className="flex items-center gap-2 text-[13.5px] text-encre-douce">
-                <Avatar nom={profil.auteur} role={profil.role} className="h-[22px] w-[22px] text-[11.5px]" />
-                <span className="min-w-0 flex-1 truncate">
-                  Vous : <strong className="font-bold text-encre">{profil.auteur}</strong> · {ROLES[profil.role]?.libelle}
-                  {profil.organisation && ` · ${profil.organisation}`}
-                </span>
-                <button type="button" onClick={modifierIdentite} className="font-bold text-coeur hover:underline">
-                  Modifier
-                </button>
-              </p>
-            )
-          )}
-          {coordination && genre && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className="inline-flex h-8 items-center gap-1.5 rounded-full pl-3 pr-1 text-[14px] font-bold"
-                style={{ color: GENRES_FIL[genre].couleur, background: GENRES_FIL[genre].fond }}
-              >
-                {GENRES_FIL[genre].libelle}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setType(null);
-                    setSorte(null);
-                  }}
-                  className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-white/60"
-                  aria-label="Retirer le type"
-                >
-                  <X className="h-4 w-4" aria-hidden />
-                </button>
-              </span>
-              {genre !== "bilan" && (
-                <label className="relative">
-                  <span className="sr-only">Où ?</span>
-                  <select
-                    value={lieuMessage}
-                    onChange={(e) => setLieuMessage(e.target.value)}
-                    className="h-8 rounded-full border border-sable-fonce bg-papier pl-3 pr-7 text-[14px] font-semibold text-encre"
+          {coordination && alertesTexte.length > 0 && (
+            <div className="flex flex-col gap-1.5 rounded-xl bg-[#FFF4F2] px-3 py-2">
+              <AlertesConfidentialite alertes={alertesTexte} />
+              {alerteVue && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => zoneTexte.current?.focus()}
+                    className="h-9 rounded-full bg-nuit px-3.5 text-[13.5px] font-bold text-white hover:bg-nuit-claire"
                   >
-                    <option value="">Où ? (facultatif)</option>
-                    {LIEUX_CLES.map((l) => (
-                      <option key={l.id} value={l.court}>
-                        {l.nom}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    Corriger
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void envoyerLibre(true)}
+                    disabled={envoi}
+                    className="h-9 rounded-full px-3 text-[13.5px] font-bold text-[#8E1B22] underline-offset-2 hover:underline disabled:opacity-60"
+                  >
+                    Envoyer quand même
+                  </button>
+                </div>
               )}
             </div>
           )}
-          {!coordination && type && TypeIcone && (
-            <p className="flex items-center gap-2">
-              <span
-                className="inline-flex h-8 items-center gap-1.5 rounded-full pl-3 pr-1 text-[14px] font-bold"
-                style={{ color: TYPES_MESSAGE[type].couleur, background: TYPES_MESSAGE[type].fond }}
-              >
-                <TypeIcone className="h-4 w-4" strokeWidth={2.4} aria-hidden />
-                {TYPES_MESSAGE[type].libelle}
-                <button type="button" onClick={() => setType(null)} className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-white/60" aria-label="Retirer le type">
-                  <X className="h-4 w-4" aria-hidden />
-                </button>
-              </span>
-            </p>
-          )}
-          {type === "urgence" && (
-            <p className="flex items-start gap-2 rounded-xl bg-[#FFF4F2] px-3 py-2 text-[13.5px] leading-snug text-coeur-fonce">
-              <TriangleAlert className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden />
-              <span>
-                Danger pour la vie : <strong>appelez d’abord le 15, le 112 ou le 17.</strong> Ici, on prévient les équipes proches. Ni nom ni photo.
-              </span>
-            </p>
-          )}
+          {!coordination &&
+            (identiteAffichee ? (
+              <div className="flex flex-col gap-2 rounded-[18px] border border-or-clair bg-or-pale px-3.5 py-2.5">
+                <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-or-fonce">{profil ? "Modifier votre nom" : "Pour votre premier message"}</p>
+                <ChampsProfil
+                  auteur={auteur}
+                  onAuteur={setAuteur}
+                  role={role}
+                  onRole={setRole}
+                  organisation={organisation}
+                  onOrganisation={setOrganisation}
+                />
+              </div>
+            ) : (
+              profil && (
+                <p className="flex items-center gap-2 text-[13.5px] text-encre-douce">
+                  <Avatar nom={profil.auteur} role={profil.role} className="h-[22px] w-[22px] text-[11.5px]" />
+                  <span className="min-w-0 flex-1 truncate">
+                    Vous : <strong className="font-bold text-encre">{profil.auteur}</strong> · {ROLES[profil.role]?.libelle}
+                    {profil.organisation && ` · ${profil.organisation}`}
+                  </span>
+                  <button type="button" onClick={modifierIdentite} className="font-bold text-coeur hover:underline">
+                    Modifier
+                  </button>
+                </p>
+              )
+            ))}
           <div className="flex items-end gap-2 lg:gap-2.5">
             {coordination && (
-              <div className="relative flex-shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setMenuTypes((o) => !o)}
-                  aria-haspopup="menu"
-                  aria-expanded={menuTypes}
-                  aria-label="Choisir le type de message"
-                  className={`flex h-12 w-12 items-center justify-center rounded-full border-[1.5px] transition-colors lg:h-[50px] lg:w-[50px] ${
-                    menuTypes ? "border-nuit bg-nuit text-white" : "border-sable-fonce bg-papier text-nuit hover:border-nuit"
-                  }`}
-                >
-                  <Plus className={`h-6 w-6 transition-transform ${menuTypes ? "rotate-45" : ""}`} strokeWidth={2.4} aria-hidden />
-                </button>
-                {menuTypes && <MenuGenres onChoisir={choisirGenre} onFermer={fermerMenu} />}
-              </div>
+              <button
+                type="button"
+                onClick={() => setFeuille({ sorte: "phrases" })}
+                aria-label="Phrases toutes faites"
+                className={`flex h-12 flex-shrink-0 items-center justify-center gap-1.5 rounded-full bg-or font-bold text-nuit transition-colors hover:bg-or-fonce hover:text-white lg:h-[50px] ${
+                  texte ? "w-12 lg:w-[50px]" : "pl-3.5 pr-4 text-[15.5px]"
+                }`}
+              >
+                <Plus className="h-5 w-5" strokeWidth={2.6} aria-hidden />
+                {!texte && "Phrases"}
+              </button>
             )}
             <label className="min-w-0 flex-1">
               <span className="sr-only">Votre message</span>
               <textarea
                 ref={zoneTexte}
                 value={texte}
-                onChange={(e) => setTexte(e.target.value)}
+                onChange={(e) => {
+                  setTexte(e.target.value);
+                  setAlerteVue(false);
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(min-width: 1024px)").matches) {
                     e.preventDefault();
@@ -935,8 +979,8 @@ export default function Canal({
                   }
                 }}
                 rows={1}
-                maxLength={1200}
-                placeholder={genre ? GENRES_FIL[genre].placeholder : type ? TYPES_MESSAGE[type].placeholder : coordination ? "Écrire aux équipes…" : "Écrire à tout le canal…"}
+                maxLength={coordination ? 500 : 1200}
+                placeholder={coordination ? "Écrire un message…" : "Écrire à tout le canal…"}
                 className="block max-h-[140px] min-h-12 w-full resize-none rounded-3xl border border-sable-fonce bg-creme px-[18px] py-3 text-base leading-snug text-encre placeholder:text-encre-pale focus:border-or focus:outline-none focus:ring-4 focus:ring-or/25 lg:min-h-[50px] lg:px-5"
               />
             </label>
@@ -944,15 +988,29 @@ export default function Canal({
               type="submit"
               disabled={envoi}
               className={`inline-flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-white transition-colors disabled:opacity-60 lg:h-[50px] lg:w-[50px] ${
-                !coordination || type === "urgence"
-                  ? "bg-coeur shadow-[0_10px_22px_-12px_rgb(201_36_44/0.7)] hover:bg-coeur-fonce"
-                  : "bg-nuit hover:bg-nuit-claire"
+                coordination ? "bg-nuit hover:bg-nuit-claire" : "bg-coeur shadow-[0_10px_22px_-12px_rgb(201_36_44/0.7)] hover:bg-coeur-fonce"
               }`}
             >
               <Send className="h-5 w-5" aria-hidden />
               <span className="sr-only">Envoyer</span>
             </button>
           </div>
+          {coordination && (
+            <p className="-mt-0.5 flex items-center gap-1.5 px-1 text-[12.5px] leading-snug text-encre-douce">
+              {charteAcceptee && signature ? (
+                <>
+                  <span className="min-w-0 truncate">
+                    Au nom de <strong className="font-bold text-encre">{signature}</strong>, sans votre prénom
+                  </span>
+                  <button type="button" onClick={() => setFeuille({ sorte: "charte" })} className="flex-shrink-0 font-bold text-[#2F6FC0] hover:underline">
+                    Modifier
+                  </button>
+                </>
+              ) : (
+                "Des situations et des lieux publics : ni nom, ni adresse."
+              )}
+            </p>
+          )}
           {erreur && (onglet === "fil" || !coordination) && (
             <p role="alert" className="text-sm font-semibold text-coeur-fonce">
               {erreur}

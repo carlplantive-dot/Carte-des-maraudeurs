@@ -5,7 +5,9 @@ import { LIEU, LIEU_IDS, lieuxConnus } from "@/data/lieux";
 import { choix, erreur, espaceMaraudesActive, estMaraude, estRobot, json, lireCorps, limiteDepassee, nouvelId, texte, traiter } from "@/lib/api";
 import { lireCoordination, listerMessages } from "@/lib/communaute";
 import { COLLECTIONS, store } from "@/lib/store";
-import { CanalId, EtatSuivi, Message } from "@/types/communaute";
+import { CanalId, EtatSuivi, Message, SorteInfo } from "@/types/communaute";
+
+const SORTES: SorteInfo[] = ["passage", "bilan", "presence", "suivi", "revoir"];
 
 export const dynamic = "force-dynamic";
 
@@ -100,7 +102,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ can
     if (canal === "coordination" && message.type && message.type !== "trajet") {
       // Veille Paris Centre : passage à un lieu, bilan de fin de maraude (rangés en « info »),
       // le lieu concerné et le groupe de la maraude qui écrit.
-      if (message.type === "info" && (corps.sorte === "passage" || corps.sorte === "bilan")) message.sorte = corps.sorte;
+      if (message.type === "info" && typeof corps.sorte === "string" && SORTES.includes(corps.sorte as SorteInfo)) message.sorte = corps.sorte as SorteInfo;
       message.lieu ??= texte(corps.lieu, { nom: "le lieu", max: 100 });
       const groupe = Number(corps.groupe);
       if (Number.isInteger(groupe) && groupe >= 1 && groupe <= 5) message.groupe = groupe;

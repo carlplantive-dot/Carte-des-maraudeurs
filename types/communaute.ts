@@ -71,7 +71,8 @@ export interface Message extends Element {
   groupe?: number;
 }
 
-export type SorteInfo = "passage" | "bilan";
+/** Veille Paris Centre : les familles de phrases du Fil rangées en « info » (Cœur de Paris les affiche comme des infos). */
+export type SorteInfo = "passage" | "bilan" | "presence" | "suivi" | "revoir";
 
 // ── Maraudes inscrites (Veille Paris Centre) ────────────────────────────────
 

@@ -1,22 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { useState } from "react";
+import { Check, Clock, MessageCircle, ShieldCheck } from "lucide-react";
 import BoutonSignalerAbus from "@/components/communaute/BoutonSignalerAbus";
 import { SuiviActions } from "@/components/communaute/Coordination";
-import { GENRES_FIL, genreDe, type GenreFil, ORDRE_GENRES } from "@/data/coordination";
+import { DUREE_A_REVOIR_J, DUREE_FIL_H, GENRES_FIL, genreDe, type GenreFil, ORDRE_GENRES, visibleDansLeFil } from "@/data/coordination";
 import { debutSoiree } from "@/data/maraudesInscrites";
 import type { EtatSuivi, Message } from "@/types/communaute";
 
 /**
  * Le Fil de la Coordination (Veille Paris Centre) : ce qui remonte des
- * maraudes ce soir, puis ce que les équipes d'avant ont laissé (7 jours),
- * du plus récent au plus ancien. Les itinéraires n'y sont pas : ils sont sur
- * la carte du quartier.
+ * maraudes ce soir, ce que les équipes d'avant ont laissé (48 h), et les
+ * repères « à revoir » (7 jours au plus). Signé par la maraude, jamais par un
+ * prénom. Les itinéraires n'y sont pas : ils sont sur la carte du quartier.
  */
 
-const DUREE_AVANT_JOURS = 7;
 const CHIP = "inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-2.5 font-bold";
+const TITRE = "px-1.5 pt-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]";
 
 const formatHeure = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 const formatJour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", timeZone: "Europe/Paris" });
@@ -28,53 +28,64 @@ function quand(iso: string, avant: boolean, maintenant: number | null): string {
   return `${jours < 1 ? "hier" : formatJour.format(new Date(iso))} · ${heure}`;
 }
 
-/** « CSVPJ · groupe 1 · Karim » */
-function signature(m: Message): { qui: string; prenom?: string } {
-  if (!m.organisation) return { qui: m.auteur };
-  return { qui: `${m.organisation}${m.groupe ? ` · groupe ${m.groupe}` : ""}`, prenom: m.auteur };
+/** « disparaît dans 47 h », « dans 5 j » */
+function disparait(m: Message, maintenant: number | null): string | null {
+  if (!maintenant) return null;
+  const duree = m.sorte === "revoir" ? DUREE_A_REVOIR_J * 86_400_000 : DUREE_FIL_H * 3_600_000;
+  const reste = duree - (maintenant - Date.parse(m.creeLe));
+  if (reste <= 0) return null;
+  // L'horloge de la page avance par minutes : un message tout juste envoyé reste à « 48 h ».
+  if (m.sorte === "revoir") return `dans ${Math.min(DUREE_A_REVOIR_J, Math.ceil(reste / 86_400_000))} j`;
+  const heures = Math.min(DUREE_FIL_H, Math.ceil(reste / 3_600_000));
+  return heures <= 1 ? "dans moins d’1 h" : `dans ${heures} h`;
 }
+
+/** La maraude qui signe : jamais le prénom de la personne qui écrit. */
+export const signatureFil = (m: Pick<Message, "auteur" | "organisation">) => m.organisation || m.auteur;
 
 function Ligne({
   m,
   avant,
   maintenant,
   moi,
-  canalId,
   enCours,
   onEtat,
   onMasquer,
+  onContacter,
 }: {
   m: Message;
   avant: boolean;
   maintenant: number | null;
   moi: boolean;
-  canalId: "coordination";
   enCours: boolean;
   onEtat: (m: Message, etat: EtatSuivi) => void;
   onMasquer: () => void;
+  onContacter: (nom: string) => void;
 }) {
   const g = genreDe(m)!;
   const d = GENRES_FIL[g];
-  const { qui, prenom } = signature(m);
+  const qui = signatureFil(m);
+  const fin = disparait(m, maintenant);
+  const [texte, ...precision] = m.texte.split("\n");
   return (
     <li className={`border-b border-[#EEF0F3] px-3.5 py-3 last:border-b-0 ${moi ? "bg-or-pale" : ""}`}>
-      <div className="flex items-start gap-2 text-[12.5px]">
+      <div className="flex items-center gap-2 text-[12.5px]">
         <span className={`${CHIP} py-0.5 text-[11.5px] text-white`} style={{ background: d.couleur }}>
-          {d.libelle}
+          {m.sorte === "revoir" ? "À revoir" : d.libelle}
         </span>
-        <span className="min-w-0 flex-1 pt-0.5 font-bold leading-tight text-nuit">
+        <span className="min-w-0 flex-1 truncate font-bold leading-tight text-nuit">
           {qui}
-          {prenom && <span className="font-semibold text-[#6B7280]"> · {moi ? "vous" : prenom}</span>}
+          {moi && <span className="font-semibold text-[#6B7280]"> · vous</span>}
         </span>
-        <time dateTime={m.creeLe} className="flex-shrink-0 pt-0.5 text-[#8A90A0]">
+        <time dateTime={m.creeLe} className="flex-shrink-0 text-[#8A90A0]">
           {quand(m.creeLe, avant, maintenant)}
         </time>
-        {!moi && <BoutonSignalerAbus type="message" id={m.id} canal={canalId} icone onSignale={onMasquer} />}
       </div>
-      <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] leading-snug text-nuit">
-        {m.lieu && <span className="font-bold">{m.lieu} · </span>}
-        {m.texte}
+      <p className="mt-1.5 whitespace-pre-wrap break-words text-[15px] font-semibold leading-snug text-nuit">
+        {m.lieu && <span className="font-bold text-[#6B7280]">{m.lieu} · </span>}
+        {texte}
       </p>
+      {precision.length > 0 && <p className="mt-1 whitespace-pre-wrap break-words text-[14.5px] leading-snug text-[#4B5263]">{precision.join("\n")}</p>}
       {m.suivi &&
         (m.suivi.etat === "regle" ? (
           <p className="mt-1.5 inline-flex items-center gap-1 text-[12.5px] font-bold text-[#2E7A4E]">
@@ -83,6 +94,23 @@ function Ligne({
         ) : (
           <SuiviActions message={m} onEtat={onEtat} enCours={enCours} />
         ))}
+      <div className="mt-2 flex items-center gap-2">
+        {!moi && (
+          <button
+            type="button"
+            onClick={() => onContacter(qui)}
+            className={`${CHIP} h-8 bg-white text-[13px] text-nuit ring-1 ring-[#DADDE3] transition-colors hover:ring-nuit`}
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden /> Contacter l’équipe
+          </button>
+        )}
+        {fin && (
+          <span className="ml-auto inline-flex items-center gap-1 text-[11.5px] text-[#8A90A0]">
+            <Clock className="h-3 w-3" aria-hidden /> disparaît {fin}
+          </span>
+        )}
+        {!moi && <BoutonSignalerAbus type="message" id={m.id} canal="coordination" icone onSignale={onMasquer} />}
+      </div>
     </li>
   );
 }
@@ -94,6 +122,8 @@ export default function FilCoordination({
   enCours,
   onEtat,
   onMasquer,
+  onContacter,
+  onCharte,
 }: {
   messages: Message[];
   mesMessages: string[];
@@ -101,16 +131,18 @@ export default function FilCoordination({
   enCours: string | null;
   onEtat: (m: Message, etat: EtatSuivi) => void;
   onMasquer: (id: string) => void;
+  onContacter: (nom: string) => void;
+  onCharte: () => void;
 }) {
   const [filtre, setFiltre] = useState<GenreFil | null>(null);
-  const instant = maintenant;
-  const debut = instant ? debutSoiree(instant) : 0;
-  const limiteAvant = debut - DUREE_AVANT_JOURS * 86_400_000;
+  const debut = maintenant ? debutSoiree(maintenant) : 0;
 
-  const tries = messages.filter((m) => genreDe(m) && (!filtre || genreDe(m) === filtre)).reverse();
+  const encore = maintenant ? messages.filter((m) => genreDe(m) && visibleDansLeFil(m, maintenant)) : [];
+  const tries = encore.filter((m) => !filtre || genreDe(m) === filtre).reverse();
   const direct = tries.filter((m) => Date.parse(m.creeLe) >= debut);
-  const avant = tries.filter((m) => Date.parse(m.creeLe) < debut && Date.parse(m.creeLe) >= limiteAvant).slice(0, 40);
-  const compte = (g: GenreFil) => messages.filter((m) => genreDe(m) === g && Date.parse(m.creeLe) >= limiteAvant).length;
+  const avant = tries.filter((m) => Date.parse(m.creeLe) < debut && m.sorte !== "revoir");
+  const aRevoir = tries.filter((m) => Date.parse(m.creeLe) < debut && m.sorte === "revoir");
+  const compte = (g: GenreFil) => encore.filter((m) => genreDe(m) === g).length;
 
   const liste = (l: Message[], estAvant: boolean) => (
     <ul className="overflow-hidden rounded-2xl bg-white ring-1 ring-[#E4E6EB]">
@@ -119,12 +151,12 @@ export default function FilCoordination({
           key={m.id}
           m={m}
           avant={estAvant}
-          maintenant={instant}
+          maintenant={maintenant}
           moi={mesMessages.includes(m.id)}
-          canalId="coordination"
           enCours={enCours === m.id}
           onEtat={onEtat}
           onMasquer={() => onMasquer(m.id)}
+          onContacter={onContacter}
         />
       ))}
     </ul>
@@ -132,6 +164,16 @@ export default function FilCoordination({
 
   return (
     <div className="mx-auto flex max-w-[760px] flex-col gap-2 pb-2">
+      <p className="flex items-start gap-2 rounded-xl bg-[#EEF2F8] px-3 py-2 text-[13px] leading-snug text-nuit">
+        <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#2F6FC0]" aria-hidden />
+        <span className="min-w-0 flex-1">
+          Des situations et des lieux publics, <strong>jamais de nom ni d’adresse</strong>. Les messages disparaissent du Fil après 48 h.{" "}
+          <button type="button" onClick={onCharte} className="font-bold text-[#2F6FC0] underline-offset-2 hover:underline">
+            La charte
+          </button>
+        </span>
+      </p>
+
       <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
         <button
           type="button"
@@ -160,62 +202,30 @@ export default function FilCoordination({
         })}
       </div>
 
-      <h2 className="px-1.5 pt-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">Ce soir, en direct</h2>
+      <h2 className={TITRE}>Ce soir, en direct</h2>
       {direct.length ? (
         liste(direct, false)
       ) : (
         <p className="rounded-2xl bg-white px-4 py-3.5 text-[14.5px] leading-snug text-[#6B7280] ring-1 ring-[#E4E6EB]">
           {filtre
-            ? `Rien de ce type ce soir.`
-            : "Rien pour l’instant ce soir. Un passage, un besoin, une info : écrivez-le en bas, les autres équipes le voient tout de suite."}
+            ? "Rien de ce type ce soir."
+            : "Rien pour l’instant ce soir. Touchez « Phrases » ou écrivez un message en bas : les autres équipes le voient tout de suite."}
         </p>
       )}
 
       {avant.length > 0 && (
         <>
-          <h2 className="px-1.5 pt-3 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">Laissé par les équipes d’avant</h2>
+          <h2 className={`${TITRE} pt-3`}>Laissé par les équipes d’avant</h2>
           {liste(avant, true)}
         </>
       )}
-    </div>
-  );
-}
 
-/** Le menu « + » de la zone d'écriture : la sorte de message. */
-export function MenuGenres({ onChoisir, onFermer }: { onChoisir: (g: GenreFil) => void; onFermer: () => void }) {
-  useEffect(() => {
-    const surTouche = (e: KeyboardEvent) => e.key === "Escape" && onFermer();
-    document.addEventListener("keydown", surTouche);
-    return () => document.removeEventListener("keydown", surTouche);
-  }, [onFermer]);
-  return (
-    <>
-      <button type="button" className="fixed inset-0 z-10 cursor-default" aria-label="Fermer le menu" tabIndex={-1} onClick={onFermer} />
-      <div
-        role="menu"
-        aria-label="Type de message"
-        className="absolute bottom-full left-0 z-20 mb-2 w-[min(300px,calc(100vw-24px))] rounded-2xl border border-[#E4E6EB] bg-white p-1.5 shadow-[0_14px_36px_-12px_rgb(21_32_59/0.4)]"
-      >
-        <p className="px-2.5 pb-1 pt-1.5 text-[12px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">Type de message</p>
-        {ORDRE_GENRES.map((g) => {
-          const d = GENRES_FIL[g];
-          return (
-            <button
-              key={g}
-              type="button"
-              role="menuitem"
-              onClick={() => onChoisir(g)}
-              className="flex min-h-[48px] w-full items-center gap-3 rounded-xl px-2.5 py-1.5 text-left hover:bg-[#F6F7F9]"
-            >
-              <span className="h-3 w-3 flex-shrink-0 rounded-full" style={{ background: d.couleur }} aria-hidden />
-              <span className="flex min-w-0 flex-col">
-                <span className="text-[15.5px] font-bold leading-tight text-nuit">{d.libelle}</span>
-                <span className="text-[13px] leading-snug text-[#6B7280]">{d.aide}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </>
+      {aRevoir.length > 0 && (
+        <>
+          <h2 className={`${TITRE} pt-3`}>À revoir · 7 jours au plus</h2>
+          {liste(aRevoir, true)}
+        </>
+      )}
+    </div>
   );
 }
