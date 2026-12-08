@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Clock, HeartHandshake, MapPin, Phone, Send, Signpost } from "lucide-react";
+import { CalendarDays, Clock, HeartHandshake, MapPin, Send, Signpost } from "lucide-react";
 import { NOM_APPLI } from "@/lib/marque";
 import { maraudesDuSoir } from "@/data/maraudesInscrites";
 import { lireCoordination, listerMaraudesInscrites } from "@/lib/communaute";
@@ -37,10 +37,10 @@ function programmeDuJour(actions: Maraude[]) {
   return { titre: "Demain", jour: demain, actions: deDemain.slice(0, 6).map((a) => ({ a, s: null as StatutAction })), instant };
 }
 
+// Les numéros d'urgence de l'accueil, avec la situation qui les appelle (choix de Carlito, 8 décembre 2026).
 const NUMEROS = [
-  { n: "115", t: "Mise à l’abri", c: "Abri" },
-  { n: "15", t: "Urgence médicale", c: "Samu" },
-  { n: "112", t: "Toutes urgences", c: "Urgences" },
+  { n: "112", t: "Danger pour sa vie", fond: "bg-coeur" },
+  { n: "115", t: "Demande de mise à l’abri pour ce soir", fond: "bg-nuit" },
 ];
 
 /** Les actions de l'accueil, rangées par situation. */
@@ -140,26 +140,19 @@ export default async function Accueil() {
               </div>
             </section>
           ))}
-          {/* Les numéros d'urgence, chacun avec son rôle (demande de Carlito, 8 décembre 2026). */}
-          <div className="border-t border-[#E4E6EB] pt-3">
-            <p className="text-center text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">Urgence</p>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {NUMEROS.map((u) => (
-                <a
-                  key={u.n}
-                  href={`tel:${u.n}`}
-                  aria-label={`Appeler le ${u.n}, ${u.t}`}
-                  className="flex flex-col items-center rounded-xl py-2 ring-1 ring-[#F0D9D6] transition-colors hover:bg-[#F6F7F9]"
-                >
-                  <span className="inline-flex items-center gap-1.5 text-[19px] font-bold text-[#C4291C]">
-                    <Phone className="h-4 w-4" aria-hidden />
+          {/* Les numéros d'urgence, présentés comme sur « Signaler une situation inquiétante » (demande de Carlito, 8 décembre 2026). */}
+          <ul className="flex flex-col overflow-hidden rounded-[18px] ring-1 ring-[#E4E6EB]">
+            {NUMEROS.map((u) => (
+              <li key={u.n} className="border-b border-[#E4E6EB] last:border-b-0">
+                <a href={`tel:${u.n}`} aria-label={`Appeler le ${u.n} : ${u.t}`} className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[#F6F7F9]">
+                  <span className={`flex h-11 w-16 flex-shrink-0 items-center justify-center rounded-xl font-display text-[19px] font-extrabold text-white ${u.fond}`}>
                     {u.n}
                   </span>
-                  <span className="mt-0.5 text-[12.5px] leading-tight text-[#6B7280]">{u.t}</span>
+                  <span className="text-[15.5px] font-bold leading-snug text-nuit">{u.t}</span>
                 </a>
-              ))}
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
