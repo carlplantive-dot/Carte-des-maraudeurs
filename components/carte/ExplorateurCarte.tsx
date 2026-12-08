@@ -849,6 +849,12 @@ function EtatDuJour({ action, instant, variable }: { action: Maraude; instant: I
 }
 
 /** Une fiche de la liste, resserrée : nom, état du jour, organisme et public, besoins. */
+/** Le public en bref : la première phrase, sans les parenthèses. */
+function resumePublic(texte?: string): string {
+  if (!texte) return "";
+  return texte.split(/[.(;]/)[0].trim();
+}
+
 function ElementListe({
   lieu,
   instant,
@@ -862,6 +868,7 @@ function ElementListe({
   distance?: string;
   onClick: () => void;
 }) {
+  const publicCourt = estAction(lieu) ? resumePublic(lieu.action.public) : "";
   return (
     <button
       type="button"
@@ -889,8 +896,17 @@ function ElementListe({
         </span>
       )}
       {estAction(lieu) && <EtatDuJour action={lieu.action} instant={instant} variable={!lieu.surLaCarte} />}
-      {/* Liste épurée : l'organisme seul, sur une ligne (le public est dans la fiche). */}
-      {lieu.sousTitre && lieu.sousTitre !== lieu.titre && <span className="mt-0.5 line-clamp-1 text-sm text-encre-douce">{lieu.sousTitre}</span>}
+      {/* Entre-deux (choix de Carlito) : l'organisme et le public en version courte, sur deux lignes au plus. */}
+      {(lieu.sousTitre !== lieu.titre || publicCourt) && (
+        <span className="mt-0.5 line-clamp-2 text-sm text-encre-douce">
+          {lieu.sousTitre !== lieu.titre && lieu.sousTitre}
+          {publicCourt && (
+            <span className="text-encre-pale">
+              {lieu.sousTitre !== lieu.titre ? " · " : ""}Pour : {publicCourt}
+            </span>
+          )}
+        </span>
+      )}
       {lieu.aides.length > 0 && lieu.type !== "besoin" && (
         <span className="mt-2 flex flex-wrap gap-1" aria-label={`Répond à : ${lieu.aides.map((a) => AIDES[a].libelle).join(", ")}`}>
           {lieu.aides.map((a) => (
