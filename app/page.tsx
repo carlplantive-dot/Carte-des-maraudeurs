@@ -133,30 +133,28 @@ export default async function Accueil() {
             <CalendarDays className="h-[18px] w-[18px]" aria-hidden /> Programme des maraudes <ChevronRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
-        {/* La silhouette de Paris, puis les numéros d'urgence à part : pour un danger, on appelle. */}
-        {/* Sur un petit écran, les toits s'effacent pour laisser les numéros d'urgence visibles sans défiler. */}
-        <div aria-hidden className="flex h-[clamp(0px,calc(100svh-700px),110px)] items-end justify-center overflow-hidden sm:hidden">
+        {/* Les numéros d'urgence en une ligne discrète au-dessus des toits (choix de Carlito, 8 décembre 2026). */}
+        <p className="mb-3 flex items-center justify-center gap-3 text-[15px] font-bold text-white/70">
+          Urgence :
+          {NUMEROS.map((u) => (
+            <a
+              key={u.n}
+              href={`tel:${u.n}`}
+              aria-label={`Appeler le ${u.n}, ${u.t}`}
+              title={u.t}
+              className="flex min-h-10 items-center gap-1 px-1 text-[18px] font-extrabold text-[#FF6B5E] transition-colors hover:text-[#FF8A80]"
+            >
+              <Phone className="h-4 w-4" aria-hidden />
+              {u.n}
+            </a>
+          ))}
+        </p>
+        {/* Les toits de Paris, un peu plus petits, terminent le premier écran. */}
+        <div aria-hidden className="flex justify-center overflow-hidden sm:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/toits-paris.svg" alt="" width={390} height={100} className="block h-auto w-full max-w-[520px]" />
+          <img src="/brand/toits-paris.svg" alt="" width={390} height={100} className="block h-[90px] w-full max-w-[520px] object-cover object-[50%_30%]" />
         </div>
         <Toits className="hidden sm:block" />
-        <div className="border-t border-white/10 bg-[#0E1630]">
-          <div className="mx-auto flex w-full max-w-md items-center gap-2 px-4 py-2.5 sm:max-w-xl">
-            <span className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#FF8A6B]">Danger</span>
-            {NUMEROS.map((u) => (
-              <a
-                key={u.n}
-                href={`tel:${u.n}`}
-                aria-label={`Appeler le ${u.n}, ${u.t}`}
-                title={u.t}
-                className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-coeur text-[15.5px] font-extrabold text-white transition-colors hover:bg-coeur-fonce"
-              >
-                <Phone className="h-3.5 w-3.5" aria-hidden /> {u.n}
-                <span className="text-[11px] font-semibold opacity-85">{u.c}</span>
-              </a>
-            ))}
-          </div>
-        </div>
       </section>
       {/* L'aube : de la nuit des toits au crème de la page. */}
       <div aria-hidden className="h-[150px] bg-[linear-gradient(180deg,#0B1428_0%,#2B2F55_22%,#7A5A78_48%,#E8B89A_76%,#FFFAF2_100%)]" />
