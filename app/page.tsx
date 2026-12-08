@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ChevronRight, Clock, HeartHandshake, MapPin, Phone, Send, Signpost } from "lucide-react";
+import { CalendarDays, Clock, HeartHandshake, MapPin, Phone, Send, Signpost } from "lucide-react";
 import { NOM_APPLI } from "@/lib/marque";
 import { couvertureDuSoir, periodeDuMoment } from "@/data/coordination";
 import { lireCoordination } from "@/lib/communaute";
@@ -40,7 +40,7 @@ function programmeDuJour(actions: Maraude[]) {
 const NUMEROS = [
   { n: "115", t: "Mise à l’abri", c: "Abri" },
   { n: "15", t: "Urgence médicale", c: "Samu" },
-  { n: "112", t: "Tout téléphone", c: "Urgences" },
+  { n: "112", t: "Toutes urgences", c: "Urgences" },
 ];
 
 /** Les actions de l'accueil, rangées par situation. */
@@ -49,18 +49,18 @@ function GROUPES(nbMaraudes: number, alerte: string) {
     {
       titre: "Devant une personne",
       liens: [
-        { href: "/coordination/samu-social", Icone: Send, titre: "Signaler au Samu social", sous: "Elle vous inquiète", plein: true },
-        { href: "/aide", Icone: Signpost, titre: "Orienter", sous: "Repas, douche, accueil de jour…" },
+        { href: "/coordination/samu-social", Icone: Send, titre: "Signaler au Samu social", sous: "", plein: true },
+        { href: "/aide", Icone: Signpost, titre: "Orienter", sous: "" },
       ],
     },
     {
       titre: "Entre équipes",
       liens: [
-        { href: "/coordination", Icone: HeartHandshake, titre: "Se coordonner", sous: alerte ? `Qui passe où ce soir · ${alerte}` : "Qui passe où ce soir" },
+        { href: "/coordination", Icone: HeartHandshake, titre: "Se coordonner", sous: alerte },
         {
           href: "/programme",
           Icone: CalendarDays,
-          titre: "Programme des maraudes",
+          titre: "Programme",
           sous: nbMaraudes > 0 ? `${nbMaraudes} maraude${nbMaraudes > 1 ? "s" : ""} aujourd’hui` : "Toute la semaine",
         },
       ],
@@ -121,41 +121,45 @@ export default async function Accueil() {
           {GROUPES(nbMaraudes, alerteCoordination).map((g) => (
             <section key={g.titre} aria-label={g.titre}>
               <h2 className="px-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">{g.titre}</h2>
-              <div className="mt-2 flex flex-col gap-2.5">
+              <div className="mt-2 grid grid-cols-2 gap-2.5 sm:gap-3">
                 {g.liens.map(({ href, Icone, titre, sous, plein }) => (
                   <Link
                     key={href}
                     href={href}
-                    className={`group flex min-h-[clamp(66px,10svh,84px)] items-center gap-4 rounded-2xl px-4 py-2.5 transition-colors ${
+                    className={`flex h-[clamp(112px,18svh,160px)] flex-col items-center justify-center gap-2.5 rounded-2xl px-3 text-center transition-colors ${
                       plein ? "bg-nuit text-white hover:bg-nuit-claire" : "ring-1 ring-[#DADDE3] hover:bg-[#F6F7F9]"
                     }`}
                   >
-                    <Icone className={`h-6 w-6 shrink-0 ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2.1} aria-hidden />
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-[17.5px] font-bold leading-tight">{titre}</span>
-                      <span className={`mt-0.5 text-[14px] ${plein ? "text-white/65" : "text-[#6B7280]"}`}>{sous}</span>
+                    <Icone className={`h-8 w-8 ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2} aria-hidden />
+                    <span className="flex flex-col">
+                      <span className="text-[17px] font-bold leading-tight">{titre}</span>
+                      {sous && <span className={`mt-1 text-[13px] ${plein ? "text-white/65" : "text-[#6B7280]"}`}>{sous}</span>}
                     </span>
-                    <ChevronRight className={`h-5 w-5 shrink-0 ${plein ? "text-white/40" : "text-[#B0B5C0]"}`} aria-hidden />
                   </Link>
                 ))}
               </div>
             </section>
           ))}
-          <p className="flex items-center justify-center gap-4 border-t border-[#E4E6EB] pt-4 text-[14px] text-[#6B7280]">
-            Urgence
-            {NUMEROS.map((u) => (
-              <a
-                key={u.n}
-                href={`tel:${u.n}`}
-                aria-label={`Appeler le ${u.n}, ${u.t}`}
-                title={u.t}
-                className="inline-flex min-h-10 items-center gap-1.5 px-1 text-[17px] font-bold text-[#C4291C] hover:text-[#A31F14]"
-              >
-                <Phone className="h-4 w-4" aria-hidden />
-                {u.n}
-              </a>
-            ))}
-          </p>
+          {/* Les numéros d'urgence, chacun avec son rôle (demande de Carlito, 8 décembre 2026). */}
+          <div className="border-t border-[#E4E6EB] pt-4">
+            <p className="text-center text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">Urgence</p>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {NUMEROS.map((u) => (
+                <a
+                  key={u.n}
+                  href={`tel:${u.n}`}
+                  aria-label={`Appeler le ${u.n}, ${u.t}`}
+                  className="flex flex-col items-center rounded-xl py-1.5 transition-colors hover:bg-[#F6F7F9]"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[19px] font-bold text-[#C4291C]">
+                    <Phone className="h-4 w-4" aria-hidden />
+                    {u.n}
+                  </span>
+                  <span className="mt-0.5 text-[12.5px] leading-tight text-[#6B7280]">{u.t}</span>
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
