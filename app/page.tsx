@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, Clock, HeartHandshake, MapPin, Send, Signpost } from "lucide-react";
+import InfoSignaler from "@/components/accueil/InfoSignaler";
 import { NOM_APPLI } from "@/lib/marque";
 import { maraudesDuSoir } from "@/data/maraudesInscrites";
 import { lireCoordination, listerMaraudesInscrites } from "@/lib/communaute";
@@ -14,8 +15,7 @@ export const dynamic = "force-dynamic";
 
 function programmeDuJour(actions: Maraude[]) {
   const instant = instantParis();
-  const statut = (a: Maraude): StatutAction =>
-    isEnCours(a, instant) ? "en-cours" : commenceBientot(a, instant) ? "bientot" : null;
+  const statut = (a: Maraude): StatutAction => (isEnCours(a, instant) ? "en-cours" : commenceBientot(a, instant) ? "bientot" : null);
 
   const duJour = actions.filter((a) => aLieuLe(a, instant.jour, instant.mois)).sort(compareHoraire);
   const aVenir = duJour.filter((a) => {
@@ -49,7 +49,7 @@ function GROUPES(nbMaraudes: number, alerte: string) {
     {
       titre: "Devant une personne",
       liens: [
-        { href: "/coordination/samu-social", Icone: Send, titre: "Signaler une situation inquiétante", sous: "", plein: true },
+        { href: "/coordination/samu-social", Icone: Send, titre: "Signaler une situation inquiétante", sous: "Sans danger immédiat", plein: true, info: true },
         { href: "/aide", Icone: Signpost, titre: "Orienter vers une aide", sous: "" },
       ],
     },
@@ -96,8 +96,7 @@ function StatutMaraude({ s }: { s: StatutAction }) {
         En ce moment
       </span>
     );
-  if (s === "bientot")
-    return <span className="rounded-full bg-or-clair px-[9px] py-0.5 text-[12.5px] font-bold text-or-sombre">Bientôt</span>;
+  if (s === "bientot") return <span className="rounded-full bg-or-clair px-[9px] py-0.5 text-[12.5px] font-bold text-or-sombre">Bientôt</span>;
   return null;
 }
 
@@ -122,37 +121,51 @@ export default async function Accueil() {
             <section key={g.titre} aria-label={g.titre} className="flex flex-1 flex-col">
               <h2 className="px-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">{g.titre}</h2>
               <div className="mt-2 grid flex-1 grid-cols-2 gap-2.5 sm:gap-3">
-                {g.liens.map(({ href, Icone, titre, sous, plein }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className={`flex h-full min-h-[112px] flex-col items-center justify-center gap-3 rounded-[20px] px-3 text-center transition-colors ${
-                      plein ? "bg-nuit text-white hover:bg-nuit-claire" : "ring-1 ring-[#DADDE3] hover:bg-[#F6F7F9]"
-                    }`}
-                  >
-                    <Icone className={`h-10 w-10 ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2} aria-hidden />
-                    <span className="flex flex-col">
-                      <span className="text-[18px] font-bold leading-tight sm:text-[20px]">{titre}</span>
-                      {sous && <span className={`mt-1 text-[13px] ${plein ? "text-white/65" : "text-[#6B7280]"}`}>{sous}</span>}
-                    </span>
-                  </Link>
+                {g.liens.map(({ href, Icone, titre, sous, plein, info }) => (
+                  <div key={href} className="relative h-full">
+                    <Link
+                      href={href}
+                      className={`flex h-full min-h-[112px] flex-col items-center justify-center gap-[clamp(6px,1.5svh,12px)] rounded-[20px] px-3 text-center transition-colors ${
+                        plein ? "bg-nuit text-white hover:bg-nuit-claire" : "ring-1 ring-[#DADDE3] hover:bg-[#F6F7F9]"
+                      }`}
+                    >
+                      <Icone className={`h-[clamp(28px,5svh,40px)] w-[clamp(28px,5svh,40px)] ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2} aria-hidden />
+                      <span className="flex flex-col">
+                        <span className="text-[18px] font-bold leading-tight sm:text-[20px]">{titre}</span>
+                        {sous && <span className={`mt-1 text-[13px] ${plein ? "text-white/70" : "text-[#6B7280]"}`}>{sous}</span>}
+                      </span>
+                    </Link>
+                    {/* Le petit « i » : ce qu'est une situation inquiétante, à côté du 112 et du 115 (idée de Carlito, 8 décembre 2026). */}
+                    {info && <InfoSignaler />}
+                  </div>
                 ))}
               </div>
             </section>
           ))}
           {/* Les numéros d'urgence, présentés comme sur « Signaler une situation inquiétante » (demande de Carlito, 8 décembre 2026). */}
-          <ul className="flex flex-col overflow-hidden rounded-[18px] ring-1 ring-[#E4E6EB]">
-            {NUMEROS.map((u) => (
-              <li key={u.n} className="border-b border-[#E4E6EB] last:border-b-0">
-                <a href={`tel:${u.n}`} aria-label={`Appeler le ${u.n} : ${u.t}`} className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[#F6F7F9]">
-                  <span className={`flex h-11 w-16 flex-shrink-0 items-center justify-center rounded-xl font-display text-[19px] font-extrabold text-white ${u.fond}`}>
-                    {u.n}
-                  </span>
-                  <span className="text-[15.5px] font-bold leading-snug text-nuit">{u.t}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <section aria-labelledby="titre-urgence">
+            <h2 id="titre-urgence" className="px-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-coeur">
+              Urgence, maintenant
+            </h2>
+            <ul className="mt-2 flex flex-col overflow-hidden rounded-[18px] ring-1 ring-[#E4E6EB]">
+              {NUMEROS.map((u) => (
+                <li key={u.n} className="border-b border-[#E4E6EB] last:border-b-0">
+                  <a
+                    href={`tel:${u.n}`}
+                    aria-label={`Appeler le ${u.n} : ${u.t}`}
+                    className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[#F6F7F9]"
+                  >
+                    <span
+                      className={`flex h-11 w-16 flex-shrink-0 items-center justify-center rounded-xl font-display text-[19px] font-extrabold text-white ${u.fond}`}
+                    >
+                      {u.n}
+                    </span>
+                    <span className="text-[15.5px] font-bold leading-snug text-nuit">{u.t}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </section>
 
@@ -214,7 +227,8 @@ export default async function Accueil() {
       {/* ── Envoi ─────────────────────────────────────────────────────── */}
       <section className="mx-auto flex w-full max-w-lg flex-col items-center gap-4 px-5 pb-10 pt-12 text-center sm:pb-14 sm:pt-16">
         <p className="font-display text-[22px] font-extrabold leading-[1.3] tracking-[-0.015em] text-encre sm:text-[28px]">
-          Ici, personne n’est de passage&nbsp;:<br />
+          Ici, personne n’est de passage&nbsp;:
+          <br />
           chacun est attendu.
         </p>
       </section>

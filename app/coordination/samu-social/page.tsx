@@ -1,42 +1,131 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import SignalementSamu from "@/components/coordination/SignalementSamu";
+import { Check, ChevronDown, ChevronRight, Mail, Phone } from "lucide-react";
+import EcranSignaler from "@/components/coordination/EcranSignaler";
+import { lienTelephoneSiao, SIAO } from "@/data/samuSocial";
 
 export const metadata: Metadata = {
   title: "Signaler une situation inquiétante",
-  description: "Quand appeler le 112 ou le 115, quand faire un signalement écrit à la veille sociale, et un e-mail de signalement complet à préparer.",
+  description: "Une situation qui inquiète, sans danger immédiat : appeler le SIAO, ligne réservée aux maraudes, ou faire un bilan écrit au Samu social.",
 };
 
-/** Signaler une personne à la rue au Samu social : plein écran sur téléphone, une page sur ordinateur. */
-export default function PageSamuSocial() {
+const PETIT = "px-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]";
+const REPLI = "group rounded-[18px] bg-white px-4 py-3 ring-1 ring-[#E4E6EB] [&_summary::-webkit-details-marker]:hidden";
+
+const AU_TELEPHONE = [
+  "Le lieu précis, et depuis quand elle y est",
+  "Sa description, pour la retrouver",
+  "Ce qui vous inquiète, ce qu’elle demande",
+  "Si elle est d’accord, si elle est déjà suivie",
+  "Votre nom et votre maraude",
+];
+
+const AVANT = [
+  "Demandez-lui son accord, autant que possible, et ce dont elle a besoin.",
+  "Demandez si elle est déjà suivie par une maraude ou un service.",
+  "Pour une douche, un repas, un travailleur social : une orientation suffit souvent (Orienter vers une aide).",
+  "Un refus d’aide n’est pas de l’hostilité : respectez son choix et son rythme.",
+  "Plus le signalement est précis et étayé, plus la réponse est adaptée.",
+];
+
+/**
+ * Signaler une situation inquiétante (choix de Carlito, 8 décembre 2026) :
+ * le rappel 112 / 115, puis deux choix, appeler le SIAO ou faire un bilan
+ * écrit. D'après la présentation du Samusocial de Paris aux maraudes
+ * bénévoles (« Soirée Maraudes Jeunes », janvier 2025).
+ */
+export default function PageSignaler() {
+  const tel = lienTelephoneSiao();
+  const carteAppel = (
+    <>
+      <span className="flex items-center gap-3">
+        <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-or text-nuit">
+          <Phone className="h-6 w-6" strokeWidth={2.4} aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[19px] font-extrabold leading-tight">Appeler le SIAO</span>
+          <span className="block text-[13.5px] text-white/70">Ligne réservée aux maraudes · 24 h/24</span>
+        </span>
+      </span>
+      <span className="mt-2 font-display text-[24px] font-extrabold tracking-wide text-or">{SIAO.telephone}</span>
+      <span className="text-[14px] leading-snug text-white/80">
+        {SIAO.provisoire ? "Numéro provisoire : le vrai numéro arrive bientôt." : "Pour une situation à traiter ce soir."}
+      </span>
+    </>
+  );
+
   return (
-    <div className="fixed inset-0 z-[1250] overflow-y-auto overscroll-contain bg-creme lg:static lg:z-auto lg:overflow-visible">
-      <header className="sticky top-0 z-10 bg-nuit pt-[env(safe-area-inset-top)] text-white lg:hidden">
-        <div className="flex h-16 items-center gap-2 pl-1 pr-4">
-          <Link href="/coordination" aria-label="Retour à la coordination" className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full hover:bg-white/10">
-            <ArrowLeft className="h-[22px] w-[22px]" aria-hidden />
-          </Link>
-          <span className="flex min-w-0 flex-1 flex-col gap-px">
-            <h1 className="text-lg font-bold leading-[1.2]">Signaler une situation inquiétante</h1>
-            <span className="truncate text-[13.5px] text-nuit-doux">Appeler, ou écrire à la veille sociale</span>
+    <EcranSignaler titre="Signaler une situation inquiétante" sousTitre="Sans danger immédiat pour sa vie" retour="/" libelleRetour="Retour à l’accueil">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pb-[calc(32px+env(safe-area-inset-bottom))] pt-4 lg:px-6 lg:pb-12">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl bg-[#FFF4F2] px-3 py-2 text-[14px] font-semibold text-[#8E1B22]">
+          Danger pour sa vie ?
+          <a href="tel:112" className="rounded-lg bg-coeur px-2.5 py-1 font-display font-extrabold text-white">
+            112
+          </a>
+          <span className="text-[#C9A6A3]" aria-hidden>
+            ·
           </span>
-        </div>
-      </header>
-      <div className="mx-auto hidden w-full max-w-2xl px-6 pb-2 pt-8 lg:block">
-        <Link href="/coordination" className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-encre-douce hover:text-coeur">
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          La coordination
+          Abri ce soir ?
+          <a href="tel:115" className="rounded-lg bg-nuit px-2.5 py-1 font-display font-extrabold text-white">
+            115
+          </a>
+        </p>
+
+        <h2 className={`${PETIT} pt-1`}>Comment signaler ?</h2>
+        {tel ? (
+          <a href={tel} className="flex flex-col gap-1 rounded-[20px] bg-nuit p-4 text-white transition-colors hover:bg-nuit-claire">
+            {carteAppel}
+          </a>
+        ) : (
+          <div className="flex flex-col gap-1 rounded-[20px] bg-nuit p-4 text-white">{carteAppel}</div>
+        )}
+        <Link
+          href="/coordination/samu-social/bilan"
+          className="flex flex-col gap-1 rounded-[20px] bg-white p-4 text-nuit ring-1 ring-[#DADDE3] transition-colors hover:bg-[#F6F7F9]"
+        >
+          <span className="flex items-center gap-3">
+            <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-[#F1EEFA] text-[#5B3FB0]">
+              <Mail className="h-6 w-6" strokeWidth={2.4} aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[19px] font-extrabold leading-tight">Faire un bilan écrit</span>
+              <span className="block text-[13.5px] text-[#6B7280]">Un modèle à compléter, envoyé de votre messagerie</span>
+            </span>
+            <ChevronRight className="h-5 w-5 flex-shrink-0 text-[#9AA0AC]" aria-hidden />
+          </span>
+          <span className="mt-2 break-all text-[15px] font-bold text-[#2F6FC0] underline underline-offset-2">{SIAO.email}</span>
+          <span className="text-[14px] leading-snug text-[#4B5263]">Pour un signalement complet, suivi en semaine.</span>
         </Link>
-        <h1 className="mt-1 font-display text-[32px] font-extrabold leading-[1.1] tracking-[-0.02em] text-encre">Signaler une situation inquiétante</h1>
-      </div>
-      <div className="mx-auto w-full max-w-2xl px-4 pb-[calc(32px+env(safe-area-inset-bottom))] pt-4 lg:px-6 lg:pb-12">
-        <SignalementSamu />
-        <p className="mt-6 text-[12.5px] leading-snug text-encre-pale">
-          D’après la présentation du Samusocial de Paris aux maraudes bénévoles (janvier 2025) : contenu d’un signalement, rôle du 115 et de la
-          Coordination des Acteurs de la Veille Sociale.
+
+        <details open className={REPLI}>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[15px] font-bold text-nuit">
+            Au téléphone, on vous demandera
+            <ChevronDown className="h-5 w-5 flex-shrink-0 text-[#9AA0AC] transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <ul className="mt-2 flex flex-col gap-1.5 text-[14.5px] leading-snug text-nuit">
+            {AU_TELEPHONE.map((t) => (
+              <li key={t} className="flex gap-2">
+                <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#2E7A4E]" aria-hidden /> {t}
+              </li>
+            ))}
+          </ul>
+        </details>
+        <details className={REPLI}>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[15px] font-bold text-nuit">
+            Avant de signaler
+            <ChevronDown className="h-5 w-5 flex-shrink-0 text-[#9AA0AC] transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-[14.5px] leading-snug text-nuit">
+            {AVANT.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </details>
+        <p className="mt-3 px-1 text-[12.5px] leading-snug text-encre-pale">
+          D’après la présentation du Samusocial de Paris aux maraudes bénévoles (janvier 2025) : contenu d’un signalement, rôle du 115 et de la veille
+          sociale.
         </p>
       </div>
-    </div>
+    </EcranSignaler>
   );
 }
