@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock, MapPin, Repeat } from "lucide-react";
+import { Clock, MapPin } from "lucide-react";
 import { genreAction } from "@/components/carte/lieux";
 import { getActionsCoeur } from "@/lib/initiatives";
 import {
@@ -239,22 +239,6 @@ export default async function PageProgramme() {
       </nav>
 
       <div className="mt-4 flex flex-col gap-6 xl:mt-6">
-        {/* Les équipes mobiles de nuit, sur appel : une ligne discrète, en tête. */}
-        {quotidiennes.map((a) => (
-          <p
-            key={a.id}
-            className="flex items-center gap-2.5 rounded-2xl border border-sable bg-papier px-3.5 py-2.5 text-[14px] leading-snug text-encre-douce"
-          >
-            <Repeat className="h-4 w-4 flex-shrink-0 text-or-fonce" aria-hidden />
-            <span className="min-w-0 flex-1">
-              <strong className="font-bold text-encre">Chaque nuit, sur appel :</strong>{" "}
-              <Link href={`/action/${a.id}`} className="hover:text-coeur hover:underline">
-                {a.nom} ({a.association})
-              </Link>
-            </span>
-          </p>
-        ))}
-
         {/* Sur grand écran, la semaine entière d'un coup d'œil : un jour par colonne. */}
         <div className="flex flex-col gap-6 xl:grid xl:grid-cols-7 xl:items-start xl:gap-3">
           {jours.map((j, i) => (
