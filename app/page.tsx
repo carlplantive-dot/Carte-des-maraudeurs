@@ -1,7 +1,6 @@
-import { Caveat } from "next/font/google";
 import Link from "next/link";
 import { CalendarDays, ChevronRight, Clock, HeartHandshake, MapPin, Phone, Send, Signpost } from "lucide-react";
-import Toits from "@/components/brand/Toits";
+import { NOM_APPLI } from "@/lib/marque";
 import { couvertureDuSoir, periodeDuMoment } from "@/data/coordination";
 import { lireCoordination } from "@/lib/communaute";
 import { genreAction } from "@/components/carte/lieux";
@@ -9,8 +8,6 @@ import { PastilleCategorie, StatutAction } from "@/components/ui/CarteAction";
 import { getActionsCoeur } from "@/lib/initiatives";
 import { aLieuLe, commenceBientot, compareHoraire, instantParis, isEnCours, JOURS, plageHoraire } from "@/lib/time";
 import { Maraude } from "@/types/maraude";
-
-const ecritureMain = Caveat({ subsets: ["latin"], weight: ["600"], display: "swap" });
 
 // La pastille « lieux sans passage » suit les itinéraires annoncés au fil de la soirée.
 export const dynamic = "force-dynamic";
@@ -46,10 +43,30 @@ const NUMEROS = [
   { n: "112", t: "Tout téléphone", c: "Urgences" },
 ];
 
-/** Les grandes tuiles de l'accueil : une couleur, une icône, un titre. */
-const TUILE =
-  "relative flex h-[clamp(132px,22svh,170px)] flex-col items-center justify-center gap-2.5 rounded-[22px] px-3 text-center shadow-[0_14px_26px_-16px_rgb(0_0_0/0.55)] transition-colors";
-const TITRE_TUILE = "font-display text-[19px] font-extrabold leading-[1.15]";
+/** Les actions de l'accueil, rangées par situation. */
+function GROUPES(nbMaraudes: number, alerte: string) {
+  return [
+    {
+      titre: "Devant une personne",
+      liens: [
+        { href: "/coordination/samu-social", Icone: Send, titre: "Signaler au Samu social", sous: "Elle vous inquiète", plein: true },
+        { href: "/aide", Icone: Signpost, titre: "Orienter", sous: "Repas, douche, accueil de jour…" },
+      ],
+    },
+    {
+      titre: "Entre équipes",
+      liens: [
+        { href: "/coordination", Icone: HeartHandshake, titre: "Se coordonner", sous: alerte ? `Qui passe où ce soir · ${alerte}` : "Qui passe où ce soir" },
+        {
+          href: "/programme",
+          Icone: CalendarDays,
+          titre: "Programme des maraudes",
+          sous: nbMaraudes > 0 ? `${nbMaraudes} maraude${nbMaraudes > 1 ? "s" : ""} aujourd’hui` : "Toute la semaine",
+        },
+      ],
+    },
+  ];
+}
 
 /** La pastille de « Se coordonner » : les lieux clés où aucune équipe n'a annoncé passer. */
 async function lieuxSansPassage(): Promise<string> {
@@ -89,75 +106,58 @@ export default async function Accueil() {
   // Sur l'accueil, les maraudes seulement : les lieux d'accueil se trouvent par « Orienter ».
   const programme = programmeDuJour(actions.filter((a) => genreAction(a) === "maraude"));
   const alerteCoordination = await lieuxSansPassage();
+  const instant = instantParis();
+  const nbMaraudes = actions.filter((a) => genreAction(a) === "maraude" && aLieuLe(a, instant.jour, instant.mois)).length;
 
   return (
     <>
-      {/* ── Le premier écran, sur la nuit ───────────────────────────────
-          Choix de Carlito (8 décembre 2026) : la formule en petit ; en haut « Orienter » (or)
-          et « Se coordonner » (vert) ; dessous, en grand, « Signaler au Samu social » (violet, pour ne
-          pas le confondre avec le rouge des numéros d'urgence) ; « Programme » en simple lien
-          (il est déjà dans la barre du bas). Couleurs franches, titres seuls. */}
-      <section className="premier-ecran flex flex-col bg-nuit text-white">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-3 px-4 pb-3 pt-4 sm:max-w-2xl sm:gap-4 sm:px-6 sm:py-6">
-          {/* La formule écrite à la main (Caveat), en une seule taille : choix de Carlito, 8 décembre 2026. */}
-          <h1 className={`${ecritureMain.className} mx-auto mb-3 max-w-[350px] text-balance text-center text-[28px] font-semibold leading-[1.15] text-white sm:max-w-xl sm:text-[34px]`}>
-            <span className="block">Dans le cœur de Paris,</span>
-            Veillons <span className="text-or-vif">ensemble</span> sur nos amis qui vivent dans la rue.
-          </h1>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            <Link href="/aide" className={`${TUILE} bg-or text-nuit hover:bg-or-vif`}>
-              <Signpost className="h-10 w-10" strokeWidth={2.2} aria-hidden />
-              <span className={TITRE_TUILE}>Orienter</span>
-            </Link>
-            <Link href="/coordination" className={`${TUILE} bg-[#1E8A5A] text-white hover:bg-[#23996A]`}>
-              <HeartHandshake className="h-10 w-10" strokeWidth={2.2} aria-hidden />
-              <span className={TITRE_TUILE}>Se coordonner</span>
-              {alerteCoordination && (
-                <span className="absolute right-3 top-3 rounded-full bg-white px-2 py-0.5 text-[11.5px] font-extrabold text-coeur">
-                  {alerteCoordination}
-                </span>
-              )}
-            </Link>
-          </div>
-          <Link
-            href="/coordination/samu-social"
-            className="flex h-[clamp(108px,17svh,132px)] items-center gap-4 rounded-[22px] bg-[#6B48C8] px-5 text-white shadow-[0_14px_26px_-16px_rgb(0_0_0/0.55)] transition-colors hover:bg-[#7854D4] sm:justify-center"
-          >
-            <Send className="h-11 w-11 shrink-0" strokeWidth={2.2} aria-hidden />
-            <span className="flex flex-col gap-1">
-              <span className="font-display text-[23px] font-extrabold leading-[1.15] sm:text-[26px]">Signaler au Samu social</span>
-              <span className="text-[13.5px] font-semibold opacity-85">Une personne vous inquiète</span>
-            </span>
-          </Link>
-          <Link href="/programme" className="mt-1 flex items-center justify-center gap-2 py-2 text-[15px] font-bold text-white/75 transition-colors hover:text-white">
-            <CalendarDays className="h-[18px] w-[18px]" aria-hidden /> Programme des maraudes <ChevronRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </div>
-        {/* Les numéros d'urgence en une ligne discrète au-dessus des toits (choix de Carlito, 8 décembre 2026). */}
-        <p className="mb-3 flex items-center justify-center gap-3 text-[15px] font-bold text-white/70">
-          Urgence :
-          {NUMEROS.map((u) => (
-            <a
-              key={u.n}
-              href={`tel:${u.n}`}
-              aria-label={`Appeler le ${u.n}, ${u.t}`}
-              title={u.t}
-              className="flex min-h-10 items-center gap-1 px-1 text-[18px] font-extrabold text-[#FF6B5E] transition-colors hover:text-[#FF8A80]"
-            >
-              <Phone className="h-4 w-4" aria-hidden />
-              {u.n}
-            </a>
+      {/* ── Le premier écran ────────────────────────────────────────────
+          Choix de Carlito (8 décembre 2026, piste « Par situation ») : un accueil sobre, sans décor,
+          rangé selon le moment du maraudeur. « Devant une personne » : Signaler (seul bouton plein)
+          et Orienter ; « Entre équipes » : Se coordonner et le Programme. Urgences en une ligne. */}
+      <section className="premier-ecran flex flex-col justify-center border-b border-[#E4E6EB] bg-white text-nuit">
+        <div className="mx-auto flex w-full max-w-md flex-col gap-[clamp(14px,3.2svh,28px)] px-4 py-5 sm:max-w-xl sm:px-6">
+          <h1 className="sr-only">{NOM_APPLI}</h1>
+          {GROUPES(nbMaraudes, alerteCoordination).map((g) => (
+            <section key={g.titre} aria-label={g.titre}>
+              <h2 className="px-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">{g.titre}</h2>
+              <div className="mt-2 flex flex-col gap-2.5">
+                {g.liens.map(({ href, Icone, titre, sous, plein }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={`group flex min-h-[clamp(66px,10svh,84px)] items-center gap-4 rounded-2xl px-4 py-2.5 transition-colors ${
+                      plein ? "bg-nuit text-white hover:bg-nuit-claire" : "ring-1 ring-[#DADDE3] hover:bg-[#F6F7F9]"
+                    }`}
+                  >
+                    <Icone className={`h-6 w-6 shrink-0 ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2.1} aria-hidden />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="text-[17.5px] font-bold leading-tight">{titre}</span>
+                      <span className={`mt-0.5 text-[14px] ${plein ? "text-white/65" : "text-[#6B7280]"}`}>{sous}</span>
+                    </span>
+                    <ChevronRight className={`h-5 w-5 shrink-0 ${plein ? "text-white/40" : "text-[#B0B5C0]"}`} aria-hidden />
+                  </Link>
+                ))}
+              </div>
+            </section>
           ))}
-        </p>
-        {/* Les toits de Paris, un peu plus petits, terminent le premier écran. */}
-        <div aria-hidden className="flex justify-center overflow-hidden sm:hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/toits-paris.svg" alt="" width={390} height={100} className="block h-[90px] w-full max-w-[520px] object-cover object-[50%_30%]" />
+          <p className="flex items-center justify-center gap-4 border-t border-[#E4E6EB] pt-4 text-[14px] text-[#6B7280]">
+            Urgence
+            {NUMEROS.map((u) => (
+              <a
+                key={u.n}
+                href={`tel:${u.n}`}
+                aria-label={`Appeler le ${u.n}, ${u.t}`}
+                title={u.t}
+                className="inline-flex min-h-10 items-center gap-1.5 px-1 text-[17px] font-bold text-[#C4291C] hover:text-[#A31F14]"
+              >
+                <Phone className="h-4 w-4" aria-hidden />
+                {u.n}
+              </a>
+            ))}
+          </p>
         </div>
-        <Toits className="hidden sm:block" />
       </section>
-      {/* L'aube : de la nuit des toits au crème de la page. */}
-      <div aria-hidden className="h-[150px] bg-[linear-gradient(180deg,#0B1428_0%,#2B2F55_22%,#7A5A78_48%,#E8B89A_76%,#FFFAF2_100%)]" />
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         {/* ── Les maraudes du jour ─────────────────────────────────────── */}

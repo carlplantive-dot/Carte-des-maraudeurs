@@ -1,4 +1,4 @@
-import { BookUser, CalendarDays, HeartHandshake, House, Map, Search, type LucideIcon } from "lucide-react";
+import { BookUser, CalendarDays, HeartHandshake, House, Map, Signpost, type LucideIcon } from "lucide-react";
 
 export interface Section {
   href: string;
@@ -22,7 +22,7 @@ export const TROUVER: Section = {
   titre: "Trouver",
   long: "Orienter",
   description: "Deux questions simples, puis les lieux et les maraudes qui répondent au besoin.",
-  icone: Search,
+  icone: Signpost,
 };
 
 export const CARTE: Section = {

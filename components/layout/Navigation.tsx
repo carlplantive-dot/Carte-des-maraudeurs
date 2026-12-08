@@ -50,8 +50,6 @@ export default function Navigation() {
 
   if (chemin.startsWith("/admin")) return null;
   const titrePage = TITRES_TELEPHONE.find((t) => estActif(chemin, t.prefixe));
-  // La barre du bas est bleu nuit partout ; sur l'accueil, la nuit plus profonde des toits.
-  const accueil = chemin === "/";
 
   return (
     <>
@@ -124,7 +122,7 @@ export default function Navigation() {
           « Orienter » se lance depuis l'accueil (et le menu) ; ses
           réponses mènent à la carte, d'où l'onglet Carte allumé sur /aide. */}
       <nav
-        className={`safe-bottom fixed inset-x-0 bottom-0 z-[1100] border-t lg:hidden ${accueil ? "border-[#22304F] bg-[#0B1428]" : "border-nuit-claire bg-nuit"}`}
+        className="safe-bottom fixed inset-x-0 bottom-0 z-[1100] border-t border-nuit-claire bg-nuit lg:hidden"
         aria-label="Navigation rapide"
       >
         <div className="mx-auto grid h-[68px] max-w-md grid-cols-4 items-end px-2 pb-2">
