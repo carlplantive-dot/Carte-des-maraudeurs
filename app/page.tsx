@@ -56,7 +56,7 @@ function GROUPES(nbMaraudes: number, alerte: string) {
     {
       titre: "Entre équipes",
       liens: [
-        { href: "/coordination", Icone: HeartHandshake, titre: "Se coordonner", sous: alerte },
+        { href: "/coordination", Icone: HeartHandshake, titre: "Se coordonner entre maraudeurs", sous: alerte },
         {
           href: "/programme",
           Icone: CalendarDays,
