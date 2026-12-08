@@ -498,12 +498,11 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
     </div>
   );
 
-  const resume = (
+  // Pas de nombre de lieux : pour un maraudeur, seul compte ce qui est ouvert et proche.
+  const avecResume = Boolean(position || nbFiltres > 0 || q);
+  const resume = avecResume && (
     <div className="flex items-center justify-between gap-3 text-sm">
-      <p className="text-encre-douce" aria-live="polite">
-        <strong className="text-encre">{filtres.length}</strong> lieu{filtres.length > 1 ? "x" : ""}
-        {position && " · triés par distance"}
-      </p>
+      <p className="text-encre-douce">{position && "Triés par distance"}</p>
       {(nbFiltres > 0 || q) && (
         <button type="button" onClick={reinitialiser} className="font-semibold text-coeur hover:underline">
           Tout afficher
@@ -527,7 +526,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
         <section key={type}>
           <h3 className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-encre-douce">
             <span className="h-2 w-2 rounded-full" style={{ background: TYPES[type].couleur }} aria-hidden />
-            {TYPES[type].libelle} · {lieux.length}
+            {TYPES[type].libelle}
           </h3>
           <ul className="overflow-hidden rounded-[18px] bg-papier shadow-douce">
             {lieux.map((l, i) => (
@@ -741,7 +740,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
                   onClick={() => setFiltresOuverts(false)}
                   className="flex-1 rounded-full bg-encre py-3 text-sm font-bold text-white"
                 >
-                  Voir les {filtres.length} lieu{filtres.length > 1 ? "x" : ""}
+                  {filtres.length === 0 ? "Aucun lieu" : "Voir les lieux"}
                 </button>
               </div>
             </div>
@@ -789,7 +788,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
             {vueMobile === "carte" ? (
               <>
                 <List className="h-4 w-4" aria-hidden />
-                Voir la liste ({filtres.length})
+                Voir la liste
               </>
             ) : (
               <>
@@ -803,7 +802,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
         {/* Liste (mobile) */}
         {vueMobile === "liste" && (
           <div className={`absolute inset-0 z-[15] overflow-y-auto bg-creme px-4 pb-24 ${FILTRE_FAMILLES ? "pt-[10rem]" : "pt-[7.5rem]"} lg:hidden`}>
-            <div className="mb-4">{resume}</div>
+            {avecResume && <div className="-mt-2 mb-1">{resume}</div>}
             {liste}
           </div>
         )}
