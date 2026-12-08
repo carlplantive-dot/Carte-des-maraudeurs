@@ -20,10 +20,16 @@ const AU_TELEPHONE = [
   "Votre nom et votre maraude",
 ];
 
-const AVANT = [
+const AVANT: React.ReactNode[] = [
   "Demandez-lui son accord, autant que possible, et ce dont elle a besoin.",
   "Demandez si elle est déjà suivie par une maraude ou un service.",
-  "Pour une douche, un repas, un travailleur social : une orientation suffit souvent (Orienter vers une aide).",
+  <>
+    Une douche, un repas, un travailleur social ? Une orientation suffit souvent :{" "}
+    <Link href="/aide" className="font-bold text-[#2F6FC0] underline-offset-2 hover:underline">
+      Orienter vers une aide
+    </Link>
+    .
+  </>,
   "Un refus d’aide n’est pas de l’hostilité : respectez son choix et son rythme.",
   "Plus le signalement est précis et étayé, plus la réponse est adaptée.",
 ];
@@ -71,6 +77,21 @@ export default function PageSignaler() {
           </a>
         </p>
 
+        {/* « Avant de signaler » en entier, avant de choisir comment (demande de Carlito, 8 décembre 2026). */}
+        <section aria-labelledby="titre-avant" className="rounded-[18px] bg-[#F6F1E7] px-4 py-3">
+          <h2 id="titre-avant" className="text-[15px] font-bold text-nuit">
+            Avant de signaler
+          </h2>
+          <ul className="mt-1.5 flex flex-col gap-1.5 text-[14px] leading-snug text-[#3A4150]">
+            {AVANT.map((t, i) => (
+              <li key={i} className="flex gap-2">
+                <span className="mt-[7px] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-or-fonce" aria-hidden />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <h2 className={`${PETIT} pt-1`}>Comment signaler ?</h2>
         {tel ? (
           <a href={tel} className="flex flex-col gap-1 rounded-[20px] bg-nuit p-4 text-white transition-colors hover:bg-nuit-claire">
@@ -107,17 +128,6 @@ export default function PageSignaler() {
               <li key={t} className="flex gap-2">
                 <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#2E7A4E]" aria-hidden /> {t}
               </li>
-            ))}
-          </ul>
-        </details>
-        <details className={REPLI}>
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[15px] font-bold text-nuit">
-            Avant de signaler
-            <ChevronDown className="h-5 w-5 flex-shrink-0 text-[#9AA0AC] transition-transform group-open:rotate-180" aria-hidden />
-          </summary>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-[14.5px] leading-snug text-nuit">
-            {AVANT.map((t) => (
-              <li key={t}>{t}</li>
             ))}
           </ul>
         </details>
