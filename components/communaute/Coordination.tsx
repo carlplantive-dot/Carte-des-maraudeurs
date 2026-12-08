@@ -109,7 +109,7 @@ function Pastille({ n, libelle, classes }: { n: number; libelle: string; classes
   );
 }
 
-/** « Ce soir » et « Fil » : sur téléphone dans le prolongement de la barre bleu nuit. */
+/** « Le quartier » et « Fil » : sur téléphone dans le prolongement de la barre bleu nuit. */
 export function OngletsCoordination({
   onglet,
   onOnglet,
@@ -132,7 +132,7 @@ export function OngletsCoordination({
         role="tab"
         aria-selected={actif}
         onClick={() => onOnglet(id)}
-        className={`flex h-full flex-1 items-center justify-center gap-1.5 border-b-[3px] font-display text-[16px] font-bold transition-colors lg:h-10 lg:rounded-[11px] lg:border-b-0 lg:text-[15.5px] ${
+        className={`flex h-full flex-1 items-center justify-center gap-1.5 border-b-[3px] font-display text-[15px] font-bold transition-colors lg:h-10 lg:rounded-[11px] lg:border-b-0 lg:text-[15.5px] ${
           actif
             ? "border-or text-white lg:bg-papier lg:text-encre lg:shadow-[0_1px_3px_rgb(0_0_0/0.1)]"
             : "border-transparent text-nuit-texte hover:text-white lg:text-encre-douce lg:hover:text-encre"
@@ -153,8 +153,8 @@ export function OngletsCoordination({
             En direct · les maraudes du quartier
           </span>
         </p>
-        <div role="tablist" aria-label="Coordination solidaire" className="flex h-[46px] w-full lg:h-auto lg:w-[360px] lg:flex-shrink-0 lg:rounded-[14px] lg:bg-creme-fonce lg:p-[3px]">
-          {bouton("soir", "Ce soir", <Pastille n={nbUrgences} libelle={nbUrgences > 1 ? "urgences" : "urgence"} classes="bg-coeur text-white" />)}
+        <div role="tablist" aria-label="Coordination solidaire" className="flex h-10 w-full lg:h-auto lg:w-[360px] lg:flex-shrink-0 lg:rounded-[14px] lg:bg-creme-fonce lg:p-[3px]">
+          {bouton("soir", "Le quartier", <Pastille n={nbUrgences} libelle={nbUrgences > 1 ? "urgences" : "urgence"} classes="bg-coeur text-white" />)}
           {bouton(
             "fil",
             "Fil",

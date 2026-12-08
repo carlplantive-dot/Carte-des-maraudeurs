@@ -622,7 +622,7 @@ export function OngletSoir({
                   aria-label={`${nom}, ${detail}`}
                   title={detail}
                   onClick={() => onPeriode(p)}
-                  className={`h-9 rounded-full px-3 text-[14px] font-bold transition-colors ${
+                  className={`h-8 rounded-full px-2.5 text-[13.5px] font-bold transition-colors ${
                     periode === p ? "bg-nuit text-white shadow-sm" : "text-encre-douce hover:text-nuit"
                   }`}
                 >
@@ -631,7 +631,7 @@ export function OngletSoir({
               ))}
             </div>
           </div>
-          <h2 className="font-display text-[20px] font-extrabold leading-tight text-nuit">{titre}</h2>
+          <h2 className="font-display text-[18px] font-extrabold leading-tight text-nuit">{titre}</h2>
         </div>
 
         <section aria-labelledby="titre-qui" className="overflow-hidden rounded-[18px] border border-sable bg-papier">
@@ -658,7 +658,9 @@ export function OngletSoir({
               Agrandir
             </span>
           </button>
-          <div className="flex flex-col gap-2.5 px-3 py-2.5 lg:px-4">
+          {/* Personne n'a rien annoncé : le titre le dit déjà, pas de ligne en double. */}
+          {equipes.length > 0 && (
+            <div className="flex flex-col gap-2.5 px-3 py-2.5 lg:px-4">
             {lieuxSansPassage.length > 0 && lieuxSansPassage.length < LIEUX_CLES.length && (
               <button
                 type="button"
@@ -671,16 +673,13 @@ export function OngletSoir({
                 <strong className="font-bold text-coeur-fonce">Personne {quand} :</strong> {lieuxSansPassage.map((l) => l.court).join(", ")}
               </button>
             )}
-            {equipes.length > 0 ? (
-              <ul className="flex flex-col gap-2.5 border-t border-sable pt-2.5">
-                {equipes.map((e) => (
-                  <LigneEquipe key={`${e.nom}-${e.creeLe}`} e={e} moi={e === monEquipe} />
-                ))}
-              </ul>
-            ) : (
-              <p className="border-t border-sable pt-2.5 text-[14px] leading-snug text-encre-douce">Personne n’a encore annoncé son itinéraire {quand}.</p>
-            )}
-          </div>
+            <ul className="flex flex-col gap-2.5 border-t border-sable pt-2.5">
+              {equipes.map((e) => (
+                <LigneEquipe key={`${e.nom}-${e.creeLe}`} e={e} moi={e === monEquipe} />
+              ))}
+            </ul>
+            </div>
+          )}
           {prevues.length > 0 && (
             <div className="mx-3 border-t border-sable pb-1.5 pt-2 lg:mx-4">
               <p className="text-[12.5px] font-bold uppercase tracking-[0.08em] text-encre-douce">Prévues d’après les fiches</p>
@@ -724,7 +723,7 @@ export function OngletSoir({
         <button
           type="button"
           onClick={onItineraire}
-          className="flex h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-or font-display text-[16.5px] font-extrabold text-nuit transition-colors hover:bg-or-vif"
+          className="flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-or font-display text-[15.5px] font-extrabold text-nuit transition-colors hover:bg-or-vif"
         >
           <Route className="h-5 w-5" strokeWidth={2.2} aria-hidden />
           {monEquipe ? "Modifier mon itinéraire" : "Annoncer mon itinéraire"}
