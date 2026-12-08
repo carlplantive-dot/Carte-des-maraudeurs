@@ -49,7 +49,7 @@ function GROUPES(nbMaraudes: number, alerte: string) {
     {
       titre: "Devant une personne",
       liens: [
-        { href: "/coordination/samu-social", Icone: Send, titre: "Signaler au Samu social", sous: "", plein: true },
+        { href: "/coordination/samu-social", Icone: Send, titre: "Signaler une situation inquiétante", sous: "", plein: true },
         { href: "/aide", Icone: Signpost, titre: "Orienter", sous: "" },
       ],
     },

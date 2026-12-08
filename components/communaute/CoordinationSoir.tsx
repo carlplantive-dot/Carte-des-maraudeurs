@@ -737,7 +737,7 @@ export function OngletSoir({
             <HandHelping className="h-5 w-5" aria-hidden />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[15.5px] font-bold text-nuit">Signaler au Samu social</span>
+            <span className="block text-[15.5px] font-bold text-nuit">Signaler une situation inquiétante</span>
             <span className="block text-[13.5px] leading-snug text-encre-douce">Quand appeler, quand écrire, et l’e-mail de signalement</span>
           </span>
           <ChevronRight className="h-5 w-5 flex-shrink-0 text-encre-pale" aria-hidden />

@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import SignalementSamu from "@/components/coordination/SignalementSamu";
 
 export const metadata: Metadata = {
-  title: "Signaler au Samu social",
+  title: "Signaler une situation inquiétante",
   description: "Quand appeler le 112 ou le 115, quand faire un signalement écrit à la veille sociale, et un e-mail de signalement complet à préparer.",
 };
 
@@ -18,7 +18,7 @@ export default function PageSamuSocial() {
             <ArrowLeft className="h-[22px] w-[22px]" aria-hidden />
           </Link>
           <span className="flex min-w-0 flex-1 flex-col gap-px">
-            <h1 className="text-lg font-bold leading-[1.2]">Signaler au Samu social</h1>
+            <h1 className="text-lg font-bold leading-[1.2]">Signaler une situation inquiétante</h1>
             <span className="truncate text-[13.5px] text-nuit-doux">Appeler, ou écrire à la veille sociale</span>
           </span>
         </div>
@@ -28,7 +28,7 @@ export default function PageSamuSocial() {
           <ArrowLeft className="h-4 w-4" aria-hidden />
           La coordination
         </Link>
-        <h1 className="mt-1 font-display text-[32px] font-extrabold leading-[1.1] tracking-[-0.02em] text-encre">Signaler au Samu social</h1>
+        <h1 className="mt-1 font-display text-[32px] font-extrabold leading-[1.1] tracking-[-0.02em] text-encre">Signaler une situation inquiétante</h1>
       </div>
       <div className="mx-auto w-full max-w-2xl px-4 pb-[calc(32px+env(safe-area-inset-bottom))] pt-4 lg:px-6 lg:pb-12">
         <SignalementSamu />
