@@ -19,7 +19,7 @@ function sectionActive(chemin: string, s: Section) {
 /** Sur téléphone, la barre du haut porte le titre de la page (le logo reste, cliquable, à gauche). */
 const TITRES_TELEPHONE: { prefixe: string; titre: string; sous?: string }[] = [
   { prefixe: "/carte", titre: "Carte", sous: "Lieux d’accueil et repas du jour" },
-  { prefixe: "/aide", titre: "Orienter", sous: "Deux questions, puis la carte" },
+  { prefixe: "/aide", titre: "Orienter vers une aide", sous: "Deux questions, puis la carte" },
   { prefixe: "/programme", titre: "Programme des maraudes", sous: "Qui part quand, et d’où" },
   { prefixe: "/coordination", titre: "Coordination", sous: "Les maraudes du quartier, en direct" },
   { prefixe: "/contacts", titre: "Contacts", sous: "Les organismes à contacter" },

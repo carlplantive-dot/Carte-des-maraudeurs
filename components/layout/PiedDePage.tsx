@@ -8,9 +8,9 @@ import { NOM_APPLI } from "@/lib/marque";
 
 const COLONNES = [
   {
-    titre: "Orienter",
+    titre: "Orienter vers une aide",
     liens: [
-      { href: "/aide", libelle: "Orienter" },
+      { href: "/aide", libelle: "Orienter vers une aide" },
       { href: "/carte", libelle: "La carte et la liste" },
       { href: "/contacts", libelle: "Organismes à contacter" },
     ],

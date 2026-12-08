@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Orienter", url: "/aide" },
+      { name: "Orienter vers une aide", url: "/aide" },
       { name: "Programme des maraudes", url: "/programme" },
       { name: "Coordination", url: "/coordination" },
       { name: "La carte", url: "/carte" },

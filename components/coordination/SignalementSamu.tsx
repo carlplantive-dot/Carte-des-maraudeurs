@@ -218,7 +218,7 @@ export default function SignalementSamu() {
           <ul className="mt-1 list-disc space-y-0.5 pl-5">
             <li>Demandez-lui son accord, autant que possible, et ce dont elle a besoin.</li>
             <li>Demandez si elle est déjà suivie par une maraude ou un service.</li>
-            <li>Pour une douche, un repas, un travailleur social : une orientation suffit souvent (Orienter).</li>
+            <li>Pour une douche, un repas, un travailleur social : une orientation suffit souvent (Orienter vers une aide).</li>
             <li>Un refus d’aide n’est pas de l’hostilité : respectez son choix et son rythme.</li>
             <li>Plus le signalement est précis et étayé, plus la réponse est adaptée.</li>
           </ul>
