@@ -123,7 +123,7 @@ export default async function Accueil() {
           >
             <Send className="h-11 w-11 shrink-0" strokeWidth={2.2} aria-hidden />
             <span className="flex flex-col gap-1">
-              <span className="font-display text-[23px] font-extrabold leading-[1.15]">Signaler au Samu social</span>
+              <span className="font-display text-[23px] font-extrabold leading-[1.15] sm:text-[26px]">Signaler au Samu social</span>
               <span className="text-[13.5px] font-semibold opacity-85">Une personne vous inquiète</span>
             </span>
           </Link>
