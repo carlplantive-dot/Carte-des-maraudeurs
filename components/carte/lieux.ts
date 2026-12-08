@@ -46,12 +46,13 @@ export function estAction(l: Lieu): l is LieuAction {
  * Les familles de la carte. Les maraudes n'y sont plus (choix de Carlito, 7 décembre 2026) :
  * elles suivent un parcours plutôt qu'un point ; leurs fiches s'ouvrent depuis le Programme.
  * Le 8 décembre 2026, Carlito met de côté les paroisses et les commerces solidaires « pour
- * l'instant » (voir FAMILLES_MASQUEES) et fait apparaître les repas solidaires du jour.
+ * l'instant » (voir FAMILLES_MASQUEES) et fait apparaître les repas solidaires du jour ;
+ * les besoins des structures (dons demandés) sortent aussi de la carte.
  */
-export const ORDRE_TYPES: TypeLieu[] = ["accueil", "repas", "besoin"];
+export const ORDRE_TYPES: TypeLieu[] = ["accueil", "repas"];
 
 /** Familles gardées dans les données mais pas montrées sur la carte, pour l'instant. */
-export const FAMILLES_MASQUEES: TypeLieu[] = ["paroisse", "commerce"];
+export const FAMILLES_MASQUEES: TypeLieu[] = ["paroisse", "commerce", "besoin"];
 
 /** Couleurs douces, une par famille, pour s'y retrouver d'un coup d'œil. */
 export const TYPES: Record<TypeLieu, { libelle: string; court: string; couleur: string; fond: string; icone: NomIcone }> = {

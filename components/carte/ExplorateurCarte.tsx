@@ -51,6 +51,12 @@ const QUAND: { id: Quand; libelle: string }[] = [
   { id: "maintenant", libelle: "En ce moment" },
 ];
 
+/**
+ * Un seul filtre, par besoin (choix de Carlito, 8 décembre 2026) : un maraudeur pense
+ * « il a faim », pas « je cherche un type de structure ». La rangée des familles est masquée.
+ */
+const FILTRE_FAMILLES = false;
+
 function lireUrl() {
   const p = new URLSearchParams(window.location.search);
   const couche = p.get("couche") as TypeLieu | null;
@@ -70,7 +76,7 @@ function lireUrl() {
   }
   return {
     q: p.get("q") ?? "",
-    famille: (couche && ORDRE_TYPES.includes(couche) ? couche : "tout") as Famille,
+    famille: (FILTRE_FAMILLES && couche && ORDRE_TYPES.includes(couche) ? couche : "tout") as Famille,
     quand: (estJour(jour) ? jour : quand && QUAND.some((x) => x.id === quand) ? quand : "tout") as Quand,
     aides,
     selection,
@@ -140,9 +146,10 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
   }, []);
   const lireCouches = useCallback(
     () =>
+      // Couches masquées pour l'instant : on ne les demande pas (réseau faible en maraude).
       Promise.all([
-        requete<{ besoins: BesoinPublic[] }>("/api/besoins"),
-        requete<{ commerces: Commerce[] }>("/api/commerces"),
+        FAMILLES_MASQUEES.includes("besoin") ? Promise.resolve({ donnees: undefined }) : requete<{ besoins: BesoinPublic[] }>("/api/besoins"),
+        FAMILLES_MASQUEES.includes("commerce") ? Promise.resolve({ donnees: undefined }) : requete<{ commerces: Commerce[] }>("/api/commerces"),
       ]),
     []
   );
@@ -578,8 +585,12 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
               </div>
               {/* Types puis réglages sur des lignes qui se suivent, sans ligne à moitié vide. */}
               <div className="flex flex-wrap items-center gap-1.5">
-                <div className="contents [&_button]:px-2.5 [&_button]:py-1 [&>div]:contents">{choixFamille}</div>
-                <span className="mx-1 h-5 w-px bg-sable-fonce" aria-hidden />
+                {FILTRE_FAMILLES && (
+                  <>
+                    <div className="contents [&_button]:px-2.5 [&_button]:py-1 [&>div]:contents">{choixFamille}</div>
+                    <span className="mx-1 h-5 w-px bg-sable-fonce" aria-hidden />
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() => setFiltresBureau((o) => !o)}
@@ -654,6 +665,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
           </div>
           {!filtresOuverts && (
             <>
+              {FILTRE_FAMILLES && (
               <div className="sans-barre pointer-events-auto -mx-3 flex gap-1.5 overflow-x-auto px-3 pb-0.5" role="radiogroup" aria-label="Je cherche">
                 {ORDRE_TYPES.map((t) => (
                   <button
@@ -674,6 +686,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
                   </button>
                 ))}
               </div>
+              )}
               <div className="sans-barre pointer-events-auto -mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1" role="group" aria-label="Pour quel besoin ?">
                 {quand !== "tout" && (
                   <button
@@ -707,9 +720,13 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
           )}
           {filtresOuverts && (
             <div className="animate-apparition pointer-events-auto flex max-h-[calc(100dvh_-_15rem)] flex-col gap-2 overflow-y-auto rounded-3xl border border-sable bg-papier p-3.5 shadow-2xl">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Je cherche</p>
-              <div className="[&_button]:px-2.5 [&_button]:py-1">{choixFamille}</div>
-              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Pour quel besoin ?</p>
+              {FILTRE_FAMILLES && (
+                <>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Je cherche</p>
+                  <div className="[&_button]:px-2.5 [&_button]:py-1">{choixFamille}</div>
+                </>
+              )}
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Pour quel besoin ?</p>
               {choixAidesTelephone}
               <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-encre-douce">Quand ?</p>
               {choixQuandTelephone}
@@ -785,7 +802,7 @@ export default function ExplorateurCarte({ donnees }: { donnees: DonneesCarte })
 
         {/* Liste (mobile) */}
         {vueMobile === "liste" && (
-          <div className="absolute inset-0 z-[15] overflow-y-auto bg-creme px-4 pb-24 pt-[10rem] lg:hidden">
+          <div className={`absolute inset-0 z-[15] overflow-y-auto bg-creme px-4 pb-24 ${FILTRE_FAMILLES ? "pt-[10rem]" : "pt-[7.5rem]"} lg:hidden`}>
             <div className="mb-4">{resume}</div>
             {liste}
           </div>
