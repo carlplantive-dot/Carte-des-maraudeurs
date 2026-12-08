@@ -267,7 +267,6 @@ export const PHRASES: Phrase[] = [
   { id: "nouvelles", famille: "presence", texte: "Nouvelles personnes ici, à revoir", type: "info", sorte: "revoir" },
   { id: "besoin", famille: "besoin", texte: "Besoin de … ici", choses: true, type: "besoin" },
   { id: "non-couvert", famille: "besoin", texte: "Besoin non couvert : une équipe peut-elle passer ?", type: "besoin" },
-  { id: "couvert", famille: "passage", texte: "Lieu couvert ce soir, inutile de repasser", type: "info", sorte: "passage" },
   { id: "personne", famille: "passage", texte: "Personne n’est passé ici ce soir", type: "info", sorte: "passage" },
   { id: "demain", famille: "passage", texte: "Nous repassons demain ici", type: "info", sorte: "passage" },
   { id: "signale-115", famille: "suivi", texte: "Situation inquiétante signalée au 115", type: "info", sorte: "suivi" },
