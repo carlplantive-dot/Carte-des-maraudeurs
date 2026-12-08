@@ -86,6 +86,8 @@ export interface Maraude {
   // ── Lieux d'accueil détaillés (fiches Soliguide) ──────────────────────────
   /** Lieu clé du quartier : mis en avant sur la carte et sur le site. */
   lieu_cle?: boolean;
+  /** Un peu au-delà du secteur (2 km environ) mais utile au quartier : gardé sur la carte. */
+  proche_secteur?: boolean;
   /** Force le type de fiche ; sinon déduit (maraude ou lieu d'accueil). */
   genre?: "maraude" | "accueil";
   /** À qui s'adresse le lieu (« Femmes majeures isolées », « Familles »…). */
