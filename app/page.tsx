@@ -1,3 +1,4 @@
+import { Caveat } from "next/font/google";
 import Link from "next/link";
 import { CalendarDays, ChevronRight, Clock, HeartHandshake, MapPin, Phone, Search, Send } from "lucide-react";
 import Toits from "@/components/brand/Toits";
@@ -8,6 +9,8 @@ import { PastilleCategorie, StatutAction } from "@/components/ui/CarteAction";
 import { getActionsCoeur } from "@/lib/initiatives";
 import { aLieuLe, commenceBientot, compareHoraire, instantParis, isEnCours, JOURS, plageHoraire } from "@/lib/time";
 import { Maraude } from "@/types/maraude";
+
+const ecritureMain = Caveat({ subsets: ["latin"], weight: ["600"], display: "swap" });
 
 // La pastille « lieux sans passage » suit les itinéraires annoncés au fil de la soirée.
 export const dynamic = "force-dynamic";
@@ -95,12 +98,11 @@ export default async function Accueil() {
           pas le confondre avec le rouge des numéros d'urgence) ; « Programme » en simple lien
           (il est déjà dans la barre du bas). Couleurs franches, titres seuls. */}
       <section className="premier-ecran flex flex-col bg-nuit text-white">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-3 px-4 pb-3 pt-4 sm:max-w-2xl sm:gap-4 sm:px-6 sm:py-10">
-          <h1 className="mb-3 flex flex-col items-center gap-1 text-center font-display">
-            <span className="text-[13px] font-bold text-white/70 sm:text-[16px]">Dans le cœur de Paris,</span>
-            <span className="max-w-[340px] text-balance text-[18px] font-extrabold leading-[1.25] tracking-[-0.01em] sm:max-w-none sm:text-[26px]">
-              Veillons <span className="text-or-vif">ensemble</span> sur nos amis qui vivent dans la rue.
-            </span>
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-3 px-4 pb-3 pt-4 sm:max-w-2xl sm:gap-4 sm:px-6 sm:py-6">
+          {/* La formule écrite à la main (Caveat), en une seule taille : choix de Carlito, 8 décembre 2026. */}
+          <h1 className={`${ecritureMain.className} mx-auto mb-3 max-w-[350px] text-balance text-center text-[28px] font-semibold leading-[1.15] text-white sm:max-w-xl sm:text-[34px]`}>
+            <span className="block">Dans le cœur de Paris,</span>
+            Veillons <span className="text-or-vif">ensemble</span> sur nos amis qui vivent dans la rue.
           </h1>
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <Link href="/aide" className={`${TUILE} bg-or text-nuit hover:bg-or-vif`}>
