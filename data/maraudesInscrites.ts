@@ -13,8 +13,8 @@ import type { MaraudeInscrite, Message } from "@/types/communaute";
 export const JOURS_COURTS = ["L", "M", "M", "J", "V", "S", "D"];
 export const JOURS_LONGS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 
-/** Couleurs des maraudes (liste, fiche) : franches, jamais le rouge des urgences ni le vert de la carte (« une maraude passe »). */
-export const COULEURS_MARAUDES = ["#D9622B", "#2F6FC0", "#7B4FC4", "#C2336E", "#0E8A8A", "#A87C12", "#56657F"];
+/** Couleurs des maraudes sur la carte : franches, lisibles sur le fond crème, jamais le rouge des urgences. */
+export const COULEURS_MARAUDES = ["#D9622B", "#2F6FC0", "#1E8A5A", "#7B4FC4", "#C2336E", "#0E8A8A", "#A87C12", "#56657F"];
 
 const formatDate = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }); // AAAA-MM-JJ
 const formatJour = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "Europe/Paris" });
