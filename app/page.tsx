@@ -115,24 +115,24 @@ export default async function Accueil() {
           Choix de Carlito (8 décembre 2026, piste « Par situation ») : un accueil sobre, sans décor,
           rangé selon le moment du maraudeur. « Devant une personne » : Signaler (seul bouton plein)
           et Orienter ; « Entre équipes » : Se coordonner et le Programme. Urgences en une ligne. */}
-      <section className="premier-ecran flex flex-col justify-center border-b border-[#E4E6EB] bg-white text-nuit">
-        <div className="mx-auto flex w-full max-w-md flex-col gap-[clamp(14px,3.2svh,28px)] px-4 py-5 sm:max-w-xl sm:px-6">
+      <section className="premier-ecran flex flex-col border-b border-[#E4E6EB] bg-white text-nuit">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-[clamp(12px,2.4svh,24px)] px-3.5 pb-3 pt-4 sm:max-w-2xl sm:px-6 lg:py-6">
           <h1 className="sr-only">{NOM_APPLI}</h1>
           {GROUPES(nbMaraudes, alerteCoordination).map((g) => (
-            <section key={g.titre} aria-label={g.titre}>
+            <section key={g.titre} aria-label={g.titre} className="flex flex-1 flex-col">
               <h2 className="px-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">{g.titre}</h2>
-              <div className="mt-2 grid grid-cols-2 gap-2.5 sm:gap-3">
+              <div className="mt-2 grid flex-1 grid-cols-2 gap-2.5 sm:gap-3">
                 {g.liens.map(({ href, Icone, titre, sous, plein }) => (
                   <Link
                     key={href}
                     href={href}
-                    className={`flex h-[clamp(112px,18svh,160px)] flex-col items-center justify-center gap-2.5 rounded-2xl px-3 text-center transition-colors ${
+                    className={`flex h-full min-h-[112px] flex-col items-center justify-center gap-3 rounded-[20px] px-3 text-center transition-colors ${
                       plein ? "bg-nuit text-white hover:bg-nuit-claire" : "ring-1 ring-[#DADDE3] hover:bg-[#F6F7F9]"
                     }`}
                   >
-                    <Icone className={`h-8 w-8 ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2} aria-hidden />
+                    <Icone className={`h-10 w-10 ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2} aria-hidden />
                     <span className="flex flex-col">
-                      <span className="text-[17px] font-bold leading-tight">{titre}</span>
+                      <span className="text-[18px] font-bold leading-tight sm:text-[20px]">{titre}</span>
                       {sous && <span className={`mt-1 text-[13px] ${plein ? "text-white/65" : "text-[#6B7280]"}`}>{sous}</span>}
                     </span>
                   </Link>
@@ -141,7 +141,7 @@ export default async function Accueil() {
             </section>
           ))}
           {/* Les numéros d'urgence, chacun avec son rôle (demande de Carlito, 8 décembre 2026). */}
-          <div className="border-t border-[#E4E6EB] pt-4">
+          <div className="border-t border-[#E4E6EB] pt-3">
             <p className="text-center text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">Urgence</p>
             <div className="mt-2 grid grid-cols-3 gap-2">
               {NUMEROS.map((u) => (
@@ -149,7 +149,7 @@ export default async function Accueil() {
                   key={u.n}
                   href={`tel:${u.n}`}
                   aria-label={`Appeler le ${u.n}, ${u.t}`}
-                  className="flex flex-col items-center rounded-xl py-1.5 transition-colors hover:bg-[#F6F7F9]"
+                  className="flex flex-col items-center rounded-xl py-2 ring-1 ring-[#F0D9D6] transition-colors hover:bg-[#F6F7F9]"
                 >
                   <span className="inline-flex items-center gap-1.5 text-[19px] font-bold text-[#C4291C]">
                     <Phone className="h-4 w-4" aria-hidden />
