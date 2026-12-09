@@ -119,7 +119,7 @@ export default async function Accueil() {
           <h1 className="sr-only">{NOM_APPLI}</h1>
           {/* La petite formule, discrète, au-dessus des boutons (demande de Carlito, 8 décembre 2026). */}
           <p className="text-balance px-2 text-center text-[15px] font-semibold leading-snug text-[#4B5263] sm:text-[16.5px]">
-            Veillons <span className="text-or-fonce">ensemble</span> sur nos amis qui vivent dehors.
+            Dans le cœur de Paris, veillons <span className="text-or-fonce">ensemble</span> sur nos amis qui vivent dehors.
           </p>
           {GROUPES(nbMaraudes, alerteCoordination).map((g) => (
             <section key={g.titre} aria-label={g.titre} className="flex flex-1 flex-col">
