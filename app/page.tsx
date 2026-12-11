@@ -97,7 +97,7 @@ export default async function Accueil() {
           Trois bandes empilées : Signaler (seul bouton plein), Orienter, Se coordonner ; le Programme
           en lien discret dessous, sans nombre de maraudes. Puis les numéros d'urgence. */}
       <section className="premier-ecran flex flex-col border-b border-[#E4E6EB] bg-white text-nuit">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-[clamp(8px,1.6svh,16px)] px-3 pb-2 pt-3 sm:max-w-2xl sm:px-6 lg:py-6">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-[clamp(8px,1.6svh,16px)] px-3 pb-2 pt-3 sm:max-w-2xl sm:px-6 lg:py-6">
           <h1 className="sr-only">{NOM_APPLI}</h1>
           {(() => {
             const [g1, g2] = GROUPES(nbMaraudes);
@@ -105,9 +105,9 @@ export default async function Accueil() {
             const prog = g2.liens[1];
             return (
               <>
-                <div className="flex flex-1 flex-col gap-2.5 sm:gap-3">
+                <div className="flex flex-col gap-2.5 sm:gap-3">
                   {tuiles.map(({ href, Icone, titre, sous, plein, info }) => (
-                    <div key={href} className="relative flex flex-1">
+                    <div key={href} className="relative flex">
                       <Link
                         href={href}
                         className={`flex w-full min-h-[clamp(88px,17svh,200px)] items-center gap-5 rounded-[22px] px-5 text-left sm:px-8 ${plein ? "bg-nuit text-white" : "ring-1 ring-[#DADDE3]"}`}
