@@ -111,37 +111,45 @@ export default async function Accueil() {
   return (
     <>
       {/* ── Le premier écran ────────────────────────────────────────────
-          Choix de Carlito (8 décembre 2026, piste « Par situation ») : un accueil sobre, sans décor,
-          rangé selon le moment du maraudeur. « Devant une personne » : Signaler (seul bouton plein)
-          et Orienter ; « Entre équipes » : Se coordonner et le Programme. Urgences en une ligne. */}
+          Choix de Carlito (11 décembre 2026, disposition B) : un accueil sobre, sans titres de groupe.
+          Trois bandes empilées : Signaler (seul bouton plein), Orienter, Se coordonner ; le Programme
+          en lien discret dessous, sans nombre de maraudes. Puis les numéros d'urgence. */}
       <section className="premier-ecran flex flex-col border-b border-[#E4E6EB] bg-white text-nuit">
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-[clamp(12px,2.4svh,24px)] px-3.5 pb-3 pt-4 sm:max-w-2xl sm:px-6 lg:py-6">
           <h1 className="sr-only">{NOM_APPLI}</h1>
-          {GROUPES(nbMaraudes, alerteCoordination).map((g) => (
-            <section key={g.titre} aria-label={g.titre} className="flex flex-1 flex-col">
-              <h2 className="px-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">{g.titre}</h2>
-              <div className="mt-2 grid flex-1 grid-cols-2 gap-2.5 sm:gap-3">
-                {g.liens.map(({ href, Icone, titre, sous, plein, info }) => (
-                  <div key={href} className="relative h-full">
-                    <Link
-                      href={href}
-                      className={`flex h-full min-h-[112px] flex-col items-center justify-center gap-[clamp(6px,1.5svh,12px)] rounded-[20px] px-3 text-center transition-colors ${
-                        plein ? "bg-nuit text-white hover:bg-nuit-claire" : "ring-1 ring-[#DADDE3] hover:bg-[#F6F7F9]"
-                      }`}
-                    >
-                      <Icone className={`h-[clamp(28px,5svh,40px)] w-[clamp(28px,5svh,40px)] ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2} aria-hidden />
-                      <span className="flex flex-col">
-                        <span className="text-[18px] font-bold leading-tight sm:text-[20px]">{titre}</span>
-                        {sous && <span className={`mt-1 text-[13px] ${plein ? "text-white/70" : "text-[#6B7280]"}`}>{sous}</span>}
-                      </span>
-                    </Link>
-                    {/* Le petit « i » : ce qu'est une situation inquiétante, à côté du 112 et du 115 (idée de Carlito, 8 décembre 2026). */}
-                    {info && <InfoSignaler />}
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
+          {(() => {
+            const [g1, g2] = GROUPES(nbMaraudes, alerteCoordination);
+            const tuiles = [g1.liens[0], g1.liens[1], g2.liens[0]];
+            const prog = g2.liens[1];
+            return (
+              <>
+                <div className="flex flex-1 flex-col gap-2.5">
+                  {tuiles.map(({ href, Icone, titre, sous, plein, info }) => (
+                    <div key={href} className="relative flex flex-1">
+                      <Link
+                        href={href}
+                        className={`flex w-full min-h-[84px] items-center gap-4 rounded-[20px] px-5 text-left ${plein ? "bg-nuit text-white" : "ring-1 ring-[#DADDE3]"}`}
+                      >
+                        <Icone className={`h-9 w-9 flex-shrink-0 ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2} aria-hidden />
+                        <span className="flex flex-col pr-8">
+                          <span className="text-[18px] font-bold leading-tight">{titre}</span>
+                          {sous && <span className={`mt-1 text-[13px] ${plein ? "text-white/70" : "text-[#6B7280]"}`}>{sous}</span>}
+                        </span>
+                      </Link>
+                      {info && <InfoSignaler />}
+                    </div>
+                  ))}
+                </div>
+                <Link
+                  href={prog.href}
+                  className="mx-auto flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-[15px] text-nuit hover:bg-[#F6F7F9]"
+                >
+                  <CalendarDays className="h-4 w-4 flex-shrink-0" aria-hidden />
+                  <span className="font-bold underline decoration-[#C9CDD6] underline-offset-4">Programme des maraudes</span>
+                </Link>
+              </>
+            );
+          })()}
           {/* Les numéros d'urgence, présentés comme sur « Signaler une situation inquiétante » (demande de Carlito, 8 décembre 2026). */}
           <section aria-labelledby="titre-urgence">
             <h2 id="titre-urgence" className="px-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-coeur">
