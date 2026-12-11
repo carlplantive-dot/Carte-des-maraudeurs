@@ -39,8 +39,8 @@ function programmeDuJour(actions: Maraude[]) {
 
 // Les numéros d'urgence de l'accueil, avec la situation qui les appelle (choix de Carlito, 8 décembre 2026).
 const NUMEROS = [
-  { n: "112", t: "Urgence vitale", s: "Danger pour sa vie · appel gratuit", fond: "bg-coeur" },
-  { n: "115", t: "Mise à l’abri ce soir", s: "Samu social · appel gratuit", fond: "bg-nuit" },
+  { n: "112", t: "Urgence vitale", fond: "bg-coeur" },
+  { n: "115", t: "Mise à l’abri ce soir", fond: "bg-nuit" },
 ];
 
 /** Les actions de l'accueil, rangées par situation. */
@@ -160,7 +160,7 @@ export default async function Accueil() {
                 <li key={u.n} className="border-b border-[#E4E6EB] last:border-b-0">
                   <a
                     href={`tel:${u.n}`}
-                    aria-label={`Appeler le ${u.n} : ${u.t}, ${u.s}`}
+                    aria-label={`Appeler le ${u.n} : ${u.t}`}
                     className="flex items-center gap-3 px-3 py-1.5 transition-colors hover:bg-[#F6F7F9]"
                   >
                     <span
@@ -169,10 +169,7 @@ export default async function Accueil() {
                       <Phone className="h-4 w-4" strokeWidth={2.5} aria-hidden />
                       {u.n}
                     </span>
-                    <span className="flex flex-col leading-tight">
-                      <span className="text-[15px] font-bold text-nuit">{u.t}</span>
-                      <span className="text-[13.5px] text-[#4B5263]">{u.s}</span>
-                    </span>
+                    <span className="text-[15.5px] font-bold leading-tight text-nuit">{u.t}</span>
                   </a>
                 </li>
               ))}
