@@ -115,7 +115,7 @@ export default async function Accueil() {
           Trois bandes empilées : Signaler (seul bouton plein), Orienter, Se coordonner ; le Programme
           en lien discret dessous, sans nombre de maraudes. Puis les numéros d'urgence. */}
       <section className="premier-ecran flex flex-col border-b border-[#E4E6EB] bg-white text-nuit">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-[clamp(12px,2.4svh,24px)] px-3.5 pb-3 pt-4 sm:max-w-2xl sm:px-6 lg:py-6">
+        <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-[clamp(8px,1.6svh,16px)] px-3 pb-2 pt-3 sm:max-w-2xl sm:px-6 lg:py-6">
           <h1 className="sr-only">{NOM_APPLI}</h1>
           {(() => {
             const [g1, g2] = GROUPES(nbMaraudes, alerteCoordination);
@@ -123,17 +123,17 @@ export default async function Accueil() {
             const prog = g2.liens[1];
             return (
               <>
-                <div className="flex flex-1 flex-col gap-2.5">
+                <div className="flex flex-1 flex-col gap-2.5 sm:gap-3">
                   {tuiles.map(({ href, Icone, titre, sous, plein, info }) => (
                     <div key={href} className="relative flex flex-1">
                       <Link
                         href={href}
-                        className={`flex w-full min-h-[84px] items-center gap-4 rounded-[20px] px-5 text-left ${plein ? "bg-nuit text-white" : "ring-1 ring-[#DADDE3]"}`}
+                        className={`flex w-full min-h-[clamp(88px,17svh,200px)] items-center gap-5 rounded-[22px] px-5 text-left sm:px-8 ${plein ? "bg-nuit text-white" : "ring-1 ring-[#DADDE3]"}`}
                       >
-                        <Icone className={`h-9 w-9 flex-shrink-0 ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2} aria-hidden />
+                        <Icone className={`h-11 w-11 flex-shrink-0 sm:h-14 sm:w-14 ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2} aria-hidden />
                         <span className="flex flex-col pr-8">
-                          <span className="text-[18px] font-bold leading-tight">{titre}</span>
-                          {sous && <span className={`mt-1 text-[13px] ${plein ? "text-white/70" : "text-[#6B7280]"}`}>{sous}</span>}
+                          <span className="text-[21px] font-bold leading-tight sm:text-[26px]">{titre}</span>
+                          {sous && <span className={`mt-1 text-[14.5px] ${plein ? "text-white/70" : "text-[#6B7280]"}`}>{sous}</span>}
                         </span>
                       </Link>
                       {info && <InfoSignaler />}
@@ -142,7 +142,7 @@ export default async function Accueil() {
                 </div>
                 <Link
                   href={prog.href}
-                  className="mx-auto flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-[15px] text-nuit hover:bg-[#F6F7F9]"
+                  className="mx-auto flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 text-[15px] text-nuit hover:bg-[#F6F7F9]"
                 >
                   <CalendarDays className="h-4 w-4 flex-shrink-0" aria-hidden />
                   <span className="font-bold underline decoration-[#C9CDD6] underline-offset-4">Programme des maraudes</span>
@@ -155,20 +155,20 @@ export default async function Accueil() {
             <h2 id="titre-urgence" className="px-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-coeur">
               Urgence, maintenant
             </h2>
-            <ul className="mt-2 flex flex-col overflow-hidden rounded-[18px] ring-1 ring-[#E4E6EB]">
+            <ul className="mt-1.5 flex flex-col overflow-hidden rounded-[16px] ring-1 ring-[#E4E6EB]">
               {NUMEROS.map((u) => (
                 <li key={u.n} className="border-b border-[#E4E6EB] last:border-b-0">
                   <a
                     href={`tel:${u.n}`}
                     aria-label={`Appeler le ${u.n} : ${u.t}`}
-                    className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[#F6F7F9]"
+                    className="flex items-center gap-3 px-3 py-1.5 transition-colors hover:bg-[#F6F7F9]"
                   >
                     <span
-                      className={`flex h-11 w-16 flex-shrink-0 items-center justify-center rounded-xl font-display text-[19px] font-extrabold text-white ${u.fond}`}
+                      className={`flex h-9 w-14 flex-shrink-0 items-center justify-center rounded-lg font-display text-[17px] font-extrabold text-white ${u.fond}`}
                     >
                       {u.n}
                     </span>
-                    <span className="text-[15.5px] font-bold leading-snug text-nuit">{u.t}</span>
+                    <span className="text-[14.5px] font-bold leading-snug text-nuit">{u.t}</span>
                   </a>
                 </li>
               ))}
