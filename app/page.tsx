@@ -2,15 +2,12 @@ import Link from "next/link";
 import { CalendarDays, Phone, Clock, HeartHandshake, MapPin, Send, Signpost } from "lucide-react";
 import InfoSignaler from "@/components/accueil/InfoSignaler";
 import { NOM_APPLI } from "@/lib/marque";
-import { maraudesDuSoir } from "@/data/maraudesInscrites";
-import { lireCoordination, listerMaraudesInscrites } from "@/lib/communaute";
 import { genreAction } from "@/components/carte/lieux";
 import { PastilleCategorie, StatutAction } from "@/components/ui/CarteAction";
 import { getActionsCoeur } from "@/lib/initiatives";
 import { aLieuLe, commenceBientot, compareHoraire, instantParis, isEnCours, JOURS, plageHoraire } from "@/lib/time";
 import { Maraude } from "@/types/maraude";
 
-// La pastille « lieux sans passage » suit les itinéraires annoncés au fil de la soirée.
 export const dynamic = "force-dynamic";
 
 function programmeDuJour(actions: Maraude[]) {
@@ -44,7 +41,7 @@ const NUMEROS = [
 ];
 
 /** Les actions de l'accueil, rangées par situation. */
-function GROUPES(nbMaraudes: number, alerte: string) {
+function GROUPES(nbMaraudes: number) {
   return [
     {
       titre: "Devant une personne",
@@ -56,7 +53,7 @@ function GROUPES(nbMaraudes: number, alerte: string) {
     {
       titre: "Entre équipes",
       liens: [
-        { href: "/coordination", Icone: HeartHandshake, titre: "Se coordonner entre maraudeurs", sous: alerte },
+        { href: "/coordination", Icone: HeartHandshake, titre: "Se coordonner entre maraudeurs", sous: "" },
         {
           href: "/programme",
           Icone: CalendarDays,
@@ -66,20 +63,6 @@ function GROUPES(nbMaraudes: number, alerte: string) {
       ],
     },
   ];
-}
-
-/** La pastille de « Se coordonner » : les lieux clés où aucune maraude ne passe ce soir. */
-async function lieuxSansPassage(): Promise<string> {
-  try {
-    const [{ messages }, { maraudes: inscrites }] = await Promise.all([lireCoordination("fil"), listerMaraudesInscrites()]);
-    const { maraudes, sansPassage } = maraudesDuSoir(inscrites, messages);
-    // Aucune maraude ce soir : pas de chiffre alarmant, la page Coordination l'explique.
-    if (maraudes.length === 0) return "";
-    const n = sansPassage.length;
-    return n > 0 ? `${n} ${n > 1 ? "lieux" : "lieu"} sans passage` : "";
-  } catch {
-    return "";
-  }
 }
 
 /** Petit titre en capitales des sections. */
@@ -104,7 +87,6 @@ export default async function Accueil() {
   const { actions } = await getActionsCoeur();
   // Sur l'accueil, les maraudes seulement : les lieux d'accueil se trouvent par « Orienter ».
   const programme = programmeDuJour(actions.filter((a) => genreAction(a) === "maraude"));
-  const alerteCoordination = await lieuxSansPassage();
   const instant = instantParis();
   const nbMaraudes = actions.filter((a) => genreAction(a) === "maraude" && aLieuLe(a, instant.jour, instant.mois)).length;
 
@@ -118,7 +100,7 @@ export default async function Accueil() {
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-[clamp(8px,1.6svh,16px)] px-3 pb-2 pt-3 sm:max-w-2xl sm:px-6 lg:py-6">
           <h1 className="sr-only">{NOM_APPLI}</h1>
           {(() => {
-            const [g1, g2] = GROUPES(nbMaraudes, alerteCoordination);
+            const [g1, g2] = GROUPES(nbMaraudes);
             const tuiles = [g1.liens[0], g1.liens[1], g2.liens[0]];
             const prog = g2.liens[1];
             return (
