@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Clock, HeartHandshake, MapPin, Send, Signpost } from "lucide-react";
+import { CalendarDays, Phone, Clock, HeartHandshake, MapPin, Send, Signpost } from "lucide-react";
 import InfoSignaler from "@/components/accueil/InfoSignaler";
 import { NOM_APPLI } from "@/lib/marque";
 import { maraudesDuSoir } from "@/data/maraudesInscrites";
@@ -39,8 +39,8 @@ function programmeDuJour(actions: Maraude[]) {
 
 // Les numéros d'urgence de l'accueil, avec la situation qui les appelle (choix de Carlito, 8 décembre 2026).
 const NUMEROS = [
-  { n: "112", t: "Danger pour sa vie", fond: "bg-coeur" },
-  { n: "115", t: "Demande de mise à l’abri pour ce soir", fond: "bg-nuit" },
+  { n: "112", t: "Urgence vitale", s: "Danger pour sa vie · appel gratuit", fond: "bg-coeur" },
+  { n: "115", t: "Mise à l’abri ce soir", s: "Samu social · appel gratuit", fond: "bg-nuit" },
 ];
 
 /** Les actions de l'accueil, rangées par situation. */
@@ -150,25 +150,29 @@ export default async function Accueil() {
               </>
             );
           })()}
-          {/* Les numéros d'urgence, présentés comme sur « Signaler une situation inquiétante » (demande de Carlito, 8 décembre 2026). */}
+          {/* Les numéros d’urgence, sans titre au-dessus : chaque bouton se comprend seul (demande de Carlito, 11 décembre 2026). */}
           <section aria-labelledby="titre-urgence">
-            <h2 id="titre-urgence" className="px-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-coeur">
+            <h2 id="titre-urgence" className="sr-only">
               Urgence, maintenant
             </h2>
-            <ul className="mt-1.5 flex flex-col overflow-hidden rounded-[16px] ring-1 ring-[#E4E6EB]">
+            <ul className="flex flex-col overflow-hidden rounded-[16px] ring-1 ring-[#E4E6EB]">
               {NUMEROS.map((u) => (
                 <li key={u.n} className="border-b border-[#E4E6EB] last:border-b-0">
                   <a
                     href={`tel:${u.n}`}
-                    aria-label={`Appeler le ${u.n} : ${u.t}`}
+                    aria-label={`Appeler le ${u.n} : ${u.t}, ${u.s}`}
                     className="flex items-center gap-3 px-3 py-1.5 transition-colors hover:bg-[#F6F7F9]"
                   >
                     <span
-                      className={`flex h-9 w-14 flex-shrink-0 items-center justify-center rounded-lg font-display text-[17px] font-extrabold text-white ${u.fond}`}
+                      className={`flex h-10 w-[76px] flex-shrink-0 items-center justify-center gap-1.5 rounded-lg font-display text-[17px] font-extrabold text-white ${u.fond}`}
                     >
+                      <Phone className="h-4 w-4" strokeWidth={2.5} aria-hidden />
                       {u.n}
                     </span>
-                    <span className="text-[14.5px] font-bold leading-snug text-nuit">{u.t}</span>
+                    <span className="flex flex-col leading-tight">
+                      <span className="text-[15px] font-bold text-nuit">{u.t}</span>
+                      <span className="text-[13.5px] text-[#4B5263]">{u.s}</span>
+                    </span>
                   </a>
                 </li>
               ))}
