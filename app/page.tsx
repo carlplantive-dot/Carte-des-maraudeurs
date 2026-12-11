@@ -117,10 +117,6 @@ export default async function Accueil() {
       <section className="premier-ecran flex flex-col border-b border-[#E4E6EB] bg-white text-nuit">
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-[clamp(12px,2.4svh,24px)] px-3.5 pb-3 pt-4 sm:max-w-2xl sm:px-6 lg:py-6">
           <h1 className="sr-only">{NOM_APPLI}</h1>
-          {/* La petite formule, discrète, au-dessus des boutons (demande de Carlito, 8 décembre 2026). */}
-          <p className="text-balance px-2 text-center text-[15px] font-semibold leading-snug text-[#4B5263] sm:text-[16.5px]">
-            Dans le cœur de Paris, veillons <span className="text-or-fonce">ensemble</span> sur nos amis qui vivent dehors.
-          </p>
           {GROUPES(nbMaraudes, alerteCoordination).map((g) => (
             <section key={g.titre} aria-label={g.titre} className="flex flex-1 flex-col">
               <h2 className="px-1 text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">{g.titre}</h2>
