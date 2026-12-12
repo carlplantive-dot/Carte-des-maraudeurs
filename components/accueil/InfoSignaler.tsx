@@ -26,7 +26,7 @@ export default function InfoSignaler() {
         aria-label="Une situation inquiétante, c’est quoi ?"
         className="absolute right-1 top-1 z-10 flex h-11 w-11 items-center justify-center rounded-full"
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white ring-1 ring-[#CFC5F3] transition-colors hover:bg-[#F6F3FE]">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white ring-1 ring-[#DADDE3] transition-colors hover:bg-[#F6F7F9]">
           <Info className="h-5 w-5 text-[#6B48C8]" strokeWidth={2.4} aria-hidden />
         </span>
       </button>

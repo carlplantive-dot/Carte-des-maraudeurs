@@ -40,11 +40,11 @@ const NUMEROS = [
   { n: "115", t: "Mise à l’abri ce soir", fond: "bg-nuit" },
 ];
 
-/** Teintes douces des trois grands boutons (choix de Carlito, 12 décembre 2026) : un fond pâle, le texte et l'icône de la même famille. */
-const TEINTES: Record<string, { fond: string; icone: string; sous: string }> = {
-  "/coordination/samu-social": { fond: "bg-[#EEEAFB] text-[#3B2A80] ring-[#CFC5F3] hover:bg-[#E6E0F9]", icone: "text-[#6B48C8]", sous: "text-[#5B4A9A]" },
-  "/aide": { fond: "bg-[#FBF1D6] text-[#5A3F06] ring-[#F0DDA6] hover:bg-[#F8EAC4]", icone: "text-[#B7860F]", sous: "text-[#7A5A10]" },
-  "/coordination": { fond: "bg-[#E2F2E9] text-[#145C3C] ring-[#B9DFCA] hover:bg-[#D6EDE0]", icone: "text-[#1E8A5A]", sous: "text-[#2F6E50]" },
+/** Couleur de la pastille d'icône de chaque grand bouton (choix de Carlito, 12 décembre 2026) : boutons blancs, texte noir. */
+const PASTILLES: Record<string, string> = {
+  "/coordination/samu-social": "bg-[#6B48C8]",
+  "/aide": "bg-[#C9930F]",
+  "/coordination": "bg-[#1E8A5A]",
 };
 
 /** Les actions de l'accueil, rangées par situation. */
@@ -101,7 +101,7 @@ export default async function Accueil() {
     <>
       {/* ── Le premier écran ────────────────────────────────────────────
           Choix de Carlito (11 décembre 2026, disposition B) : un accueil sobre, sans titres de groupe.
-          Trois bandes empilées en teintes douces (12 décembre) : Signaler (lavande), Orienter (sable), Se coordonner (vert d’eau) ; le Programme
+          Trois bandes blanches empilées, texte noir, pastille d’icône violette, or ou verte (12 décembre) : Signaler, Orienter, Se coordonner ; le Programme
           en lien discret dessous, sans nombre de maraudes. Puis les numéros d'urgence. */}
       <section className="premier-ecran flex flex-col border-b border-[#E4E6EB] bg-white text-nuit">
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-[clamp(8px,1.6svh,16px)] px-3 pb-2 pt-3 sm:max-w-2xl sm:px-6 lg:py-6">
@@ -117,12 +117,16 @@ export default async function Accueil() {
                     <div key={href} className="relative flex">
                       <Link
                         href={href}
-                        className={`flex w-full min-h-[clamp(88px,17svh,200px)] items-center gap-5 rounded-[22px] px-5 text-left ring-[1.5px] transition-colors sm:px-8 ${TEINTES[href].fond}`}
+                        className={`flex w-full min-h-[clamp(88px,17svh,200px)] items-center gap-5 rounded-[22px] px-5 text-left bg-white ring-[1.5px] ring-[#DADDE3] transition-colors hover:bg-[#F6F7F9] sm:px-8`}
                       >
-                        <Icone className={`h-11 w-11 flex-shrink-0 sm:h-14 sm:w-14 ${TEINTES[href].icone}`} strokeWidth={2} aria-hidden />
+                        <span
+                          className={`flex h-[60px] w-[60px] flex-shrink-0 items-center justify-center rounded-2xl sm:h-[68px] sm:w-[68px] ${PASTILLES[href]}`}
+                        >
+                          <Icone className="h-[34px] w-[34px] text-white sm:h-10 sm:w-10" strokeWidth={2} aria-hidden />
+                        </span>
                         <span className="flex flex-col pr-8">
                           <span className="text-[19.5px] font-bold leading-tight sm:text-[24px]">{titre}</span>
-                          {sous && <span className={`mt-1 text-[14.5px] ${TEINTES[href].sous}`}>{sous}</span>}
+                          {sous && <span className={`mt-1 text-[14.5px] text-[#4B5263]`}>{sous}</span>}
                         </span>
                       </Link>
                       {info && <InfoSignaler />}
