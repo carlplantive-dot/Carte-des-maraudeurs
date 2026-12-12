@@ -40,6 +40,13 @@ const NUMEROS = [
   { n: "115", t: "Mise à l’abri ce soir", fond: "bg-nuit" },
 ];
 
+/** Teintes douces des trois grands boutons (choix de Carlito, 12 décembre 2026) : un fond pâle, le texte et l'icône de la même famille. */
+const TEINTES: Record<string, { fond: string; icone: string; sous: string }> = {
+  "/coordination/samu-social": { fond: "bg-[#EEEAFB] text-[#3B2A80] ring-[#CFC5F3] hover:bg-[#E6E0F9]", icone: "text-[#6B48C8]", sous: "text-[#5B4A9A]" },
+  "/aide": { fond: "bg-[#FBF1D6] text-[#5A3F06] ring-[#F0DDA6] hover:bg-[#F8EAC4]", icone: "text-[#B7860F]", sous: "text-[#7A5A10]" },
+  "/coordination": { fond: "bg-[#E2F2E9] text-[#145C3C] ring-[#B9DFCA] hover:bg-[#D6EDE0]", icone: "text-[#1E8A5A]", sous: "text-[#2F6E50]" },
+};
+
 /** Les actions de l'accueil, rangées par situation. */
 function GROUPES(nbMaraudes: number) {
   return [
@@ -94,7 +101,7 @@ export default async function Accueil() {
     <>
       {/* ── Le premier écran ────────────────────────────────────────────
           Choix de Carlito (11 décembre 2026, disposition B) : un accueil sobre, sans titres de groupe.
-          Trois bandes empilées : Signaler (seul bouton plein), Orienter, Se coordonner ; le Programme
+          Trois bandes empilées en teintes douces (12 décembre) : Signaler (lavande), Orienter (sable), Se coordonner (vert d’eau) ; le Programme
           en lien discret dessous, sans nombre de maraudes. Puis les numéros d'urgence. */}
       <section className="premier-ecran flex flex-col border-b border-[#E4E6EB] bg-white text-nuit">
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-[clamp(8px,1.6svh,16px)] px-3 pb-2 pt-3 sm:max-w-2xl sm:px-6 lg:py-6">
@@ -106,16 +113,16 @@ export default async function Accueil() {
             return (
               <>
                 <div className="flex flex-col gap-2.5 sm:gap-3">
-                  {tuiles.map(({ href, Icone, titre, sous, plein, info }) => (
+                  {tuiles.map(({ href, Icone, titre, sous, info }) => (
                     <div key={href} className="relative flex">
                       <Link
                         href={href}
-                        className={`flex w-full min-h-[clamp(88px,17svh,200px)] items-center gap-5 rounded-[22px] px-5 text-left sm:px-8 ${plein ? "bg-nuit text-white" : "ring-1 ring-[#DADDE3]"}`}
+                        className={`flex w-full min-h-[clamp(88px,17svh,200px)] items-center gap-5 rounded-[22px] px-5 text-left ring-[1.5px] transition-colors sm:px-8 ${TEINTES[href].fond}`}
                       >
-                        <Icone className={`h-11 w-11 flex-shrink-0 sm:h-14 sm:w-14 ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2} aria-hidden />
+                        <Icone className={`h-11 w-11 flex-shrink-0 sm:h-14 sm:w-14 ${TEINTES[href].icone}`} strokeWidth={2} aria-hidden />
                         <span className="flex flex-col pr-8">
                           <span className="text-[19.5px] font-bold leading-tight sm:text-[24px]">{titre}</span>
-                          {sous && <span className={`mt-1 text-[14.5px] ${plein ? "text-white/70" : "text-[#6B7280]"}`}>{sous}</span>}
+                          {sous && <span className={`mt-1 text-[14.5px] ${TEINTES[href].sous}`}>{sous}</span>}
                         </span>
                       </Link>
                       {info && <InfoSignaler />}

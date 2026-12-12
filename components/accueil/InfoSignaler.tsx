@@ -26,8 +26,8 @@ export default function InfoSignaler() {
         aria-label="Une situation inquiétante, c’est quoi ?"
         className="absolute right-1 top-1 z-10 flex h-11 w-11 items-center justify-center rounded-full"
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 transition-colors hover:bg-white/25">
-          <Info className="h-5 w-5 text-white" strokeWidth={2.4} aria-hidden />
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white ring-1 ring-[#CFC5F3] transition-colors hover:bg-[#F6F3FE]">
+          <Info className="h-5 w-5 text-[#6B48C8]" strokeWidth={2.4} aria-hidden />
         </span>
       </button>
       {ouverte && (
@@ -45,8 +45,8 @@ export default function InfoSignaler() {
         >
           <div className="flex flex-col pb-1 text-nuit">
             <p className="text-[15px] leading-snug text-[#3A4150]">
-              Une personne à la rue qui vous préoccupe, <strong className="text-nuit">sans danger immédiat pour sa vie</strong>. Le Samu social transmet
-              votre signalement à ses équipes, pour qu’elles puissent aller la voir.
+              Une personne à la rue qui vous préoccupe, <strong className="text-nuit">sans danger immédiat pour sa vie</strong>. Le Samu social transmet votre
+              signalement à ses équipes, pour qu’elles puissent aller la voir.
             </p>
             <ul className="mt-3 flex flex-wrap gap-1.5">
               {EXEMPLES_INQUIETANTE.map((c) => (
