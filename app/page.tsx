@@ -114,7 +114,7 @@ export default async function Accueil() {
                       >
                         <Icone className={`h-11 w-11 flex-shrink-0 sm:h-14 sm:w-14 ${plein ? "text-or" : "text-nuit"}`} strokeWidth={2} aria-hidden />
                         <span className="flex flex-col pr-8">
-                          <span className="text-[21px] font-bold leading-tight sm:text-[26px]">{titre}</span>
+                          <span className="text-[19.5px] font-bold leading-tight sm:text-[24px]">{titre}</span>
                           {sous && <span className={`mt-1 text-[14.5px] ${plein ? "text-white/70" : "text-[#6B7280]"}`}>{sous}</span>}
                         </span>
                       </Link>
