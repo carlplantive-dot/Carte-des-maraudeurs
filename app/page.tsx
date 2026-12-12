@@ -40,11 +40,11 @@ const NUMEROS = [
   { n: "115", t: "Mise à l’abri ce soir", fond: "bg-nuit" },
 ];
 
-/** Couleur de la pastille d'icône de chaque grand bouton (choix de Carlito, 12 décembre 2026) : boutons blancs, texte noir. */
-const PASTILLES: Record<string, string> = {
-  "/coordination/samu-social": "bg-[#6B48C8]",
-  "/aide": "bg-[#C9930F]",
-  "/coordination": "bg-[#1E8A5A]",
+/** Couleur de chaque grand bouton (choix de Carlito, 12 décembre 2026, piste C) : boutons blancs, texte noir, liseré et icône en couleur. */
+const COULEURS: Record<string, { lisere: string; icone: string }> = {
+  "/coordination/samu-social": { lisere: "bg-[#6B48C8]", icone: "text-[#6B48C8]" },
+  "/aide": { lisere: "bg-[#C9930F]", icone: "text-[#C9930F]" },
+  "/coordination": { lisere: "bg-[#1E8A5A]", icone: "text-[#1E8A5A]" },
 };
 
 /** Les actions de l'accueil, rangées par situation. */
@@ -101,7 +101,7 @@ export default async function Accueil() {
     <>
       {/* ── Le premier écran ────────────────────────────────────────────
           Choix de Carlito (11 décembre 2026, disposition B) : un accueil sobre, sans titres de groupe.
-          Trois bandes blanches empilées, texte noir, pastille d’icône violette, or ou verte (12 décembre) : Signaler, Orienter, Se coordonner ; le Programme
+          Trois bandes blanches empilées, texte noir, liseré et icône violets, or ou verts (12 décembre, piste C) : Signaler, Orienter, Se coordonner ; le Programme
           en lien discret dessous, sans nombre de maraudes. Puis les numéros d'urgence. */}
       <section className="premier-ecran flex flex-col border-b border-[#E4E6EB] bg-white text-nuit">
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-[clamp(8px,1.6svh,16px)] px-3 pb-2 pt-3 sm:max-w-2xl sm:px-6 lg:py-6">
@@ -117,13 +117,10 @@ export default async function Accueil() {
                     <div key={href} className="relative flex">
                       <Link
                         href={href}
-                        className={`flex w-full min-h-[clamp(88px,17svh,200px)] items-center gap-5 rounded-[22px] px-5 text-left bg-white ring-[1.5px] ring-[#DADDE3] transition-colors hover:bg-[#F6F7F9] sm:px-8`}
+                        className={`relative flex w-full min-h-[clamp(88px,17svh,200px)] items-center gap-5 overflow-hidden rounded-[22px] pl-7 pr-5 text-left bg-white ring-[1.5px] ring-[#DADDE3] transition-colors hover:bg-[#F6F7F9] sm:pl-10 sm:pr-8`}
                       >
-                        <span
-                          className={`flex h-[60px] w-[60px] flex-shrink-0 items-center justify-center rounded-2xl sm:h-[68px] sm:w-[68px] ${PASTILLES[href]}`}
-                        >
-                          <Icone className="h-[34px] w-[34px] text-white sm:h-10 sm:w-10" strokeWidth={2} aria-hidden />
-                        </span>
+                        <span className={`absolute inset-y-0 left-0 w-2.5 ${COULEURS[href].lisere}`} aria-hidden />
+                        <Icone className={`h-11 w-11 flex-shrink-0 sm:h-14 sm:w-14 ${COULEURS[href].icone}`} strokeWidth={2} aria-hidden />
                         <span className="flex flex-col pr-8">
                           <span className="text-[19.5px] font-bold leading-tight sm:text-[24px]">{titre}</span>
                           {sous && <span className={`mt-1 text-[14.5px] text-[#4B5263]`}>{sous}</span>}
